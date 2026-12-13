@@ -6,7 +6,7 @@ export default function InstaSection({ posts, shopInstaUrl }) {
   if (!posts || posts.length === 0) return null;
 
   return (
-    <section className="max-w-7xl mx-auto px-3 sm:px-6 pt-4">
+    <section className="w-full px-3 sm:px-6 lg:px-8 pt-4">
       <div className="bg-white border border-zinc-200 rounded-xl p-3 sm:p-5">
         <SectionHeading
           title="Follow Us on Instagram"

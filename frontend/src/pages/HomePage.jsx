@@ -7,6 +7,7 @@ import CustomerLoginModal from '../components/CustomerLoginModal';
 import Footer from '../components/Footer';
 import InstaSection from '../components/InstaSection';
 import Navbar from '../components/Navbar';
+import { PosterBentoGrid, PosterStripGrid } from '../components/PosterGridSection';
 import ProductCard from '../components/ProductCard';
 import ReviewsSection from '../components/ReviewsSection';
 import SectionHeading from '../components/SectionHeading';
@@ -85,7 +86,6 @@ export default function HomePage() {
         }
       } catch (err) {
         if (!active) return;
-        // Only show error screen if we have no cached catalog to display
         if (!hasInitialCache) {
           setLoadError(err.message || 'Unable to load store catalog.');
         }
@@ -102,6 +102,21 @@ export default function HomePage() {
       active = false;
     };
   }, [initialCache]);
+
+  const heroBanners = useMemo(
+    () => banners.filter((b) => !b.placement || b.placement === 'hero'),
+    [banners]
+  );
+  const stripPosters = useMemo(
+    () => banners.filter((b) => b.placement === 'poster_strip'),
+    [banners]
+  );
+  const bentoPosters = useMemo(
+    () => banners.filter((b) => b.placement === 'poster_bento'),
+    [banners]
+  );
+
+  const isFiltering = selectedCategory !== 'all' || onlySale || searchQuery.trim() !== '';
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -124,12 +139,80 @@ export default function HomePage() {
     [products]
   );
 
+  const bestSellerProducts = useMemo(() => {
+    const onSale = products.filter((p) => p.isOnSale);
+    return onSale.length > 0 ? onSale.slice(0, 5) : products.slice(0, 5);
+  }, [products]);
+
   const activeCategoryName = useMemo(() => {
-    if (selectedCategory === 'all') return 'All Gifts';
+    if (selectedCategory === 'all') return 'Featured Products';
     return categories.find((c) => c._id === selectedCategory)?.name || 'Category';
   }, [categories, selectedCategory]);
 
   const currency = settings?.currencySymbol || '₹';
+
+  const featuredProductsSection = (
+    <section ref={productsSectionRef} className="w-full px-3 sm:px-6 lg:px-8 pt-4">
+      <div className="bg-white border border-zinc-200 rounded-xl p-3 sm:p-5">
+        <SectionHeading
+          title={`${activeCategoryName}${onlySale ? ' • Today’s Deals' : ''}`}
+          subtitle={
+            loading
+              ? 'Loading gift catalog...'
+              : `${filteredProducts.length} gift${
+                  filteredProducts.length === 1 ? '' : 's'
+                } available${isSyncing ? ' • Checking latest updates...' : ''}`
+          }
+          action={
+            isFiltering ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory('all');
+                  setOnlySale(false);
+                  setSearchQuery('');
+                }}
+                className="text-xs font-semibold text-[#811F69] hover:text-[#BF5898]"
+              >
+                View All &rarr;
+              </button>
+            ) : null
+          }
+        />
+
+        {loading ? (
+          <ProductGridSkeleton count={10} />
+        ) : loadError ? (
+          <div className="border border-rose-200 bg-rose-50 rounded-lg p-5 text-center text-sm text-rose-700">
+            {loadError}
+          </div>
+        ) : filteredProducts.length === 0 ? (
+          <div className="border border-zinc-200 rounded-lg p-6 text-center space-y-2">
+            <p className="text-sm font-semibold text-zinc-800">
+              No products match this filter yet.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory('all');
+                setOnlySale(false);
+                setSearchQuery('');
+              }}
+              className="px-4 py-2 rounded-md bg-[#141628] text-white text-xs font-semibold"
+            >
+              Show All Gifts
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+            {filteredProducts.map((product) => (
+              <ProductCard key={product._id} product={product} currency={currency} />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-[#faf8f5] overflow-x-clip">
@@ -144,10 +227,14 @@ export default function HomePage() {
           <>
             <BannerSkeleton />
             <CategorySkeleton />
+            {featuredProductsSection}
           </>
         ) : (
           <>
-            <BannerCarousel banners={banners} />
+            {/* 1. Hero Advertise Banner */}
+            <BannerCarousel banners={heroBanners} />
+
+            {/* 2. Shop by Category (Bigger Cards) */}
             <CategoryFilter
               categories={categories}
               selectedCategory={selectedCategory}
@@ -156,78 +243,50 @@ export default function HomePage() {
               onToggleSale={() => setOnlySale((prev) => !prev)}
               productsSectionRef={productsSectionRef}
             />
-          </>
-        )}
 
-        {/* Marketplace Product Grid */}
-        <section ref={productsSectionRef} className="max-w-7xl mx-auto px-3 sm:px-6 pt-4">
-          <div className="bg-white border border-zinc-200 rounded-xl p-3 sm:p-5">
-            <SectionHeading
-              title={`${activeCategoryName}${onlySale ? ' • Today’s Deals' : ''}`}
-              subtitle={
-                loading
-                  ? 'Loading gift catalog...'
-                  : `${filteredProducts.length} gift${
-                      filteredProducts.length === 1 ? '' : 's'
-                    } available${isSyncing ? ' • Checking latest updates...' : ''}`
-              }
-              action={
-                selectedCategory !== 'all' || onlySale || searchQuery ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedCategory('all');
-                      setOnlySale(false);
-                      setSearchQuery('');
-                    }}
-                    className="text-xs font-semibold text-[#811F69] hover:text-[#BF5898]"
-                  >
-                    View All &rarr;
-                  </button>
-                ) : null
-              }
-            />
-
-            {loading ? (
-              <ProductGridSkeleton count={8} />
-            ) : loadError ? (
-              <div className="border border-rose-200 bg-rose-50 rounded-lg p-5 text-center text-sm text-rose-700">
-                {loadError}
-              </div>
-            ) : filteredProducts.length === 0 ? (
-              <div className="border border-zinc-200 rounded-lg p-6 text-center space-y-2">
-                <p className="text-sm font-semibold text-zinc-800">
-                  No products match this filter yet.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory('all');
-                    setOnlySale(false);
-                    setSearchQuery('');
-                  }}
-                  className="px-4 py-2 rounded-md bg-[#131921] text-white text-xs font-semibold"
-                >
-                  Show All Gifts
-                </button>
-              </div>
+            {/* If filtering by category / sale / search, show results immediately below categories */}
+            {isFiltering ? (
+              <>
+                {featuredProductsSection}
+                <PosterStripGrid posters={stripPosters} />
+                <PosterBentoGrid posters={bentoPosters} />
+              </>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3">
-                {filteredProducts.map((product) => (
-                  <ProductCard key={product._id} product={product} currency={currency} />
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
+              <>
+                {/* 3. Trending */}
+                <TrendingSection
+                  products={trendingProducts}
+                  currency={currency}
+                  title="Trending Gifts"
+                  subtitle="Most loved picks right now"
+                  badgeText="Top Picks"
+                />
 
-        {!loading ? (
-          <>
-            <TrendingSection products={trendingProducts} currency={currency} />
+                {/* 4. Styled Poster Grid #1 */}
+                <PosterStripGrid posters={stripPosters} />
+
+                {/* 5. Exclusive Best Sellers */}
+                <TrendingSection
+                  products={bestSellerProducts}
+                  currency={currency}
+                  title="Exclusive Best Sellers"
+                  subtitle="Handpicked deals & customer favorites"
+                  badgeText="Best Sellers"
+                />
+
+                {/* 6. Styled Poster Bento Grid #2 */}
+                <PosterBentoGrid posters={bentoPosters} />
+
+                {/* 7. Featured Products (Full Catalog) */}
+                {featuredProductsSection}
+              </>
+            )}
+
+            {/* 8. Social Proof: Instagram + WhatsApp Reviews */}
             <InstaSection posts={instaPosts} shopInstaUrl={settings?.instagramUrl} />
             <ReviewsSection reviews={reviews} />
           </>
-        ) : null}
+        )}
       </main>
 
       <Footer settings={settings} />

@@ -21,8 +21,8 @@ export default function BannerCarousel({ banners }) {
 
   if (!banners || banners.length === 0) {
     return (
-      <section className="max-w-7xl mx-auto px-2 sm:px-5 pt-2.5">
-        <div className="rounded-lg bg-white border border-zinc-200 p-5 sm:p-7">
+      <section className="w-full">
+        <div className="bg-white border-b border-zinc-200 px-4 sm:px-8 py-6 sm:py-8">
           <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-[#811F69] bg-[#FDEA93]/60 px-2.5 py-0.5 rounded">
             <Sparkles className="w-3.5 h-3.5" /> Curated Gift Store
           </span>
@@ -48,25 +48,27 @@ export default function BannerCarousel({ banners }) {
   }
 
   const content = (
-    <div className="relative w-full aspect-[16/8] sm:aspect-[24/8] bg-zinc-200 rounded-lg overflow-hidden border border-zinc-200">
+    <div className="relative w-full aspect-[16/8] sm:aspect-[21/7] lg:aspect-[24/7] bg-zinc-200 overflow-hidden border-b border-zinc-200">
       <img
-        src={optimizeImageUrl(current.imageUrl, 1280)}
+        src={optimizeImageUrl(current.imageUrl, 1600)}
         alt={current.title || 'Featured gift banner'}
         className="w-full h-full object-cover"
         decoding="async"
       />
       {(current.title || current.subtitle || current.promoBadge) && (
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-3 sm:p-5 text-white">
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-3 sm:p-6 lg:px-10 text-white">
           {current.promoBadge ? (
-            <span className="inline-block mb-1 px-2 py-0.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wide bg-[#FCD829] text-[#141628] rounded">
+            <span className="inline-block mb-1 px-2.5 py-0.5 text-[10px] sm:text-xs font-bold uppercase tracking-wide bg-[#FCD829] text-[#141628] rounded">
               {current.promoBadge}
             </span>
           ) : null}
           {current.title ? (
-            <h2 className="text-sm sm:text-xl font-bold leading-snug">{current.title}</h2>
+            <h2 className="text-base sm:text-2xl lg:text-3xl font-bold leading-snug">
+              {current.title}
+            </h2>
           ) : null}
           {current.subtitle ? (
-            <p className="text-[11px] sm:text-sm text-zinc-200 mt-0.5 line-clamp-1">
+            <p className="text-xs sm:text-sm lg:text-base text-zinc-200 mt-0.5 line-clamp-1">
               {current.subtitle}
             </p>
           ) : null}
@@ -76,7 +78,7 @@ export default function BannerCarousel({ banners }) {
   );
 
   return (
-    <section className="max-w-7xl mx-auto px-2 sm:px-5 pt-2.5">
+    <section className="w-full">
       <div className="relative">
         {current.linkUrl ? (
           <a href={current.linkUrl} target="_blank" rel="noreferrer" className="block">
@@ -92,7 +94,7 @@ export default function BannerCarousel({ banners }) {
               type="button"
               onClick={handlePrev}
               aria-label="Previous banner"
-              className="absolute left-1.5 top-1/2 -translate-y-1/2 w-8 h-12 rounded bg-white/85 text-zinc-900 border border-zinc-200 flex items-center justify-center"
+              className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-8 h-12 rounded bg-white/85 text-zinc-900 border border-zinc-200 flex items-center justify-center"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -100,12 +102,12 @@ export default function BannerCarousel({ banners }) {
               type="button"
               onClick={handleNext}
               aria-label="Next banner"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-12 rounded bg-white/85 text-zinc-900 border border-zinc-200 flex items-center justify-center"
+              className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-8 h-12 rounded bg-white/85 text-zinc-900 border border-zinc-200 flex items-center justify-center"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
 
-            <div className="flex items-center justify-center gap-1.5 mt-2">
+            <div className="flex items-center justify-center gap-1.5 py-2 bg-white border-b border-zinc-200">
               {banners.map((b, i) => (
                 <button
                   key={b._id || i}
@@ -113,7 +115,7 @@ export default function BannerCarousel({ banners }) {
                   onClick={() => setIndex(i)}
                   aria-label={`Go to banner ${i + 1}`}
                   className={`h-1.5 rounded-full ${
-                    i === index ? 'w-5 bg-[#811F69]' : 'w-1.5 bg-zinc-300'
+                    i === index ? 'w-6 bg-[#811F69]' : 'w-1.5 bg-zinc-300'
                   }`}
                 />
               ))}

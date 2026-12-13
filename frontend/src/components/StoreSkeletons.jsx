@@ -1,24 +1,24 @@
 export function BannerSkeleton() {
   return (
-    <section className="max-w-7xl mx-auto px-2 sm:px-5 pt-2.5">
-      <div className="w-full aspect-[16/8] sm:aspect-[24/8] bg-zinc-200 rounded-lg border border-zinc-200 animate-pulse" />
+    <section className="w-full">
+      <div className="w-full aspect-[16/8] sm:aspect-[21/7] lg:aspect-[24/7] bg-zinc-200 border-b border-zinc-200 animate-pulse" />
     </section>
   );
 }
 
 export function CategorySkeleton() {
   return (
-    <section className="max-w-7xl mx-auto px-3 sm:px-6 pt-5">
+    <section className="w-full px-3 sm:px-6 lg:px-8 pt-4">
       <div className="bg-white border border-zinc-200 rounded-xl p-4 sm:p-6">
-        <div className="flex flex-col items-center mb-5">
-          <div className="h-4 w-36 bg-zinc-200 rounded animate-pulse" />
-          <div className="h-0.5 w-12 bg-zinc-200 rounded-full mt-2" />
+        <div className="flex flex-col items-center mb-6">
+          <div className="h-5 w-40 bg-zinc-200 rounded animate-pulse" />
+          <div className="h-0.5 w-14 bg-zinc-200 rounded-full mt-2" />
         </div>
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 gap-3 sm:gap-5 justify-items-center">
-          {[1, 2, 3, 4, 5, 6].map((n) => (
-            <div key={n} className="flex flex-col items-center gap-2 w-full max-w-[110px]">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-zinc-200 animate-pulse" />
-              <div className="h-3 w-16 bg-zinc-200 rounded animate-pulse" />
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 gap-4 sm:gap-6 justify-items-center">
+          {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+            <div key={n} className="flex flex-col items-center gap-2.5 w-full">
+              <div className="w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-full bg-zinc-200 animate-pulse" />
+              <div className="h-3.5 w-20 bg-zinc-200 rounded animate-pulse" />
             </div>
           ))}
         </div>
@@ -27,9 +27,9 @@ export function CategorySkeleton() {
   );
 }
 
-export function ProductGridSkeleton({ count = 8 }) {
+export function ProductGridSkeleton({ count = 10 }) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3">
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}

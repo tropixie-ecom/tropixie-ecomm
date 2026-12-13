@@ -30,6 +30,12 @@ const bannerSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    placement: {
+      type: String,
+      enum: ['hero', 'poster_strip', 'poster_bento'],
+      default: 'hero',
+      index: true,
+    },
     order: {
       type: Number,
       default: 0,

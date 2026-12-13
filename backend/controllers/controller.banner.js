@@ -19,12 +19,17 @@ export async function createBanner(req, res, next) {
       return res.status(400).json({ message: 'Banner image is required.' });
     }
 
-    const { title, subtitle, linkUrl, promoBadge, order, isActive } = req.body;
+    const { title, subtitle, linkUrl, promoBadge, placement, order, isActive } = req.body;
+    const validPlacement = ['hero', 'poster_strip', 'poster_bento'].includes(placement)
+      ? placement
+      : 'hero';
+
     const banner = await Banner.create({
       title: (title || '').trim(),
       subtitle: (subtitle || '').trim(),
       linkUrl: (linkUrl || '').trim(),
       promoBadge: (promoBadge || '').trim(),
+      placement: validPlacement,
       order: Number(order) || 0,
       isActive: isActive !== undefined ? isActive === 'true' || isActive === true : true,
       imageUrl: image.url,
@@ -44,11 +49,14 @@ export async function updateBanner(req, res, next) {
       return res.status(404).json({ message: 'Banner not found.' });
     }
 
-    const { title, subtitle, linkUrl, promoBadge, order, isActive } = req.body;
+    const { title, subtitle, linkUrl, promoBadge, placement, order, isActive } = req.body;
     if (title !== undefined) banner.title = title.trim();
     if (subtitle !== undefined) banner.subtitle = subtitle.trim();
     if (linkUrl !== undefined) banner.linkUrl = linkUrl.trim();
     if (promoBadge !== undefined) banner.promoBadge = promoBadge.trim();
+    if (placement !== undefined && ['hero', 'poster_strip', 'poster_bento'].includes(placement)) {
+      banner.placement = placement;
+    }
     if (order !== undefined) banner.order = Number(order) || 0;
     if (isActive !== undefined) banner.isActive = isActive === 'true' || isActive === true;
 

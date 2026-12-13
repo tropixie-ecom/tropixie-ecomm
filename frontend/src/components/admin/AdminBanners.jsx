@@ -2,10 +2,17 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { apiRequest, optimizeImageUrl } from '../../services/api';
 
+const PLACEMENT_LABELS = {
+  hero: 'Top Hero Banner',
+  poster_strip: 'Mid-Page 4-Poster Grid',
+  poster_bento: 'Bento Collage Poster',
+};
+
 export default function AdminBanners({ banners, onReload }) {
   const [title, setTitle] = useState('');
   const [subtitle, setSubtitle] = useState('');
   const [promoBadge, setPromoBadge] = useState('');
+  const [placement, setPlacement] = useState('hero');
   const [linkUrl, setLinkUrl] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [file, setFile] = useState(null);
@@ -16,7 +23,7 @@ export default function AdminBanners({ banners, onReload }) {
     e.preventDefault();
     setError('');
     if (!file && !imageUrl.trim()) {
-      setError('Please upload a banner image or paste an image URL.');
+      setError('Please upload a banner/poster image or paste an image URL.');
       return;
     }
 
@@ -26,6 +33,7 @@ export default function AdminBanners({ banners, onReload }) {
       fd.append('title', title.trim());
       fd.append('subtitle', subtitle.trim());
       fd.append('promoBadge', promoBadge.trim());
+      fd.append('placement', placement);
       fd.append('linkUrl', linkUrl.trim());
       if (file) fd.append('image', file);
       if (imageUrl.trim()) fd.append('imageUrl', imageUrl.trim());
@@ -40,6 +48,7 @@ export default function AdminBanners({ banners, onReload }) {
       setTitle('');
       setSubtitle('');
       setPromoBadge('');
+      setPlacement('hero');
       setLinkUrl('');
       setImageUrl('');
       setFile(null);
@@ -64,7 +73,7 @@ export default function AdminBanners({ banners, onReload }) {
   }
 
   async function handleDelete(id) {
-    if (!window.confirm('Delete this banner?')) return;
+    if (!window.confirm('Delete this banner/poster?')) return;
     await apiRequest(`/banners/${id}`, { method: 'DELETE', auth: true });
     await onReload();
   }
@@ -75,12 +84,12 @@ export default function AdminBanners({ banners, onReload }) {
         onSubmit={handleSubmit}
         className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3"
       >
-        <h2 className="text-sm sm:text-base font-bold text-zinc-900">
-          Upload Homepage Banner (Cloudinary)
+        <h2 className="text-sm sm:text-base font-bold text-[#141628]">
+          Upload Homepage Banner or Promo Poster (Cloudinary)
         </h2>
 
         {error ? (
-          <p className="text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2.5">
+          <p className="text-xs font-medium text-[#F26727] bg-[#F26727]/10 border border-[#F26727]/30 rounded-lg p-2.5">
             {error}
           </p>
         ) : null}
@@ -88,27 +97,17 @@ export default function AdminBanners({ banners, onReload }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Banner Image File *
+              Display Section (Where to Show) *
             </label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
-              className="w-full text-xs border border-zinc-300 rounded-lg p-1.5"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Or Banner Image URL
-            </label>
-            <input
-              type="url"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://..."
-              className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg"
-            />
+            <select
+              value={placement}
+              onChange={(e) => setPlacement(e.target.value)}
+              className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg bg-white font-medium"
+            >
+              <option value="hero">Top Hero Slider (Full Width Banner)</option>
+              <option value="poster_strip">Mid-Page 4-Poster Grid</option>
+              <option value="poster_bento">Bento Collage Poster Grid (1 Big + 2 Side)</option>
+            </select>
           </div>
 
           <div>
@@ -120,6 +119,31 @@ export default function AdminBanners({ banners, onReload }) {
               value={promoBadge}
               onChange={(e) => setPromoBadge(e.target.value)}
               placeholder="e.g. 50% OFF FESTIVE SALE"
+              className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-zinc-700 mb-1">
+              Image File (Cloudinary) *
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              className="w-full text-xs border border-zinc-300 rounded-lg p-1.5"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-zinc-700 mb-1">
+              Or Image URL
+            </label>
+            <input
+              type="url"
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              placeholder="https://..."
               className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg"
             />
           </div>
@@ -150,7 +174,7 @@ export default function AdminBanners({ banners, onReload }) {
             />
           </div>
 
-          <div>
+          <div className="sm:col-span-2">
             <label className="block text-xs font-semibold text-zinc-700 mb-1">
               Click Link URL (optional)
             </label>
@@ -167,38 +191,45 @@ export default function AdminBanners({ banners, onReload }) {
         <button
           type="submit"
           disabled={saving}
-          className="min-h-[42px] px-5 rounded-xl bg-zinc-900 text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-60"
+          className="min-h-[42px] px-5 rounded-xl bg-[#141628] text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-60"
         >
           <Plus className="w-4 h-4" />
-          <span>{saving ? 'Uploading...' : 'Add Banner'}</span>
+          <span>{saving ? 'Uploading...' : 'Add Banner / Poster'}</span>
         </button>
       </form>
 
       <div className="space-y-2.5">
-        <h3 className="text-sm font-bold text-zinc-900">Active &amp; Saved Banners ({banners.length})</h3>
+        <h3 className="text-sm font-bold text-[#141628]">
+          Active &amp; Saved Banners &amp; Posters ({banners.length})
+        </h3>
         {banners.length === 0 ? (
           <div className="bg-white border border-zinc-200 rounded-xl p-6 text-center text-sm text-zinc-500">
             No banners uploaded yet.
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {banners.map((b) => (
               <div
                 key={b._id}
-                className="bg-white border border-zinc-200 rounded-xl overflow-hidden"
+                className="bg-white border border-zinc-200 rounded-xl overflow-hidden flex flex-col justify-between"
               >
-                <img
-                  src={optimizeImageUrl(b.imageUrl, 700)}
-                  alt={b.title || 'Banner'}
-                  className="w-full aspect-[16/9] object-cover bg-zinc-100"
-                />
+                <div className="relative">
+                  <img
+                    src={optimizeImageUrl(b.imageUrl, 700)}
+                    alt={b.title || 'Banner'}
+                    className="w-full aspect-[16/9] object-cover bg-zinc-100"
+                  />
+                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#141628]/90 text-[#FCD829] text-[10px] font-bold">
+                    {PLACEMENT_LABELS[b.placement || 'hero'] || 'Top Hero Banner'}
+                  </span>
+                </div>
                 <div className="p-3 flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-zinc-900 truncate">
                       {b.title || 'Banner Slide'}
                     </p>
                     {b.promoBadge ? (
-                      <p className="text-xs font-semibold text-rose-600">{b.promoBadge}</p>
+                      <p className="text-xs font-semibold text-[#811F69]">{b.promoBadge}</p>
                     ) : null}
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -216,7 +247,7 @@ export default function AdminBanners({ banners, onReload }) {
                     <button
                       type="button"
                       onClick={() => handleDelete(b._id)}
-                      className="p-1.5 rounded border border-rose-200 text-rose-600"
+                      className="p-1.5 rounded border border-rose-200 text-[#F26727]"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

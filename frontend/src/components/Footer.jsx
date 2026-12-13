@@ -11,7 +11,7 @@ export default function Footer({ settings }) {
 
   return (
     <footer className="mt-10 bg-[#141628] text-zinc-200 border-t border-zinc-800 pb-20 md:pb-6">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="space-y-2">
             <Link to="/" className="inline-block">

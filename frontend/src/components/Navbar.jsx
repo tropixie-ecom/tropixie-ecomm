@@ -42,7 +42,7 @@ export default function Navbar({ settings, searchQuery, onSearchChange }) {
           </div>
         ) : null}
 
-        <div className="max-w-7xl mx-auto px-3 sm:px-6">
+        <div className="w-full px-3 sm:px-6 lg:px-8">
           {/* Main Header Row */}
           <div className="h-14 flex items-center justify-between gap-3">
             {/* Brand Logo */}
