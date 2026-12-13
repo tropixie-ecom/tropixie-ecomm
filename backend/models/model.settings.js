@@ -53,6 +53,54 @@ const settingsSchema = new mongoose.Schema(
       trim: true,
       default: '₹',
     },
+    isOfferPopupActive: {
+      type: Boolean,
+      default: false,
+    },
+    offerBadge: {
+      type: String,
+      trim: true,
+      default: 'Limited-Time Offer',
+    },
+    offerTitle: {
+      type: String,
+      trim: true,
+      default: 'Festive Gift Sale',
+    },
+    offerHighlight: {
+      type: String,
+      trim: true,
+      default: 'Get up to 25% Off + Extra 10% Member Discount',
+    },
+    offerDescription: {
+      type: String,
+      trim: true,
+      default: 'Use promo code FLAT100 on orders ₹500+ or SAVE15 on orders ₹999+',
+    },
+    offerPromoCode: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      default: 'FLAT100',
+    },
+    offerEndsAt: {
+      type: Date,
+      default: null,
+    },
+    offerCtaText: {
+      type: String,
+      trim: true,
+      default: 'GET THE DEAL',
+    },
+    offerImageUrl: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    offerImagePublicId: {
+      type: String,
+      default: '',
+    },
   },
   { timestamps: true }
 );

@@ -81,6 +81,15 @@ async function runSeed() {
       'Handpicked gifts & personalized keepsakes. Add to cart & get an instant verified WhatsApp invoice.',
     memberDiscountPercent: 10,
     currencySymbol: '₹',
+    isOfferPopupActive: true,
+    offerBadge: 'Limited-Time Offer',
+    offerTitle: 'Festive Gift Sale',
+    offerHighlight: 'Get up to 25% Off + Extra 10% Member Discount',
+    offerDescription: 'Apply promo code FLAT100 on orders ₹500+ or SAVE15 on orders ₹999+',
+    offerPromoCode: 'FLAT100',
+    offerEndsAt: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000),
+    offerCtaText: 'GET THE DEAL',
+    offerImageUrl: IMG.hamper1,
   });
 
   const categories = await Category.insertMany([

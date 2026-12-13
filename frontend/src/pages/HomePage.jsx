@@ -7,6 +7,7 @@ import CustomerLoginModal from '../components/CustomerLoginModal';
 import Footer from '../components/Footer';
 import InstaSection from '../components/InstaSection';
 import Navbar from '../components/Navbar';
+import OfferFloatingWidget from '../components/OfferFloatingWidget';
 import { PosterBentoGrid, PosterStripGrid } from '../components/PosterGridSection';
 import ProductCard from '../components/ProductCard';
 import ReviewsSection from '../components/ReviewsSection';
@@ -312,6 +313,20 @@ export default function HomePage() {
 
       <CartDrawer settings={settings} />
       <CustomerLoginModal memberDiscountPercent={settings?.memberDiscountPercent ?? 10} />
+      <OfferFloatingWidget
+        settings={settings}
+        onGetDeal={() => {
+          setOnlySale(true);
+          setSelectedCategory('all');
+          setTimeout(() => {
+            if (productsSectionRef.current) {
+              const y =
+                productsSectionRef.current.getBoundingClientRect().top + window.scrollY - 115;
+              window.scrollTo({ top: Math.max(0, y) });
+            }
+          }, 50);
+        }}
+      />
     </div>
   );
 }

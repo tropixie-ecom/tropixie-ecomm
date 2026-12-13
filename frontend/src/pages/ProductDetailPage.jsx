@@ -1,10 +1,11 @@
 import { ArrowLeft, Minus, Plus, ShoppingBag, Sparkles, Tag, Zap } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import CartDrawer from '../components/CartDrawer';
 import CustomerLoginModal from '../components/CustomerLoginModal';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
+import OfferFloatingWidget from '../components/OfferFloatingWidget';
 import ProductCard from '../components/ProductCard';
 import SectionHeading from '../components/SectionHeading';
 import { ProductDetailSkeleton } from '../components/StoreSkeletons';
@@ -15,6 +16,7 @@ import { getProductCache, setProductCache } from '../services/cache';
 
 export default function ProductDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { items, addToCart, buyNow, updateQuantity } = useCart();
   const { isLoggedIn, setIsLoginModalOpen } = useCustomer();
 
@@ -442,6 +444,7 @@ export default function ProductDetailPage() {
       <Footer settings={settings} />
       <CartDrawer settings={settings} />
       <CustomerLoginModal memberDiscountPercent={memberPct} />
+      <OfferFloatingWidget settings={settings} onGetDeal={() => navigate('/')} />
     </div>
   );
 }

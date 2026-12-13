@@ -1,4 +1,10 @@
 import { Settings } from '../models/model.settings.js';
+import { deleteFromCloudinary, uploadBufferToCloudinary } from '../config/config.cloudinary.js';
+
+function parseBool(val, fallback) {
+  if (val === undefined || val === null || val === '') return fallback;
+  return val === true || val === 'true';
+}
 
 export async function getSettings(req, res, next) {
   try {
@@ -6,7 +12,7 @@ export async function getSettings(req, res, next) {
     if (!settings) {
       settings = await Settings.create({
         shopName: process.env.SHOP_NAME || 'Tropixie Gifts',
-        whatsappNumber: process.env.WHATSAPP_NUMBER || '919999999999',
+        whatsappNumber: process.env.WHATSAPP_NUMBER || '918436601135',
       });
     }
     res.json(settings);
@@ -31,12 +37,20 @@ export async function updateSettings(req, res, next) {
       'shopAddress',
       'footerNote',
       'currencySymbol',
+      'offerBadge',
+      'offerTitle',
+      'offerHighlight',
+      'offerDescription',
+      'offerPromoCode',
+      'offerCtaText',
     ];
 
     for (const key of stringFields) {
       if (req.body[key] !== undefined) {
         if (key === 'whatsappNumber') {
           settings[key] = String(req.body[key]).replace(/[^\d]/g, '');
+        } else if (key === 'offerPromoCode') {
+          settings[key] = String(req.body[key]).trim().toUpperCase();
         } else {
           settings[key] = String(req.body[key]).trim();
         }
@@ -44,7 +58,36 @@ export async function updateSettings(req, res, next) {
     }
 
     if (req.body.isAnnouncementActive !== undefined) {
-      settings.isAnnouncementActive = Boolean(req.body.isAnnouncementActive);
+      settings.isAnnouncementActive = parseBool(
+        req.body.isAnnouncementActive,
+        settings.isAnnouncementActive
+      );
+    }
+
+    if (req.body.isOfferPopupActive !== undefined) {
+      settings.isOfferPopupActive = parseBool(
+        req.body.isOfferPopupActive,
+        settings.isOfferPopupActive
+      );
+    }
+
+    if (req.body.offerEndsAt !== undefined) {
+      settings.offerEndsAt = req.body.offerEndsAt ? new Date(req.body.offerEndsAt) : null;
+    }
+
+    if (req.file && req.file.buffer) {
+      const uploaded = await uploadBufferToCloudinary(req.file.buffer, 'tropixie/offers');
+      if (settings.offerImagePublicId) {
+        await deleteFromCloudinary(settings.offerImagePublicId);
+      }
+      settings.offerImageUrl = uploaded.url;
+      settings.offerImagePublicId = uploaded.publicId;
+    } else if (req.body.offerImageUrl !== undefined) {
+      const trimmedUrl = String(req.body.offerImageUrl || '').trim();
+      if (trimmedUrl) {
+        settings.offerImageUrl = trimmedUrl;
+        settings.offerImagePublicId = '';
+      }
     }
 
     if (req.body.memberDiscountPercent !== undefined) {
