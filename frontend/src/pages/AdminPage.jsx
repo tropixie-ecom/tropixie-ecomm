@@ -26,6 +26,7 @@ import AdminReviews from '../components/admin/AdminReviews';
 import AdminSettings from '../components/admin/AdminSettings';
 import ReminderAlertBox from '../components/admin/ReminderAlertBox';
 import { apiRequest, getAdminToken, setAdminToken } from '../services/api';
+import { clearStorefrontCache } from '../services/cache';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: BarChart3 },
@@ -55,6 +56,7 @@ export default function AdminPage() {
   const [settings, setSettings] = useState(null);
 
   const loadAllAdminData = useCallback(async () => {
+    clearStorefrontCache();
     const [inqData, dueData, prodData, promoData, catData, banData, instaData, revData, setData] =
       await Promise.all([
         apiRequest('/inquiries', { auth: true }),

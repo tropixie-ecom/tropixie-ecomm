@@ -10,32 +10,46 @@ import Navbar from '../components/Navbar';
 import ProductCard from '../components/ProductCard';
 import ReviewsSection from '../components/ReviewsSection';
 import SectionHeading from '../components/SectionHeading';
+import {
+  BannerSkeleton,
+  CategorySkeleton,
+  ProductGridSkeleton,
+} from '../components/StoreSkeletons';
 import TrendingSection from '../components/TrendingSection';
 import { useCart } from '../context/CartContext';
 import { apiRequest } from '../services/api';
+import { getStorefrontCache, setStorefrontCache } from '../services/cache';
 
 export default function HomePage() {
   const { totalCount, setIsCartOpen } = useCart();
+  const initialCache = useMemo(() => getStorefrontCache(), []);
 
-  const [settings, setSettings] = useState(null);
-  const [banners, setBanners] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [products, setProducts] = useState([]);
-  const [instaPosts, setInstaPosts] = useState([]);
-  const [reviews, setReviews] = useState([]);
+  const [settings, setSettings] = useState(() => initialCache?.data?.settings || null);
+  const [banners, setBanners] = useState(() => initialCache?.data?.banners || []);
+  const [categories, setCategories] = useState(() => initialCache?.data?.categories || []);
+  const [products, setProducts] = useState(() => initialCache?.data?.products || []);
+  const [instaPosts, setInstaPosts] = useState(() => initialCache?.data?.instaPosts || []);
+  const [reviews, setReviews] = useState(() => initialCache?.data?.reviews || []);
 
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [onlySale, setOnlySale] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !initialCache?.data);
+  const [isSyncing, setIsSyncing] = useState(true);
   const [loadError, setLoadError] = useState('');
   const productsSectionRef = useRef(null);
 
   useEffect(() => {
     let active = true;
+    const hasInitialCache = Boolean(initialCache?.data);
+
     async function loadStorefront() {
-      setLoading(true);
+      if (!hasInitialCache) {
+        setLoading(true);
+      }
+      setIsSyncing(true);
       setLoadError('');
+
       try {
         const [settingsData, bannersData, categoriesData, productsData, instaData, reviewsData] =
           await Promise.all([
@@ -48,21 +62,38 @@ export default function HomePage() {
           ]);
 
         if (!active) return;
+
+        const freshPayload = {
+          settings: settingsData,
+          banners: bannersData,
+          categories: categoriesData,
+          products: productsData,
+          instaPosts: instaData,
+          reviews: reviewsData,
+        };
+
         setSettings(settingsData);
         setBanners(bannersData);
         setCategories(categoriesData);
         setProducts(productsData);
         setInstaPosts(instaData);
         setReviews(reviewsData);
+        setStorefrontCache(freshPayload);
 
         if (settingsData?.shopName) {
           document.title = `${settingsData.shopName} — Gift Shop & Catalog`;
         }
       } catch (err) {
         if (!active) return;
-        setLoadError(err.message || 'Unable to load store catalog.');
+        // Only show error screen if we have no cached catalog to display
+        if (!hasInitialCache) {
+          setLoadError(err.message || 'Unable to load store catalog.');
+        }
       } finally {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+          setIsSyncing(false);
+        }
       }
     }
 
@@ -70,7 +101,7 @@ export default function HomePage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialCache]);
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -109,25 +140,37 @@ export default function HomePage() {
       />
 
       <main className="flex-1 pb-4">
-        <BannerCarousel banners={banners} />
-
-        <CategoryFilter
-          categories={categories}
-          selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
-          onlySale={onlySale}
-          onToggleSale={() => setOnlySale((prev) => !prev)}
-          productsSectionRef={productsSectionRef}
-        />
+        {loading ? (
+          <>
+            <BannerSkeleton />
+            <CategorySkeleton />
+          </>
+        ) : (
+          <>
+            <BannerCarousel banners={banners} />
+            <CategoryFilter
+              categories={categories}
+              selectedCategory={selectedCategory}
+              onSelectCategory={setSelectedCategory}
+              onlySale={onlySale}
+              onToggleSale={() => setOnlySale((prev) => !prev)}
+              productsSectionRef={productsSectionRef}
+            />
+          </>
+        )}
 
         {/* Marketplace Product Grid */}
         <section ref={productsSectionRef} className="max-w-7xl mx-auto px-3 sm:px-6 pt-4">
           <div className="bg-white border border-zinc-200 rounded-xl p-3 sm:p-5">
             <SectionHeading
               title={`${activeCategoryName}${onlySale ? ' • Today’s Deals' : ''}`}
-              subtitle={`${filteredProducts.length} gift${
-                filteredProducts.length === 1 ? '' : 's'
-              } available`}
+              subtitle={
+                loading
+                  ? 'Loading gift catalog...'
+                  : `${filteredProducts.length} gift${
+                      filteredProducts.length === 1 ? '' : 's'
+                    } available${isSyncing ? ' • Checking latest updates...' : ''}`
+              }
               action={
                 selectedCategory !== 'all' || onlySale || searchQuery ? (
                   <button
@@ -146,17 +189,7 @@ export default function HomePage() {
             />
 
             {loading ? (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
-                {[1, 2, 3, 4].map((n) => (
-                  <div
-                    key={n}
-                    className="bg-zinc-50 rounded-lg border border-zinc-200 aspect-[3/4] p-3 flex flex-col justify-end"
-                  >
-                    <div className="h-3 bg-zinc-200 rounded w-3/4 mb-2" />
-                    <div className="h-8 bg-zinc-200 rounded w-full" />
-                  </div>
-                ))}
-              </div>
+              <ProductGridSkeleton count={8} />
             ) : loadError ? (
               <div className="border border-rose-200 bg-rose-50 rounded-lg p-5 text-center text-sm text-rose-700">
                 {loadError}
@@ -188,11 +221,13 @@ export default function HomePage() {
           </div>
         </section>
 
-        <TrendingSection products={trendingProducts} currency={currency} />
-
-        <InstaSection posts={instaPosts} shopInstaUrl={settings?.instagramUrl} />
-
-        <ReviewsSection reviews={reviews} />
+        {!loading ? (
+          <>
+            <TrendingSection products={trendingProducts} currency={currency} />
+            <InstaSection posts={instaPosts} shopInstaUrl={settings?.instagramUrl} />
+            <ReviewsSection reviews={reviews} />
+          </>
+        ) : null}
       </main>
 
       <Footer settings={settings} />

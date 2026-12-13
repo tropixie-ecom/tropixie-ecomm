@@ -7,29 +7,56 @@ import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
 import ProductCard from '../components/ProductCard';
 import SectionHeading from '../components/SectionHeading';
+import { ProductDetailSkeleton } from '../components/StoreSkeletons';
 import { useCart } from '../context/CartContext';
 import { useCustomer } from '../context/CustomerContext';
 import { apiRequest, optimizeImageUrl } from '../services/api';
+import { getProductCache, setProductCache } from '../services/cache';
 
 export default function ProductDetailPage() {
   const { id } = useParams();
   const { items, addToCart, buyNow, updateQuantity } = useCart();
   const { isLoggedIn, setIsLoginModalOpen } = useCustomer();
 
-  const [product, setProduct] = useState(null);
-  const [relatedProducts, setRelatedProducts] = useState([]);
-  const [settings, setSettings] = useState(null);
-  const [activeImage, setActiveImage] = useState('');
-  const [selectedSize, setSelectedSize] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [product, setProduct] = useState(() => getProductCache(id)?.product || null);
+  const [relatedProducts, setRelatedProducts] = useState(
+    () => getProductCache(id)?.relatedProducts || []
+  );
+  const [settings, setSettings] = useState(() => getProductCache(id)?.settings || null);
+  const [activeImage, setActiveImage] = useState(() => getProductCache(id)?.product?.imageUrl || '');
+  const [selectedSize, setSelectedSize] = useState(() => {
+    const cached = getProductCache(id)?.product;
+    if (!cached) return '';
+    return Array.isArray(cached.sizes) && cached.sizes.length > 0
+      ? cached.sizes[0]
+      : cached.size || '';
+  });
+  const [loading, setLoading] = useState(() => !getProductCache(id)?.product);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let active = true;
-    async function load() {
-      setLoading(true);
-      setError('');
+    const cached = getProductCache(id);
+
+    if (cached?.product) {
+      setProduct(cached.product);
+      setSettings(cached.settings || null);
+      setRelatedProducts(cached.relatedProducts || []);
+      setActiveImage(cached.product.imageUrl);
+      const firstCachedSize =
+        Array.isArray(cached.product.sizes) && cached.product.sizes.length > 0
+          ? cached.product.sizes[0]
+          : cached.product.size || '';
+      setSelectedSize(firstCachedSize);
+      setLoading(false);
+    } else {
+      setProduct(null);
       setRelatedProducts([]);
+      setLoading(true);
+    }
+
+    async function load() {
+      setError('');
       try {
         const [prodData, settingsData] = await Promise.all([
           apiRequest(`/products/${id}`),
@@ -46,18 +73,30 @@ export default function ProductDetailPage() {
         setSelectedSize(firstSize);
         document.title = `${prodData.title} — ${settingsData?.shopName || 'Tropixie Gifts'}`;
 
+        let relList = [];
         const categoryId = prodData.category?._id || prodData.category;
         if (categoryId) {
           const sameCat = await apiRequest(
             `/products?category=${encodeURIComponent(categoryId)}`
           );
           if (active && Array.isArray(sameCat)) {
-            setRelatedProducts(sameCat.filter((p) => p._id !== prodData._id).slice(0, 8));
+            relList = sameCat.filter((p) => p._id !== prodData._id).slice(0, 8);
+            setRelatedProducts(relList);
           }
+        }
+
+        if (active) {
+          setProductCache(id, {
+            product: prodData,
+            settings: settingsData,
+            relatedProducts: relList,
+          });
         }
       } catch (err) {
         if (!active) return;
-        setError(err.message || 'Product not found.');
+        if (!cached?.product) {
+          setError(err.message || 'Product not found.');
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -95,11 +134,12 @@ export default function ProductDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#faf9f7] flex flex-col">
+      <div className="min-h-screen bg-[#faf8f5] flex flex-col">
         <Navbar settings={settings} searchQuery="" onSearchChange={() => {}} />
-        <div className="flex-1 flex items-center justify-center text-sm text-zinc-600 p-6">
-          Loading product...
-        </div>
+        <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+          <ProductDetailSkeleton />
+        </main>
+        <Footer settings={settings} />
       </div>
     );
   }
