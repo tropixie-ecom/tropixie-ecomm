@@ -14,10 +14,10 @@ export function CategorySkeleton() {
           <div className="h-5 w-40 bg-zinc-200 rounded animate-pulse" />
           <div className="h-0.5 w-14 bg-zinc-200 rounded-full mt-2" />
         </div>
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 gap-4 sm:gap-6 justify-items-center">
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-3 sm:gap-5 lg:gap-6 justify-items-center">
           {[1, 2, 3, 4, 5, 6, 7].map((n) => (
             <div key={n} className="flex flex-col items-center gap-2.5 w-full">
-              <div className="w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-full bg-zinc-200 animate-pulse" />
+              <div className="w-full max-w-[116px] sm:max-w-[148px] lg:max-w-[180px] aspect-square rounded-full bg-zinc-200 animate-pulse" />
               <div className="h-3.5 w-20 bg-zinc-200 rounded animate-pulse" />
             </div>
           ))}
