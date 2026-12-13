@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+:root {
+  --tropixie-navy: #141628;
+  --tropixie-plum: #811f69;
+  --tropixie-magenta: #bf5898;
+  --tropixie-orange: #f26727;
+  --tropixie-warm-orange: #f48f30;
+  --tropixie-amber: #fbbb33;
+  --tropixie-gold: #fcd829;
+  --tropixie-cream: #fdea93;
+  --tropixie-blue: #1b61b7;
+}
+
+/* Zero-animation, instant-response mobile-first styling */
+html,
+body {
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Hide horizontal scrollbar for mobile category/review carousels while keeping touch scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
