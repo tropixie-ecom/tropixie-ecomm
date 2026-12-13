@@ -108,6 +108,11 @@ export default function InvoicePage() {
         <article className="bg-white border border-zinc-300 rounded-2xl p-5 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 border-b border-zinc-200 pb-5">
             <div className="space-y-1">
+              <img
+                src="/logo.png"
+                alt={store.shopName}
+                className="h-10 w-auto object-contain mb-2"
+              />
               <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                 <ShieldCheck className="w-3.5 h-3.5" /> Verified Read-Only Invoice
               </span>

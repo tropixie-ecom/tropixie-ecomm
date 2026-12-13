@@ -1,4 +1,4 @@
-import { Gift, Lock } from 'lucide-react';
+import { Gift } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest, setAdminToken } from '../../services/api';
@@ -30,11 +30,13 @@ export default function AdminLogin({ onSuccess }) {
   return (
     <div className="min-h-screen bg-[#141628] flex items-center justify-center p-4">
       <div className="w-full max-w-sm bg-white border border-zinc-200 rounded-2xl p-6 space-y-5 shadow-xl">
-        <div className="text-center space-y-1.5">
-          <div className="w-12 h-12 rounded-xl bg-[#811F69] text-[#FCD829] flex items-center justify-center mx-auto">
-            <Lock className="w-5 h-5" />
-          </div>
-          <h1 className="text-lg font-bold text-[#141628]">Tropixie Store Admin</h1>
+        <div className="text-center space-y-2">
+          <img
+            src="/logo.png"
+            alt="Tropixie Gifts"
+            className="h-12 w-auto mx-auto object-contain"
+          />
+          <h1 className="text-lg font-bold text-[#141628]">Store Admin Panel</h1>
           <p className="text-xs text-zinc-500">
             Sign in to manage sales history, orders, catalog &amp; banners
           </p>

@@ -2,7 +2,6 @@ import {
   BarChart3,
   Bell,
   FolderKanban,
-  Gift,
   Image,
   Instagram,
   LogOut,
@@ -144,14 +143,14 @@ export default function AdminPage() {
       <header className="fixed top-0 inset-x-0 z-40 bg-[#141628] text-white border-b border-zinc-800 shadow-xs">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-8 h-8 rounded-lg bg-[#F26727] text-white flex items-center justify-center shrink-0">
-              <Gift className="w-4 h-4" />
+            <img
+              src="/logo.png"
+              alt={settings?.shopName || 'Tropixie Gifts'}
+              className="h-8 sm:h-9 w-auto object-contain shrink-0"
+            />
+            <span className="hidden sm:inline-block text-xs font-semibold px-2 py-0.5 rounded bg-white/10 text-[#FCD829]">
+              Store Manager
             </span>
-            <div className="min-w-0">
-              <h1 className="font-bold text-sm sm:text-base text-[#FCD829] truncate">
-                {settings?.shopName || 'Tropixie Gifts'} — Store Manager
-              </h1>
-            </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">

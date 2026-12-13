@@ -1,4 +1,4 @@
-import { Gift, LogOut, Search, ShoppingBag, User, X } from 'lucide-react';
+import { LogOut, Search, ShoppingBag, User, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
@@ -45,14 +45,13 @@ export default function Navbar({ settings, searchQuery, onSearchChange }) {
         <div className="max-w-7xl mx-auto px-3 sm:px-6">
           {/* Main Header Row */}
           <div className="h-14 flex items-center justify-between gap-3">
-            {/* Brand */}
-            <Link to="/" className="flex items-center gap-2 shrink-0">
-              <span className="w-8 h-8 rounded-lg bg-[#141628] text-[#FCD829] flex items-center justify-center shrink-0">
-                <Gift className="w-4 h-4" />
-              </span>
-              <span className="font-bold text-base sm:text-lg tracking-tight text-[#141628]">
-                {settings?.shopName || 'Tropixie Gifts'}
-              </span>
+            {/* Brand Logo */}
+            <Link to="/" className="flex items-center shrink-0">
+              <img
+                src="/logo.png"
+                alt={settings?.shopName || 'Tropixie Gifts'}
+                className="h-9 sm:h-10 w-auto object-contain"
+              />
             </Link>
 
             {/* Desktop Search Bar */}

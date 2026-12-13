@@ -1,4 +1,4 @@
-import { Gift, Instagram, Lock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { Instagram, Lock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function Footer({ settings }) {
@@ -14,14 +14,13 @@ export default function Footer({ settings }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-[#F26727] text-white flex items-center justify-center">
-                <Gift className="w-4 h-4" />
-              </span>
-              <span className="font-bold text-base text-[#FCD829]">
-                {settings?.shopName || 'Tropixie Gifts'}
-              </span>
-            </div>
+            <Link to="/" className="inline-block">
+              <img
+                src="/logo.png"
+                alt={settings?.shopName || 'Tropixie Gifts'}
+                className="h-11 w-auto object-contain"
+              />
+            </Link>
             <p className="text-xs text-zinc-400 leading-relaxed">
               {settings?.footerNote ||
                 'Curated gifts & custom hampers. Add items to your cart and get an instant verified WhatsApp invoice.'}
