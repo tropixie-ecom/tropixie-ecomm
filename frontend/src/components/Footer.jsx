@@ -93,7 +93,7 @@ export default function Footer({ settings, categories }) {
             </a>
           </p>
 
-          {/* Social & Owner Admin Icons */}
+          {/* Social Icons (WhatsApp, Instagram, YouTube) */}
           <div className="flex items-center justify-center lg:justify-start gap-2.5 pt-1">
             <a
               href={`https://wa.me/${waNum}`}
@@ -127,15 +127,6 @@ export default function Footer({ settings, categories }) {
             >
               <YouTubeIcon className="w-4.5 h-4.5" />
             </a>
-
-            <Link
-              to="/admin"
-              aria-label="Owner Admin"
-              title="Owner Admin"
-              className="w-9 h-9 rounded-full bg-white/10 border border-[#FAE51E]/60 text-[#FAE51E] flex items-center justify-center hover:bg-white/20"
-            >
-              <User className="w-4.5 h-4.5" />
-            </Link>
           </div>
         </div>
 
@@ -250,6 +241,17 @@ export default function Footer({ settings, categories }) {
                   className="text-zinc-400 hover:text-[#FAE51E] inline-block py-0.5"
                 >
                   Refund &amp; Cancellation
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/admin"
+                  aria-label="Owner Admin Login"
+                  title="Owner Admin Login"
+                  className="text-zinc-500 hover:text-[#FAE51E] inline-flex items-center gap-1.5 py-0.5"
+                >
+                  <User className="w-3.5 h-3.5" />
+                  <span>Owner Login</span>
                 </Link>
               </li>
             </ul>
