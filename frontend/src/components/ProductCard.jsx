@@ -5,7 +5,7 @@ import { useWishlist } from '../context/WishlistContext';
 import { optimizeImageUrl } from '../services/api';
 
 export default function ProductCard({ product, currency = '₹' }) {
-  const { items, addToCart, updateQuantity } = useCart();
+  const { items, addToCart, buyNow, updateQuantity } = useCart();
   const { toggleWishlist, isWishlisted } = useWishlist();
 
   const wishlisted = isWishlisted(product._id);
@@ -131,36 +131,48 @@ export default function ProductCard({ product, currency = '₹' }) {
           </div>
         </div>
 
-        {/* Full-width golden ADD TO CART button or quantity stepper */}
-        {inCart ? (
-          <div className="w-full h-9 rounded bg-emerald-600 text-white flex items-center justify-between overflow-hidden shrink-0">
+        {/* Add to Cart + Buy Now (stacked flex-col on mobile, side-by-side on desktop) */}
+        <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-2 shrink-0">
+          {inCart ? (
+            <div className="w-full sm:flex-1 h-9 rounded bg-emerald-600 text-white flex items-center justify-between overflow-hidden">
+              <button
+                type="button"
+                onClick={() => updateQuantity(inCart.cartKey || inCart._id, -1)}
+                aria-label="Decrease quantity"
+                className="w-8 h-9 flex items-center justify-center hover:bg-emerald-700 shrink-0"
+              >
+                <Minus className="w-3.5 h-3.5" />
+              </button>
+              <span className="text-[11px] font-bold px-1 truncate">
+                {totalQtyForProduct} in cart
+              </span>
+              <button
+                type="button"
+                onClick={() => updateQuantity(inCart.cartKey || inCart._id, 1)}
+                aria-label="Increase quantity"
+                className="w-8 h-9 flex items-center justify-center hover:bg-emerald-700 shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ) : (
             <button
               type="button"
-              onClick={() => updateQuantity(inCart.cartKey || inCart._id, -1)}
-              aria-label="Decrease quantity"
-              className="w-9 h-9 flex items-center justify-center hover:bg-emerald-700"
+              onClick={() => addToCart(product, defaultSize)}
+              className="w-full sm:flex-1 h-9 px-2 rounded text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-center bg-[#FBBB33] hover:bg-[#F48F30] text-[#141628] whitespace-nowrap"
             >
-              <Minus className="w-3.5 h-3.5" />
+              Add to Cart
             </button>
-            <span className="text-xs font-bold px-1">{totalQtyForProduct} in cart</span>
-            <button
-              type="button"
-              onClick={() => updateQuantity(inCart.cartKey || inCart._id, 1)}
-              aria-label="Increase quantity"
-              className="w-9 h-9 flex items-center justify-center hover:bg-emerald-700"
-            >
-              <Plus className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        ) : (
+          )}
+
           <button
             type="button"
-            onClick={() => addToCart(product, defaultSize)}
-            className="w-full h-9 px-3 rounded text-xs font-extrabold uppercase tracking-wider flex items-center justify-center bg-[#FBBB33] hover:bg-[#F48F30] text-white shrink-0"
+            onClick={() => buyNow(product, defaultSize)}
+            className="w-full sm:flex-1 h-9 px-2 rounded text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-center bg-[#141628] hover:bg-[#1f223d] text-[#FCD829] whitespace-nowrap"
           >
-            Add to Cart
+            Buy Now
           </button>
-        )}
+        </div>
       </div>
     </article>
   );
