@@ -4,8 +4,17 @@ const instaSchema = new mongoose.Schema(
   {
     postUrl: {
       type: String,
-      required: true,
       trim: true,
+      default: '',
+    },
+    videoUrl: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    videoPublicId: {
+      type: String,
+      default: '',
     },
     platform: {
       type: String,

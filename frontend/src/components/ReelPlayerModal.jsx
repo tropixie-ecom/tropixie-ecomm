@@ -5,7 +5,7 @@ import { parseReelMedia } from '../utils/reelMedia';
 export default function ReelPlayerModal({ post, onClose }) {
   if (!post) return null;
 
-  const media = parseReelMedia(post.postUrl, post.platform);
+  const media = parseReelMedia(post);
   const thumb = post.thumbnailUrl || media.autoThumbnail || '';
 
   return (
@@ -53,7 +53,7 @@ export default function ReelPlayerModal({ post, onClose }) {
           </button>
         </div>
 
-        {/* 9:16 Video Player */}
+        {/* 9:16 Video Player with Sound & Controls */}
         <div className="relative aspect-[9/16] max-h-[75vh] w-full bg-black">
           {media.isDirectVideo ? (
             <video
@@ -85,7 +85,7 @@ export default function ReelPlayerModal({ post, onClose }) {
                   {post.caption || 'Watch on ' + media.label}
                 </p>
                 <p className="text-xs text-zinc-300">
-                  Use a specific Reel or Shorts URL to embed directly, or open below.
+                  Paste a specific Reel (/reel/...) or Shorts (/shorts/...) link, or upload a short MP4 video for instant inline playback.
                 </p>
                 <a
                   href={post.postUrl}

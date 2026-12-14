@@ -5,12 +5,17 @@ import {
   deleteInstaPost,
 } from '../controllers/controller.insta.js';
 import { requireAdmin } from '../middleware/middleware.auth.js';
-import { uploadImage } from '../middleware/middleware.upload.js';
+import { uploadMedia } from '../middleware/middleware.upload.js';
 
 const router = Router();
 
+const reelUploads = uploadMedia.fields([
+  { name: 'image', maxCount: 1 },
+  { name: 'video', maxCount: 1 },
+]);
+
 router.get('/', getInstaPosts);
-router.post('/', requireAdmin, uploadImage.single('image'), createInstaPost);
+router.post('/', requireAdmin, reelUploads, createInstaPost);
 router.delete('/:id', requireAdmin, deleteInstaPost);
 
 export default router;

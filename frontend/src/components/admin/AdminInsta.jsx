@@ -5,26 +5,33 @@ import { parseReelMedia } from '../../utils/reelMedia';
 
 export default function AdminInsta({ posts, onReload }) {
   const [postUrl, setPostUrl] = useState('');
+  const [videoUrl, setVideoUrl] = useState('');
+  const [videoFile, setVideoFile] = useState(null);
   const [caption, setCaption] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [file, setFile] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  const previewMedia = postUrl.trim() ? parseReelMedia(postUrl.trim()) : null;
+  const previewMedia =
+    postUrl.trim() || videoUrl.trim()
+      ? parseReelMedia({ postUrl: postUrl.trim(), videoUrl: videoUrl.trim() })
+      : null;
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
-    if (!postUrl.trim()) {
-      setError('Instagram Reel, YouTube Shorts, or Video link is required.');
+    if (!postUrl.trim() && !videoUrl.trim() && !videoFile) {
+      setError('Provide an Instagram Reel / YouTube Shorts URL, or upload an MP4 video.');
       return;
     }
 
     setSaving(true);
     try {
       const fd = new FormData();
-      fd.append('postUrl', postUrl.trim());
+      if (postUrl.trim()) fd.append('postUrl', postUrl.trim());
+      if (videoUrl.trim()) fd.append('videoUrl', videoUrl.trim());
+      if (videoFile) fd.append('video', videoFile);
       fd.append('caption', caption.trim());
       if (previewMedia?.platform) {
         fd.append('platform', previewMedia.platform);
@@ -40,12 +47,14 @@ export default function AdminInsta({ posts, onReload }) {
       });
 
       setPostUrl('');
+      setVideoUrl('');
+      setVideoFile(null);
       setCaption('');
       setImageUrl('');
       setFile(null);
       await onReload();
     } catch (err) {
-      setError(err.message || 'Could not add video link.');
+      setError(err.message || 'Could not add Reel / Short.');
     } finally {
       setSaving(false);
     }
@@ -66,10 +75,10 @@ export default function AdminInsta({ posts, onReload }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm sm:text-base font-bold text-zinc-900">
-              Add Instagram Reel or YouTube Short
+              Add Instagram Reel, YouTube Short, or Auto-Play Video
             </h2>
             <p className="text-xs text-zinc-500">
-              Videos play directly inside a popup on your website. YouTube Shorts auto-load their thumbnail.
+              YouTube Shorts &amp; MP4 videos auto-play muted right on the page; clicking any card opens the popup player with sound.
             </p>
           </div>
           {previewMedia ? (
@@ -103,11 +112,10 @@ export default function AdminInsta({ posts, onReload }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Instagram Reel / YouTube Shorts URL *
+              Instagram Reel or YouTube Shorts URL
             </label>
             <input
               type="url"
-              required
               value={postUrl}
               onChange={(e) => setPostUrl(e.target.value)}
               placeholder="https://youtube.com/shorts/... or https://instagram.com/reel/..."
@@ -124,6 +132,31 @@ export default function AdminInsta({ posts, onReload }) {
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
               placeholder="e.g. Custom birthday hamper unboxing"
+              className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-zinc-700 mb-1">
+              Upload MP4/WebM Clip (plays muted on homepage, optional)
+            </label>
+            <input
+              type="file"
+              accept="video/*"
+              onChange={(e) => setVideoFile(e.target.files?.[0] || null)}
+              className="w-full text-xs border border-zinc-300 rounded-lg p-1.5"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-zinc-700 mb-1">
+              Or Direct MP4 / Video URL (optional)
+            </label>
+            <input
+              type="url"
+              value={videoUrl}
+              onChange={(e) => setVideoUrl(e.target.value)}
+              placeholder="https://.../reel.mp4"
               className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg"
             />
           </div>
@@ -160,7 +193,7 @@ export default function AdminInsta({ posts, onReload }) {
           className="min-h-[42px] px-5 rounded-xl bg-zinc-900 text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-60"
         >
           <Plus className="w-4 h-4" />
-          <span>{saving ? 'Adding...' : 'Add Reel / Short'}</span>
+          <span>{saving ? 'Uploading...' : 'Add Reel / Short'}</span>
         </button>
       </form>
 
@@ -175,7 +208,7 @@ export default function AdminInsta({ posts, onReload }) {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {posts.map((post) => {
-              const media = parseReelMedia(post.postUrl, post.platform);
+              const media = parseReelMedia(post);
               const thumb = post.thumbnailUrl || media.autoThumbnail || '';
               return (
                 <div
@@ -194,11 +227,15 @@ export default function AdminInsta({ posts, onReload }) {
                         className={`w-14 h-14 rounded-lg flex items-center justify-center shrink-0 ${
                           media.platform === 'youtube'
                             ? 'bg-red-100 text-red-600'
+                            : media.isDirectVideo
+                            ? 'bg-zinc-900 text-[#FCD829]'
                             : 'bg-pink-100 text-pink-600'
                         }`}
                       >
                         {media.platform === 'youtube' ? (
                           <Youtube className="w-6 h-6" />
+                        ) : media.isDirectVideo ? (
+                          <Film className="w-6 h-6" />
                         ) : (
                           <Instagram className="w-6 h-6" />
                         )}
