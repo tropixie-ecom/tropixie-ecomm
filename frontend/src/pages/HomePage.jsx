@@ -1,8 +1,10 @@
 import { ShoppingCart } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import BannerCarousel from '../components/BannerCarousel';
 import CartDrawer from '../components/CartDrawer';
 import CategoryFilter from '../components/CategoryFilter';
+import CompareModal from '../components/CompareModal';
 import CustomerLoginModal from '../components/CustomerLoginModal';
 import Footer from '../components/Footer';
 import InstaSection from '../components/InstaSection';
@@ -18,11 +20,13 @@ import {
   ProductGridSkeleton,
 } from '../components/StoreSkeletons';
 import TrendingSection from '../components/TrendingSection';
+import WishlistDrawer from '../components/WishlistDrawer';
 import { useCart } from '../context/CartContext';
 import { apiRequest } from '../services/api';
 import { getStorefrontCache, setStorefrontCache } from '../services/cache';
 
 export default function HomePage() {
+  const navigate = useNavigate();
   const { totalCount, setIsCartOpen } = useCart();
   const initialCache = useMemo(() => getStorefrontCache(), []);
 
@@ -33,13 +37,9 @@ export default function HomePage() {
   const [instaPosts, setInstaPosts] = useState(() => initialCache?.data?.instaPosts || []);
   const [reviews, setReviews] = useState(() => initialCache?.data?.reviews || []);
 
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [onlySale, setOnlySale] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(() => !initialCache?.data);
   const [isSyncing, setIsSyncing] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const productsSectionRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -117,24 +117,6 @@ export default function HomePage() {
     [banners]
   );
 
-  const isFiltering = selectedCategory !== 'all' || onlySale || searchQuery.trim() !== '';
-
-  const filteredProducts = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return products.filter((p) => {
-      const catId = p.category?._id || p.category;
-      if (selectedCategory !== 'all' && catId !== selectedCategory) return false;
-      if (onlySale && !p.isOnSale) return false;
-      if (q) {
-        const hay = `${p.title} ${p.itemCode || ''} ${p.description} ${p.size} ${(
-          p.sizes || []
-        ).join(' ')}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }, [products, selectedCategory, onlySale, searchQuery]);
-
   const trendingProducts = useMemo(
     () => products.filter((p) => p.isTrending),
     [products]
@@ -145,39 +127,24 @@ export default function HomePage() {
     return onSale.length > 0 ? onSale.slice(0, 5) : products.slice(0, 5);
   }, [products]);
 
-  const activeCategoryName = useMemo(() => {
-    if (selectedCategory === 'all') return 'Featured Products';
-    return categories.find((c) => c._id === selectedCategory)?.name || 'Category';
-  }, [categories, selectedCategory]);
-
   const currency = settings?.currencySymbol || '₹';
 
   const featuredProductsSection = (
-    <section ref={productsSectionRef} className="w-full px-3 sm:px-6 lg:px-8 pt-4">
+    <section className="w-full px-3 sm:px-6 lg:px-8 pt-4">
       <div className="bg-white border border-zinc-200 rounded-xl p-3 sm:p-5">
         <SectionHeading
-          title={`${activeCategoryName}${onlySale ? ' • Today’s Deals' : ''}`}
+          title="Featured Products"
           subtitle={
             loading
               ? 'Loading gift catalog...'
-              : `${filteredProducts.length} gift${
-                  filteredProducts.length === 1 ? '' : 's'
-                } available${isSyncing ? ' • Checking latest updates...' : ''}`
+              : `${products.length} gift${products.length === 1 ? '' : 's'} available${
+                  isSyncing ? ' • Checking latest updates...' : ''
+                }`
           }
           action={
-            isFiltering ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedCategory('all');
-                  setOnlySale(false);
-                  setSearchQuery('');
-                }}
-                className="text-xs font-semibold text-[#811F69] hover:text-[#BF5898]"
-              >
-                View All &rarr;
-              </button>
-            ) : null
+            <Link to="/shop" className="text-xs font-semibold text-[#811F69] hover:text-[#BF5898]">
+              Browse All &rarr;
+            </Link>
           }
         />
 
@@ -187,26 +154,13 @@ export default function HomePage() {
           <div className="border border-rose-200 bg-rose-50 rounded-lg p-5 text-center text-sm text-rose-700">
             {loadError}
           </div>
-        ) : filteredProducts.length === 0 ? (
-          <div className="border border-zinc-200 rounded-lg p-6 text-center space-y-2">
-            <p className="text-sm font-semibold text-zinc-800">
-              No products match this filter yet.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedCategory('all');
-                setOnlySale(false);
-                setSearchQuery('');
-              }}
-              className="px-4 py-2 rounded-md bg-[#141628] text-white text-xs font-semibold"
-            >
-              Show All Gifts
-            </button>
+        ) : products.length === 0 ? (
+          <div className="border border-zinc-200 rounded-lg p-6 text-center text-sm text-zinc-600">
+            No products added yet.
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
-            {filteredProducts.map((product) => (
+            {products.map((product) => (
               <ProductCard key={product._id} product={product} currency={currency} />
             ))}
           </div>
@@ -217,11 +171,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#faf8f5] overflow-x-clip">
-      <Navbar
-        settings={settings}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-      />
+      <Navbar settings={settings} categories={categories} />
 
       <main className="flex-1 pb-4">
         {loading ? (
@@ -235,53 +185,35 @@ export default function HomePage() {
             {/* 1. Hero Advertise Banner */}
             <BannerCarousel banners={heroBanners} />
 
-            {/* 2. Shop by Category (Bigger Cards) */}
-            <CategoryFilter
-              categories={categories}
-              selectedCategory={selectedCategory}
-              onSelectCategory={setSelectedCategory}
-              onlySale={onlySale}
-              onToggleSale={() => setOnlySale((prev) => !prev)}
-              productsSectionRef={productsSectionRef}
+            {/* 2. Shop by Category (Bigger Cards linking to /category/:slug) */}
+            <CategoryFilter categories={categories} />
+
+            {/* 3. Trending */}
+            <TrendingSection
+              products={trendingProducts}
+              currency={currency}
+              title="Trending Gifts"
+              subtitle="Most loved picks right now"
+              badgeText="Top Picks"
             />
 
-            {/* If filtering by category / sale / search, show results immediately below categories */}
-            {isFiltering ? (
-              <>
-                {featuredProductsSection}
-                <PosterStripGrid posters={stripPosters} />
-                <PosterBentoGrid posters={bentoPosters} />
-              </>
-            ) : (
-              <>
-                {/* 3. Trending */}
-                <TrendingSection
-                  products={trendingProducts}
-                  currency={currency}
-                  title="Trending Gifts"
-                  subtitle="Most loved picks right now"
-                  badgeText="Top Picks"
-                />
+            {/* 4. Styled Poster Grid #1 */}
+            <PosterStripGrid posters={stripPosters} />
 
-                {/* 4. Styled Poster Grid #1 */}
-                <PosterStripGrid posters={stripPosters} />
+            {/* 5. Exclusive Best Sellers */}
+            <TrendingSection
+              products={bestSellerProducts}
+              currency={currency}
+              title="Exclusive Best Sellers"
+              subtitle="Handpicked deals & customer favorites"
+              badgeText="Best Sellers"
+            />
 
-                {/* 5. Exclusive Best Sellers */}
-                <TrendingSection
-                  products={bestSellerProducts}
-                  currency={currency}
-                  title="Exclusive Best Sellers"
-                  subtitle="Handpicked deals & customer favorites"
-                  badgeText="Best Sellers"
-                />
+            {/* 6. Styled Poster Bento Grid #2 */}
+            <PosterBentoGrid posters={bentoPosters} />
 
-                {/* 6. Styled Poster Bento Grid #2 */}
-                <PosterBentoGrid posters={bentoPosters} />
-
-                {/* 7. Featured Products (Full Catalog) */}
-                {featuredProductsSection}
-              </>
-            )}
+            {/* 7. Featured Products */}
+            {featuredProductsSection}
 
             {/* 8. Social Proof: Instagram + WhatsApp Reviews */}
             <InstaSection posts={instaPosts} shopInstaUrl={settings?.instagramUrl} />
@@ -312,21 +244,10 @@ export default function HomePage() {
       ) : null}
 
       <CartDrawer settings={settings} />
+      <WishlistDrawer settings={settings} />
+      <CompareModal settings={settings} />
       <CustomerLoginModal memberDiscountPercent={settings?.memberDiscountPercent ?? 10} />
-      <OfferFloatingWidget
-        settings={settings}
-        onGetDeal={() => {
-          setOnlySale(true);
-          setSelectedCategory('all');
-          setTimeout(() => {
-            if (productsSectionRef.current) {
-              const y =
-                productsSectionRef.current.getBoundingClientRect().top + window.scrollY - 115;
-              window.scrollTo({ top: Math.max(0, y) });
-            }
-          }, 50);
-        }}
-      />
+      <OfferFloatingWidget settings={settings} onGetDeal={() => navigate('/shop?sale=true')} />
     </div>
   );
 }
