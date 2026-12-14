@@ -276,24 +276,76 @@ export async function updateInquiry(req, res, next) {
       }
     }
 
-    await inquiry.save();
-
-    if (
-      inquiry.customerEmail &&
-      status &&
-      status !== previousStatus &&
-      (status === 'Confirmed' || status === 'Cancelled')
-    ) {
-      const settings = await Settings.findOne().lean();
-      sendOrderStatusEmail({
-        to: inquiry.customerEmail,
-        eventType: status === 'Confirmed' ? 'confirmed' : 'cancelled',
-        inquiry: inquiry.toObject(),
-        settings,
-      }).catch((err) => console.error('Order status email error:', err.message));
+    if (!inquiry.customerEmail && inquiry.phone) {
+      const matchedCustomer = await Customer.findOne({ phone: inquiry.phone.trim() })
+        .select('email')
+        .lean();
+      if (matchedCustomer?.email) {
+        inquiry.customerEmail = matchedCustomer.email;
+      }
     }
 
-    res.json(inquiry);
+    await inquiry.save();
+
+    let emailNotification = { sent: false, skipped: true, reason: '' };
+    if (status && status !== previousStatus && (status === 'Confirmed' || status === 'Cancelled')) {
+      if (!inquiry.customerEmail) {
+        emailNotification = {
+          sent: false,
+          skipped: true,
+          reason: 'No customer email saved on this order.',
+        };
+      } else {
+        try {
+          const settings = await Settings.findOne().lean();
+          const mailRes = await sendOrderStatusEmail({
+            to: inquiry.customerEmail,
+            eventType: status === 'Confirmed' ? 'confirmed' : 'cancelled',
+            inquiry: inquiry.toObject(),
+            settings,
+          });
+          emailNotification = {
+            sent: Boolean(mailRes?.sent),
+            skipped: false,
+            to: inquiry.customerEmail,
+            reason: mailRes?.sent ? '' : 'SMTP is not configured on server.',
+          };
+        } catch (mailErr) {
+          console.error('Order status email error:', mailErr.message);
+          emailNotification = {
+            sent: false,
+            skipped: false,
+            to: inquiry.customerEmail,
+            reason: mailErr.message || 'SMTP send failed.',
+          };
+        }
+      }
+    }
+
+    res.json({ ...inquiry.toObject(), emailNotification });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getMyOrders(req, res, next) {
+  try {
+    const email = String(req.customer?.email || '').trim().toLowerCase();
+    if (!email) {
+      return res.status(401).json({ message: 'Customer email is required.' });
+    }
+
+    const [orders, settings] = await Promise.all([
+      Inquiry.find({ customerEmail: email }).sort({ createdAt: -1 }).lean(),
+      Settings.findOne().lean(),
+    ]);
+
+    res.json({
+      orders,
+      currencySymbol: settings?.currencySymbol || '₹',
+      whatsappNumber: settings?.whatsappNumber || process.env.WHATSAPP_NUMBER || '918436601135',
+      shopName: settings?.shopName || 'Tropixie Gifts',
+    });
   } catch (err) {
     next(err);
   }

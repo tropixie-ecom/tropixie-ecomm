@@ -29,6 +29,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
   const [amountDraft, setAmountDraft] = useState({});
   const [orderNoteDraft, setOrderNoteDraft] = useState({});
   const [busyId, setBusyId] = useState('');
+  const [emailNotice, setEmailNotice] = useState(null);
 
   const filtered = useMemo(() => {
     const q = searchText.trim().toLowerCase();
@@ -70,12 +71,31 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
 
   async function updateInquiry(id, body) {
     setBusyId(id);
+    setEmailNotice(null);
     try {
-      await apiRequest(`/inquiries/${id}`, {
+      const updated = await apiRequest(`/inquiries/${id}`, {
         method: 'PATCH',
         auth: true,
         body,
       });
+      if (updated?.emailNotification && !updated.emailNotification.skipped) {
+        if (updated.emailNotification.sent) {
+          setEmailNotice({
+            ok: true,
+            text: `Order status email sent to ${updated.emailNotification.to}`,
+          });
+        } else {
+          setEmailNotice({
+            ok: false,
+            text: `Order updated, but email failed (${updated.emailNotification.reason})`,
+          });
+        }
+      } else if (updated?.emailNotification?.reason) {
+        setEmailNotice({
+          ok: false,
+          text: `Order updated (${updated.emailNotification.reason})`,
+        });
+      }
       await onReload();
     } finally {
       setBusyId('');
@@ -142,6 +162,18 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
 
   return (
     <div className="space-y-4">
+      {emailNotice ? (
+        <div
+          className={`rounded-xl p-3 text-xs font-semibold border ${
+            emailNotice.ok
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              : 'bg-[#FBEB59]/45 border-[#FAE51E] text-[#392063]'
+          }`}
+        >
+          {emailNotice.text}
+        </div>
+      ) : null}
+
       {/* Revenue & Amount Summary Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <div className="bg-white border border-zinc-200 rounded-xl p-3">

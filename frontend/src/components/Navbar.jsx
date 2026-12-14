@@ -1,6 +1,7 @@
 import {
   Heart,
   LogOut,
+  Package,
   Search,
   ShoppingBag,
   User,
@@ -114,35 +115,47 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
               ) : null}
             </button>
 
-            {/* Login / Member Pill */}
+            {/* Login / Member Pill + Past Orders Link */}
             {isLoggedIn ? (
               (() => {
                 const display = formatCustomerName(customer?.name, customer?.email);
                 return (
-                  <div className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-2 sm:px-3 rounded-lg bg-[#FBEB59]/45 border border-[#FAE51E] text-[#392063] text-xs font-semibold">
-                    <button
-                      type="button"
-                      onClick={() => setIsLoginModalOpen(true)}
-                      title="Edit profile details"
-                      className="inline-flex items-center gap-1.5 min-w-0 hover:text-[#A8358F]"
+                  <div className="flex items-center gap-1.5 sm:gap-2">
+                    <Link
+                      to="/orders"
+                      aria-label="My Past Orders"
+                      title="My Past Orders"
+                      className="h-9 sm:h-10 px-2.5 sm:px-3 rounded-lg border border-zinc-200 hover:border-[#A8358F] bg-white text-[#392063] text-xs font-semibold flex items-center gap-1.5"
                     >
-                      <span className="w-6 h-6 rounded-full bg-[#392063] text-[#FAE51E] text-[10px] font-extrabold flex items-center justify-center shrink-0 sm:hidden">
-                        {display.mobileInitials}
-                      </span>
-                      <User className="hidden sm:block w-3.5 h-3.5 text-[#A8358F] shrink-0" />
-                      <span className="hidden sm:inline max-w-[130px] truncate font-bold">
-                        {display.desktopLabel}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={logoutCustomer}
-                      title="Logout"
-                      aria-label="Logout"
-                      className="text-zinc-500 hover:text-[#F16526] shrink-0"
-                    >
-                      <LogOut className="w-3.5 h-3.5" />
-                    </button>
+                      <Package className="w-4 h-4 text-[#A8358F] shrink-0" />
+                      <span className="hidden md:inline">Orders</span>
+                    </Link>
+
+                    <div className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-2 sm:px-3 rounded-lg bg-[#FBEB59]/45 border border-[#FAE51E] text-[#392063] text-xs font-semibold">
+                      <button
+                        type="button"
+                        onClick={() => setIsLoginModalOpen(true)}
+                        title="Edit profile details"
+                        className="inline-flex items-center gap-1.5 min-w-0 hover:text-[#A8358F]"
+                      >
+                        <span className="w-6 h-6 rounded-full bg-[#392063] text-[#FAE51E] text-[10px] font-extrabold flex items-center justify-center shrink-0 sm:hidden">
+                          {display.mobileInitials}
+                        </span>
+                        <User className="hidden sm:block w-3.5 h-3.5 text-[#A8358F] shrink-0" />
+                        <span className="hidden sm:inline max-w-[130px] truncate font-bold">
+                          {display.desktopLabel}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={logoutCustomer}
+                        title="Logout"
+                        aria-label="Logout"
+                        className="text-zinc-500 hover:text-[#F16526] shrink-0"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 );
               })()

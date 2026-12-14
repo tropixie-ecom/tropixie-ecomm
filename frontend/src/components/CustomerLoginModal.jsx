@@ -1,5 +1,6 @@
-import { CheckCircle2, Mail, MapPin, Phone, ShieldCheck, Sparkles, User, X } from 'lucide-react';
+import { CheckCircle2, Mail, MapPin, Package, Phone, ShieldCheck, Sparkles, User, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useCustomer } from '../context/CustomerContext';
 import { apiRequest, getCustomerToken, setCustomerToken } from '../services/api';
 
@@ -331,6 +332,17 @@ export default function CustomerLoginModal({ memberDiscountPercent = 10 }) {
             >
               {loading ? 'Saving...' : 'Save & Continue'}
             </button>
+
+            {isLoggedIn ? (
+              <Link
+                to="/orders"
+                onClick={resetAndClose}
+                className="w-full min-h-[40px] rounded-xl border border-zinc-300 bg-zinc-50 hover:border-[#A8358F] text-[#392063] font-bold text-xs flex items-center justify-center gap-1.5"
+              >
+                <Package className="w-3.5 h-3.5 text-[#A8358F]" />
+                <span>View My Past Orders</span>
+              </Link>
+            ) : null}
           </form>
         )}
       </div>

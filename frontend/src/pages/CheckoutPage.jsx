@@ -406,6 +406,15 @@ export default function CheckoutPage() {
                 </a>
               ) : null}
 
+              {isLoggedIn ? (
+                <Link
+                  to="/orders"
+                  className="w-full min-h-[42px] rounded-xl border border-[#A8358F]/35 bg-[#A8358F]/10 text-[#392063] font-bold text-xs flex items-center justify-center"
+                >
+                  View My Past Orders
+                </Link>
+              ) : null}
+
               <Link
                 to="/shop"
                 className="w-full min-h-[42px] rounded-xl border border-zinc-300 bg-white text-[#392063] font-semibold text-xs flex items-center justify-center"
