@@ -19,10 +19,14 @@ export function CustomerProvider({ children }) {
       });
   }, []);
 
-  function loginCustomer(token, customerData) {
-    setCustomerToken(token);
+  function loginCustomer(token, customerData, closeModal = true) {
+    if (token) setCustomerToken(token);
     setCustomer(customerData);
-    setIsLoginModalOpen(false);
+    if (closeModal) setIsLoginModalOpen(false);
+  }
+
+  function updateCustomerState(customerData) {
+    setCustomer(customerData);
   }
 
   function logoutCustomer() {
@@ -38,6 +42,7 @@ export function CustomerProvider({ children }) {
         isLoginModalOpen,
         setIsLoginModalOpen,
         loginCustomer,
+        updateCustomerState,
         logoutCustomer,
       }}
     >

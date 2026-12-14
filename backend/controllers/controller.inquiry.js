@@ -4,11 +4,12 @@ import { Product } from '../models/model.product.js';
 import { Customer } from '../models/model.customer.js';
 import { PromoCode } from '../models/model.promo.js';
 import { Settings } from '../models/model.settings.js';
+import { sendOrderStatusEmail } from '../config/config.mailer.js';
 import { evaluatePromoCode } from '../utils/util.promo.js';
 
 export async function createInquiry(req, res, next) {
   try {
-    const { customerName, phone, address, items, promoCode } = req.body;
+    const { customerName, customerEmail, phone, address, items, promoCode } = req.body;
 
     if (!customerName?.trim() || !phone?.trim() || !address?.trim()) {
       return res.status(400).json({
@@ -95,11 +96,15 @@ export async function createInquiry(req, res, next) {
     const invoiceNumber = `INV-${dateStamp}-${1001 + existingCount}`;
     const verificationCode = crypto.randomBytes(4).toString('hex').toUpperCase();
 
+    const resolvedEmail = String(req.customer?.email || customerEmail || '')
+      .trim()
+      .toLowerCase();
+
     const inquiry = await Inquiry.create({
       invoiceNumber,
       verificationCode,
       customerName: customerName.trim(),
-      customerEmail: req.customer?.email || '',
+      customerEmail: resolvedEmail,
       isLoggedInMember,
       phone: phone.trim(),
       address: address.trim(),
@@ -128,6 +133,15 @@ export async function createInquiry(req, res, next) {
         phone: phone.trim(),
         address: address.trim(),
       });
+    }
+
+    if (inquiry.customerEmail) {
+      sendOrderStatusEmail({
+        to: inquiry.customerEmail,
+        eventType: 'pending',
+        inquiry: inquiry.toObject(),
+        settings,
+      }).catch((err) => console.error('Pending receipt email error:', err.message));
     }
 
     res.status(201).json({
@@ -212,6 +226,8 @@ export async function updateInquiry(req, res, next) {
       return res.status(404).json({ message: 'Inquiry not found.' });
     }
 
+    const previousStatus = inquiry.status;
+
     const {
       status,
       reminderAt,
@@ -261,6 +277,22 @@ export async function updateInquiry(req, res, next) {
     }
 
     await inquiry.save();
+
+    if (
+      inquiry.customerEmail &&
+      status &&
+      status !== previousStatus &&
+      (status === 'Confirmed' || status === 'Cancelled')
+    ) {
+      const settings = await Settings.findOne().lean();
+      sendOrderStatusEmail({
+        to: inquiry.customerEmail,
+        eventType: status === 'Confirmed' ? 'confirmed' : 'cancelled',
+        inquiry: inquiry.toObject(),
+        settings,
+      }).catch((err) => console.error('Order status email error:', err.message));
+    }
+
     res.json(inquiry);
   } catch (err) {
     next(err);

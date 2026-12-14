@@ -113,3 +113,33 @@ export async function getCustomerProfile(req, res, next) {
     next(err);
   }
 }
+
+export async function updateCustomerProfile(req, res, next) {
+  try {
+    const name = String(req.body.name || '').trim();
+    const phone = String(req.body.phone || '').trim();
+    const address = String(req.body.address || '').trim();
+
+    if (!name || !phone || !address) {
+      return res.status(400).json({
+        message: 'Name, mobile number, and delivery address are required.',
+      });
+    }
+
+    const customer = await Customer.findByIdAndUpdate(
+      req.customer.customerId,
+      { name, phone, address },
+      { new: true }
+    )
+      .select('_id email name phone address isVerified')
+      .lean();
+
+    if (!customer) {
+      return res.status(404).json({ message: 'Customer account not found.' });
+    }
+
+    res.json(customer);
+  } catch (err) {
+    next(err);
+  }
+}

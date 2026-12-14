@@ -12,6 +12,32 @@ import { useCart } from '../context/CartContext';
 import { useCustomer } from '../context/CustomerContext';
 import { useWishlist } from '../context/WishlistContext';
 
+function formatCustomerName(name, email) {
+  const cleanName = String(name || '').trim();
+  if (cleanName) {
+    const parts = cleanName.split(/\s+/).filter(Boolean);
+    const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+    if (parts.length >= 2) {
+      const first = cap(parts[0]);
+      const last = cap(parts[parts.length - 1]);
+      return {
+        mobileInitials: `${first[0]}${last[0]}`.toUpperCase(),
+        desktopLabel: `${first} ${last[0]}.`,
+      };
+    }
+    const single = cap(parts[0]);
+    return {
+      mobileInitials: single.slice(0, 2).toUpperCase(),
+      desktopLabel: single,
+    };
+  }
+  const handle = String(email || '').split('@')[0] || 'User';
+  return {
+    mobileInitials: handle.slice(0, 2).toUpperCase(),
+    desktopLabel: handle,
+  };
+}
+
 export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
   const navigate = useNavigate();
   const { items: cartItems, totalCount, setIsCartOpen } = useCart();
@@ -90,20 +116,36 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
 
             {/* Login / Member Pill */}
             {isLoggedIn ? (
-              <div className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-2.5 sm:px-3 rounded-lg bg-[#FBEB59]/45 border border-[#FAE51E] text-[#392063] text-xs font-semibold">
-                <User className="w-3.5 h-3.5 text-[#A8358F] shrink-0" />
-                <span className="hidden sm:inline max-w-[110px] truncate">{customer.email}</span>
-                <span className="sm:hidden">{memberPct}% Off</span>
-                <button
-                  type="button"
-                  onClick={logoutCustomer}
-                  title="Logout"
-                  aria-label="Logout"
-                  className="text-zinc-500 hover:text-[#F16526]"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                </button>
-              </div>
+              (() => {
+                const display = formatCustomerName(customer?.name, customer?.email);
+                return (
+                  <div className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-2 sm:px-3 rounded-lg bg-[#FBEB59]/45 border border-[#FAE51E] text-[#392063] text-xs font-semibold">
+                    <button
+                      type="button"
+                      onClick={() => setIsLoginModalOpen(true)}
+                      title="Edit profile details"
+                      className="inline-flex items-center gap-1.5 min-w-0 hover:text-[#A8358F]"
+                    >
+                      <span className="w-6 h-6 rounded-full bg-[#392063] text-[#FAE51E] text-[10px] font-extrabold flex items-center justify-center shrink-0 sm:hidden">
+                        {display.mobileInitials}
+                      </span>
+                      <User className="hidden sm:block w-3.5 h-3.5 text-[#A8358F] shrink-0" />
+                      <span className="hidden sm:inline max-w-[130px] truncate font-bold">
+                        {display.desktopLabel}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={logoutCustomer}
+                      title="Logout"
+                      aria-label="Logout"
+                      className="text-zinc-500 hover:text-[#F16526] shrink-0"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                );
+              })()
             ) : (
               <button
                 type="button"
