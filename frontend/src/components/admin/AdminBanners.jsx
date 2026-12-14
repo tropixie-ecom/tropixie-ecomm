@@ -1,48 +1,272 @@
-import { Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { Eye, EyeOff, ImagePlus, Link2, Plus, Trash2, Upload } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
 import { apiRequest, optimizeImageUrl } from '../../services/api';
+import BannerCropModal from './BannerCropModal';
 
-const PLACEMENT_LABELS = {
-  hero: 'Top Hero Banner',
-  poster_strip: 'Mid-Page 4-Poster Grid',
-  poster_bento: 'Bento Collage Poster',
-};
+const STRIP_SLOTS = [
+  {
+    order: 1,
+    label: 'Slot 1 — Left Tall Feature',
+    aspectRatio: 5 / 4,
+    targetWidth: 1100,
+    gridClass: 'col-span-2 lg:col-span-5 lg:row-span-2 aspect-[16/10] lg:aspect-auto h-full',
+  },
+  {
+    order: 2,
+    label: 'Slot 2 — Top Middle',
+    aspectRatio: 16 / 9,
+    targetWidth: 900,
+    gridClass: 'col-span-1 lg:col-span-4 lg:row-span-1 aspect-[4/3] lg:aspect-auto h-full',
+  },
+  {
+    order: 3,
+    label: 'Slot 3 — Top Right',
+    aspectRatio: 4 / 3,
+    targetWidth: 800,
+    gridClass: 'col-span-1 lg:col-span-3 lg:row-span-1 aspect-[4/3] lg:aspect-auto h-full',
+  },
+  {
+    order: 4,
+    label: 'Slot 4 — Bottom Wide',
+    aspectRatio: 3 / 1,
+    targetWidth: 1200,
+    gridClass: 'col-span-2 lg:col-span-7 lg:row-span-1 aspect-[16/8] lg:aspect-auto h-full',
+  },
+];
+
+const BENTO_SLOTS = [
+  {
+    order: 1,
+    label: 'Slot 1 — Big Hero Left',
+    aspectRatio: 16 / 9,
+    targetWidth: 1200,
+    gridClass: 'lg:col-span-8 lg:row-span-2 aspect-[16/10] lg:aspect-auto h-full',
+  },
+  {
+    order: 2,
+    label: 'Slot 2 — Top Right',
+    aspectRatio: 16 / 9,
+    targetWidth: 850,
+    gridClass: 'aspect-[4/3] lg:aspect-auto h-full',
+  },
+  {
+    order: 3,
+    label: 'Slot 3 — Bottom Right',
+    aspectRatio: 16 / 9,
+    targetWidth: 850,
+    gridClass: 'aspect-[4/3] lg:aspect-auto h-full',
+  },
+];
+
+function resolveSlots(sectionBanners, slotDefs) {
+  const byOrder = new Map();
+  const leftovers = [];
+
+  for (const b of sectionBanners) {
+    const ord = Number(b.order);
+    if (ord >= 1 && ord <= slotDefs.length && !byOrder.has(ord)) {
+      byOrder.set(ord, b);
+    } else {
+      leftovers.push(b);
+    }
+  }
+
+  let extraIdx = 0;
+  const resolved = slotDefs.map((slot) => {
+    let banner = byOrder.get(slot.order) || null;
+    if (!banner && extraIdx < leftovers.length) {
+      banner = leftovers[extraIdx];
+      extraIdx += 1;
+    }
+    return { ...slot, banner };
+  });
+
+  const extraBanners = leftovers.slice(extraIdx);
+  return { resolved, extraBanners };
+}
+
+function BentoSlotCard({ slot, onPickFile, onToggleActive, onDelete, onEditLink, busy }) {
+  const { banner, label, gridClass } = slot;
+
+  return (
+    <div className={gridClass}>
+      <div
+        className={`group relative w-full h-full rounded-xl sm:rounded-2xl overflow-hidden border-2 ${
+          banner
+            ? banner.isActive
+              ? 'border-zinc-200 bg-zinc-100'
+              : 'border-zinc-300 bg-zinc-100 opacity-65'
+            : 'border-dashed border-zinc-300 hover:border-[#811F69] bg-zinc-50 hover:bg-fuchsia-50/40'
+        }`}
+      >
+        {banner ? (
+          <>
+            <img
+              src={optimizeImageUrl(banner.imageUrl, 1000)}
+              alt={label}
+              className="w-full h-full object-cover"
+            />
+
+            {/* Click image center or Replace button to pick new file + crop */}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onPickFile}
+              className="absolute inset-0 bg-black/0 group-hover:bg-black/35 flex items-center justify-center cursor-pointer"
+              aria-label={`Replace ${label}`}
+            >
+              <span className="opacity-0 group-hover:opacity-100 px-3 py-1.5 rounded-lg bg-white/95 text-[#141628] text-xs font-bold shadow inline-flex items-center gap-1.5">
+                <Upload className="w-3.5 h-3.5 text-[#811F69]" />
+                <span>Replace &amp; Crop</span>
+              </span>
+            </button>
+
+            {/* Top-left Slot Tag */}
+            <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#141628]/85 text-[#FCD829] text-[10px] font-bold pointer-events-none">
+              {label}
+            </span>
+
+            {/* Bottom Floating Controls */}
+            <div className="absolute bottom-2 inset-x-2 flex items-center justify-between gap-1.5 z-10">
+              <button
+                type="button"
+                onClick={onPickFile}
+                disabled={busy}
+                className="px-2.5 py-1 rounded-md bg-white/95 hover:bg-white text-[#141628] text-[11px] font-bold shadow inline-flex items-center gap-1"
+              >
+                <Upload className="w-3 h-3 text-[#811F69]" />
+                <span>Change</span>
+              </button>
+
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={onEditLink}
+                  title={`Link: ${banner.linkUrl || '/shop'}`}
+                  className="px-2 py-1 rounded-md bg-white/95 text-zinc-700 text-[11px] font-semibold shadow inline-flex items-center gap-1"
+                >
+                  <Link2 className="w-3 h-3" />
+                  <span className="hidden sm:inline max-w-[85px] truncate">
+                    {banner.linkUrl || '/shop'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onToggleActive(banner)}
+                  disabled={busy}
+                  title={banner.isActive ? 'Hide from store' : 'Show in store'}
+                  className={`p-1.5 rounded-md shadow ${
+                    banner.isActive ? 'bg-emerald-600 text-white' : 'bg-zinc-700 text-white'
+                  }`}
+                >
+                  {banner.isActive ? (
+                    <Eye className="w-3.5 h-3.5" />
+                  ) : (
+                    <EyeOff className="w-3.5 h-3.5" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onDelete(banner._id)}
+                  disabled={busy}
+                  title="Delete"
+                  className="p-1.5 rounded-md bg-white/95 text-[#F26727] hover:bg-rose-50 shadow"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </>
+        ) : (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onPickFile}
+            className="w-full h-full p-3 flex flex-col items-center justify-center text-center gap-1.5 cursor-pointer"
+          >
+            <span className="w-10 h-10 rounded-full bg-white border border-zinc-200 flex items-center justify-center text-[#811F69] shadow-xs">
+              <ImagePlus className="w-5 h-5" />
+            </span>
+            <span className="text-xs font-bold text-[#141628]">{label}</span>
+            <span className="text-[11px] text-zinc-500">Click to choose image &amp; crop</span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function AdminBanners({ banners, onReload }) {
-  const [placement, setPlacement] = useState('hero');
-  const [linkUrl, setLinkUrl] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
-  const [file, setFile] = useState(null);
+  const fileInputRef = useRef(null);
+  const [pendingTarget, setPendingTarget] = useState(null);
+  const [cropState, setCropState] = useState(null); // { file, target }
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  const heroBanners = useMemo(
+    () => banners.filter((b) => !b.placement || b.placement === 'hero'),
+    [banners]
+  );
+
+  const stripResolved = useMemo(
+    () => resolveSlots(banners.filter((b) => b.placement === 'poster_strip'), STRIP_SLOTS),
+    [banners]
+  );
+
+  const bentoResolved = useMemo(
+    () => resolveSlots(banners.filter((b) => b.placement === 'poster_bento'), BENTO_SLOTS),
+    [banners]
+  );
+
+  function triggerFilePicker(target) {
     setError('');
-    if (!file && !imageUrl.trim()) {
-      setError('Please upload a banner/poster image or paste an image URL.');
-      return;
+    setPendingTarget(target);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+      fileInputRef.current.click();
     }
+  }
+
+  function handleFileSelected(e) {
+    const picked = e.target.files?.[0];
+    if (!picked || !pendingTarget) return;
+    setCropState({ file: picked, target: pendingTarget });
+  }
+
+  async function handleConfirmUpload(finalFile, chosenLinkUrl) {
+    if (!cropState?.target || !finalFile) return;
+    const { placement, order, existingBanner } = cropState.target;
 
     setSaving(true);
+    setError('');
     try {
       const fd = new FormData();
       fd.append('placement', placement);
-      fd.append('linkUrl', linkUrl.trim());
-      if (file) fd.append('image', file);
-      if (imageUrl.trim()) fd.append('imageUrl', imageUrl.trim());
+      fd.append('order', String(order || 0));
+      fd.append('linkUrl', chosenLinkUrl || '');
+      fd.append('isActive', 'true');
+      fd.append('image', finalFile);
 
-      await apiRequest('/banners', {
-        method: 'POST',
-        auth: true,
-        isFormData: true,
-        body: fd,
-      });
+      if (existingBanner?._id) {
+        await apiRequest(`/banners/${existingBanner._id}`, {
+          method: 'PUT',
+          auth: true,
+          isFormData: true,
+          body: fd,
+        });
+      } else {
+        await apiRequest('/banners', {
+          method: 'POST',
+          auth: true,
+          isFormData: true,
+          body: fd,
+        });
+      }
 
-      setPlacement('hero');
-      setLinkUrl('');
-      setImageUrl('');
-      setFile(null);
+      setCropState(null);
+      setPendingTarget(null);
       await onReload();
     } catch (err) {
       setError(err.message || 'Could not upload banner.');
@@ -52,165 +276,369 @@ export default function AdminBanners({ banners, onReload }) {
   }
 
   async function toggleActive(banner) {
-    const fd = new FormData();
-    fd.append('isActive', String(!banner.isActive));
-    await apiRequest(`/banners/${banner._id}`, {
-      method: 'PUT',
-      auth: true,
-      isFormData: true,
-      body: fd,
-    });
-    await onReload();
+    setSaving(true);
+    setError('');
+    try {
+      const fd = new FormData();
+      fd.append('isActive', String(!banner.isActive));
+      await apiRequest(`/banners/${banner._id}`, {
+        method: 'PUT',
+        auth: true,
+        isFormData: true,
+        body: fd,
+      });
+      await onReload();
+    } catch (err) {
+      setError(err.message || 'Could not update visibility.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleEditLink(banner) {
+    const next = window.prompt(
+      'Where should clicking this banner open? (e.g. /shop or /category/gift-hampers)',
+      banner.linkUrl || '/shop'
+    );
+    if (next === null) return;
+    setSaving(true);
+    try {
+      const fd = new FormData();
+      fd.append('linkUrl', next.trim());
+      await apiRequest(`/banners/${banner._id}`, {
+        method: 'PUT',
+        auth: true,
+        isFormData: true,
+        body: fd,
+      });
+      await onReload();
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function handleDelete(id) {
     if (!window.confirm('Delete this banner/poster?')) return;
-    await apiRequest(`/banners/${id}`, { method: 'DELETE', auth: true });
-    await onReload();
+    setSaving(true);
+    try {
+      await apiRequest(`/banners/${id}`, { method: 'DELETE', auth: true });
+      await onReload();
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
-    <div className="space-y-5">
-      <form
-        onSubmit={handleSubmit}
-        className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3"
-      >
+    <div className="space-y-6">
+      {/* Shared Hidden File Picker */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleFileSelected}
+        className="hidden"
+      />
+
+      {error ? (
+        <p className="text-xs font-medium text-[#F26727] bg-[#F26727]/10 border border-[#F26727]/30 rounded-lg p-3">
+          {error}
+        </p>
+      ) : null}
+
+      {/* 1. Top Hero Slider Preview & Upload */}
+      <section className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm sm:text-base font-bold text-[#141628]">
+              1. Top Hero Banner Slider ({heroBanners.length})
+            </h2>
+            <p className="text-xs text-zinc-500">
+              Click any slide to replace &amp; crop, or add a new full-width banner slide.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() =>
+              triggerFilePicker({
+                placement: 'hero',
+                order: heroBanners.length + 1,
+                label: 'Top Hero Banner (21:8)',
+                aspectRatio: 21 / 8,
+                targetWidth: 1680,
+                existingBanner: null,
+              })
+            }
+            className="px-3.5 py-2 rounded-xl bg-[#141628] hover:bg-[#811F69] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-60"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Hero Slide</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {heroBanners.map((b, idx) => (
+            <div
+              key={b._id}
+              className={`group relative rounded-xl overflow-hidden border border-zinc-200 bg-zinc-100 ${
+                b.isActive ? '' : 'opacity-65'
+              }`}
+            >
+              <div className="relative aspect-[21/8]">
+                <img
+                  src={optimizeImageUrl(b.imageUrl, 1200)}
+                  alt={`Hero Slide ${idx + 1}`}
+                  className="w-full h-full object-cover"
+                />
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() =>
+                    triggerFilePicker({
+                      placement: 'hero',
+                      order: idx + 1,
+                      label: `Hero Slide ${idx + 1}`,
+                      aspectRatio: 21 / 8,
+                      targetWidth: 1680,
+                      existingBanner: b,
+                    })
+                  }
+                  className="absolute inset-0 bg-black/0 group-hover:bg-black/35 flex items-center justify-center cursor-pointer"
+                >
+                  <span className="opacity-0 group-hover:opacity-100 px-3 py-1.5 rounded-lg bg-white text-[#141628] text-xs font-bold shadow inline-flex items-center gap-1.5">
+                    <Upload className="w-3.5 h-3.5 text-[#811F69]" />
+                    <span>Replace &amp; Crop</span>
+                  </span>
+                </button>
+                <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#141628]/90 text-[#FCD829] text-[10px] font-bold pointer-events-none">
+                  Slide {idx + 1}
+                </span>
+              </div>
+
+              <div className="p-2.5 bg-white flex items-center justify-between gap-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => handleEditLink(b)}
+                  className="text-zinc-600 hover:text-[#811F69] inline-flex items-center gap-1 truncate"
+                >
+                  <Link2 className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">{b.linkUrl || '/shop'}</span>
+                </button>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() =>
+                      triggerFilePicker({
+                        placement: 'hero',
+                        order: idx + 1,
+                        label: `Hero Slide ${idx + 1}`,
+                        aspectRatio: 21 / 8,
+                        targetWidth: 1680,
+                        existingBanner: b,
+                      })
+                    }
+                    className="px-2 py-1 rounded text-[11px] font-semibold border border-zinc-300 text-[#141628] inline-flex items-center gap-1"
+                  >
+                    <Upload className="w-3 h-3 text-[#811F69]" />
+                    <span>Change</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => toggleActive(b)}
+                    className={`px-2 py-1 rounded text-[11px] font-semibold border ${
+                      b.isActive
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-zinc-100 text-zinc-600 border-zinc-300'
+                    }`}
+                  >
+                    {b.isActive ? 'Shown' : 'Hidden'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => handleDelete(b._id)}
+                    className="p-1.5 rounded border border-rose-200 text-[#F26727]"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          {/* Click-to-upload new Hero Banner Slot */}
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() =>
+              triggerFilePicker({
+                placement: 'hero',
+                order: heroBanners.length + 1,
+                label: 'New Hero Slide (21:8)',
+                aspectRatio: 21 / 8,
+                targetWidth: 1680,
+                existingBanner: null,
+              })
+            }
+            className="aspect-[21/8] rounded-xl border-2 border-dashed border-zinc-300 hover:border-[#811F69] bg-zinc-50 hover:bg-fuchsia-50/40 flex flex-col items-center justify-center gap-1.5 text-center p-4 cursor-pointer"
+          >
+            <ImagePlus className="w-6 h-6 text-[#811F69]" />
+            <span className="text-xs font-bold text-[#141628]">
+              Click to Upload New Hero Slide
+            </span>
+            <span className="text-[11px] text-zinc-500">Auto-crops seamlessly to 21:8</span>
+          </button>
+        </div>
+      </section>
+
+      {/* 2. Exact Live Bento Preview: Poster Strip (Above Best Sellers) */}
+      <section className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3">
         <div>
           <h2 className="text-sm sm:text-base font-bold text-[#141628]">
-            Upload Banner or Promo Poster (Image Only)
+            2. Above Best Sellers — 4-Box Bento Grid
           </h2>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            Banners display pure images with no text overlay and link directly to All Gifts (`/shop`)
-            by default.
+          <p className="text-xs text-zinc-500">
+            Click any box below to choose an image &amp; crop it directly into that exact spot.
           </p>
         </div>
 
-        {error ? (
-          <p className="text-xs font-medium text-[#F26727] bg-[#F26727]/10 border border-[#F26727]/30 rounded-lg p-2.5">
-            {error}
+        <div className="grid grid-cols-2 lg:grid-cols-12 lg:grid-rows-2 gap-2.5 sm:gap-4 lg:h-[380px]">
+          {stripResolved.resolved.map((slot) => (
+            <BentoSlotCard
+              key={slot.order}
+              slot={slot}
+              busy={saving}
+              onPickFile={() =>
+                triggerFilePicker({
+                  placement: 'poster_strip',
+                  order: slot.order,
+                  label: slot.label,
+                  aspectRatio: slot.aspectRatio,
+                  targetWidth: slot.targetWidth,
+                  existingBanner: slot.banner,
+                })
+              }
+              onToggleActive={toggleActive}
+              onDelete={handleDelete}
+              onEditLink={() => slot.banner && handleEditLink(slot.banner)}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* 3. Exact Live Bento Preview: Poster Bento Collage (Below Best Sellers) */}
+      <section className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3">
+        <div>
+          <h2 className="text-sm sm:text-base font-bold text-[#141628]">
+            3. Below Best Sellers — 3-Box Bento Collage
+          </h2>
+          <p className="text-xs text-zinc-500">
+            Click any box below to upload &amp; crop directly into that position.
           </p>
-        ) : null}
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Display Section *
-            </label>
-            <select
-              value={placement}
-              onChange={(e) => setPlacement(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg bg-white font-medium"
-            >
-              <option value="hero">Top Hero Slider (Full Width Banner)</option>
-              <option value="poster_strip">Mid-Page 4-Poster Grid</option>
-              <option value="poster_bento">Bento Collage Poster Grid (1 Big + 2 Side)</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Click Destination (optional — defaults to /shop)
-            </label>
-            <input
-              type="text"
-              value={linkUrl}
-              onChange={(e) => setLinkUrl(e.target.value)}
-              placeholder="/shop or /category/gift-hampers"
-              className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Image File (Cloudinary) *
-            </label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
-              className="w-full text-xs border border-zinc-300 rounded-lg p-1.5"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Or Image URL
-            </label>
-            <input
-              type="url"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://..."
-              className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg"
-            />
-          </div>
         </div>
 
-        <button
-          type="submit"
-          disabled={saving}
-          className="min-h-[42px] px-5 rounded-xl bg-[#141628] text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-60"
-        >
-          <Plus className="w-4 h-4" />
-          <span>{saving ? 'Uploading...' : 'Add Banner / Poster'}</span>
-        </button>
-      </form>
+        <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-2 gap-2.5 sm:gap-4 lg:h-[360px]">
+          <BentoSlotCard
+            slot={bentoResolved.resolved[0]}
+            busy={saving}
+            onPickFile={() =>
+              triggerFilePicker({
+                placement: 'poster_bento',
+                order: 1,
+                label: bentoResolved.resolved[0].label,
+                aspectRatio: bentoResolved.resolved[0].aspectRatio,
+                targetWidth: bentoResolved.resolved[0].targetWidth,
+                existingBanner: bentoResolved.resolved[0].banner,
+              })
+            }
+            onToggleActive={toggleActive}
+            onDelete={handleDelete}
+            onEditLink={() =>
+              bentoResolved.resolved[0].banner &&
+              handleEditLink(bentoResolved.resolved[0].banner)
+            }
+          />
 
-      <div className="space-y-2.5">
-        <h3 className="text-sm font-bold text-[#141628]">
-          Active &amp; Saved Banners &amp; Posters ({banners.length})
-        </h3>
-        {banners.length === 0 ? (
-          <div className="bg-white border border-zinc-200 rounded-xl p-6 text-center text-sm text-zinc-500">
-            No banners uploaded yet.
+          <div className="lg:col-span-4 lg:row-span-2 grid grid-cols-2 lg:grid-cols-1 lg:grid-rows-2 gap-2.5 sm:gap-4 h-full">
+            {bentoResolved.resolved.slice(1, 3).map((slot) => (
+              <BentoSlotCard
+                key={slot.order}
+                slot={slot}
+                busy={saving}
+                onPickFile={() =>
+                  triggerFilePicker({
+                    placement: 'poster_bento',
+                    order: slot.order,
+                    label: slot.label,
+                    aspectRatio: slot.aspectRatio,
+                    targetWidth: slot.targetWidth,
+                    existingBanner: slot.banner,
+                  })
+                }
+                onToggleActive={toggleActive}
+                onDelete={handleDelete}
+                onEditLink={() => slot.banner && handleEditLink(slot.banner)}
+              />
+            ))}
           </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {banners.map((b) => (
+        </div>
+      </section>
+
+      {/* Any Extra Posters Beyond Bento Slots (so nothing is ever hidden) */}
+      {stripResolved.extraBanners.length > 0 || bentoResolved.extraBanners.length > 0 ? (
+        <section className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3">
+          <h3 className="text-sm font-bold text-[#141628]">Extra Posters</h3>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[...stripResolved.extraBanners, ...bentoResolved.extraBanners].map((b) => (
               <div
                 key={b._id}
-                className="bg-white border border-zinc-200 rounded-xl overflow-hidden flex flex-col justify-between"
+                className="border border-zinc-200 rounded-xl overflow-hidden flex flex-col"
               >
-                <div className="relative">
-                  <img
-                    src={optimizeImageUrl(b.imageUrl, 700)}
-                    alt="Banner"
-                    className="w-full aspect-[16/9] object-cover bg-zinc-100"
-                  />
-                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#141628]/90 text-[#FCD829] text-[10px] font-bold">
-                    {PLACEMENT_LABELS[b.placement || 'hero'] || 'Top Hero Banner'}
-                  </span>
-                </div>
-                <div className="p-3 flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-zinc-500 truncate">
-                    Links to: {b.linkUrl || '/shop'}
-                  </span>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => toggleActive(b)}
-                      className={`px-2.5 py-1 rounded text-xs font-semibold border ${
-                        b.isActive
-                          ? 'bg-emerald-600 text-white border-emerald-600'
-                          : 'bg-zinc-100 text-zinc-600 border-zinc-300'
-                      }`}
-                    >
-                      {b.isActive ? 'Shown' : 'Hidden'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(b._id)}
-                      className="p-1.5 rounded border border-rose-200 text-[#F26727]"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
+                <img
+                  src={optimizeImageUrl(b.imageUrl, 500)}
+                  alt="Extra poster"
+                  className="aspect-[4/3] w-full object-cover bg-zinc-100"
+                />
+                <div className="p-2 flex items-center justify-between gap-1">
+                  <button
+                    type="button"
+                    onClick={() => toggleActive(b)}
+                    className="text-[11px] font-semibold text-zinc-700"
+                  >
+                    {b.isActive ? 'Shown' : 'Hidden'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(b._id)}
+                    className="p-1 text-[#F26727]"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
             ))}
           </div>
-        )}
-      </div>
+        </section>
+      ) : null}
+
+      {/* Crop Modal */}
+      {cropState ? (
+        <BannerCropModal
+          file={cropState.file}
+          slotLabel={cropState.target.label}
+          aspectRatio={cropState.target.aspectRatio}
+          targetWidth={cropState.target.targetWidth}
+          initialLinkUrl={cropState.target.existingBanner?.linkUrl || '/shop'}
+          onCancel={() => {
+            setCropState(null);
+            setPendingTarget(null);
+          }}
+          onConfirm={handleConfirmUpload}
+        />
+      ) : null}
     </div>
   );
 }
