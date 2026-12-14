@@ -8,10 +8,13 @@ import {
   Maximize2,
   MessageCircle,
   Minus,
+  PackageCheck,
   Plus,
+  ShieldCheck,
   Sparkles,
   Star,
   Trash2,
+  Truck,
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -360,13 +363,13 @@ export default function ProductDetailPage() {
           </span>
         </nav>
 
-        {/* Main Simple Product Showcase Card */}
+        {/* Balanced 2-Column Product Section (Compact Image + Natural Top-to-Bottom Info) */}
         <div className="bg-white border border-zinc-200 rounded-2xl p-4 sm:p-6 lg:p-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10">
-            {/* Left Gallery: Vertical Thumbnails + Main Image */}
-            <div className="lg:col-span-6 flex flex-col-reverse sm:grid sm:grid-cols-[80px_1fr] gap-3">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+            {/* Left Gallery (5 cols, capped height so it never stretches awkwardly) */}
+            <div className="lg:col-span-5 flex flex-col-reverse sm:grid sm:grid-cols-[72px_1fr] gap-3">
               {gallery.length > 1 ? (
-                <div className="flex sm:flex-col gap-2.5 overflow-x-auto no-scrollbar">
+                <div className="flex sm:flex-col gap-2 overflow-x-auto no-scrollbar">
                   {gallery.map((imgUrl, idx) => {
                     const active = (activeImage || product.imageUrl) === imgUrl;
                     return (
@@ -375,7 +378,7 @@ export default function ProductDetailPage() {
                         type="button"
                         onClick={() => setActiveImage(imgUrl)}
                         aria-label={`View image ${idx + 1}`}
-                        className={`w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-lg overflow-hidden border-2 bg-zinc-50 ${
+                        className={`w-16 h-16 sm:w-[72px] sm:h-[72px] shrink-0 rounded-lg overflow-hidden border-2 bg-zinc-50 ${
                           active ? 'border-[#811F69] ring-2 ring-[#811F69]/25' : 'border-zinc-200'
                         }`}
                       >
@@ -391,7 +394,7 @@ export default function ProductDetailPage() {
               ) : null}
 
               <div
-                className={`relative aspect-square bg-zinc-50 rounded-xl overflow-hidden border border-zinc-200 ${
+                className={`relative aspect-square max-h-[480px] w-full bg-zinc-50 rounded-xl overflow-hidden border border-zinc-200 ${
                   gallery.length <= 1 ? 'sm:col-span-2' : ''
                 }`}
               >
@@ -418,215 +421,213 @@ export default function ProductDetailPage() {
               </div>
             </div>
 
-            {/* Right Product Info */}
-            <div className="lg:col-span-6 flex flex-col justify-between space-y-5">
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  {product.category?.name ? (
-                    <Link
-                      to={`/category/${product.category.slug}`}
-                      className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#811F69]/10 text-[#811F69]"
-                    >
-                      {product.category.name}
-                    </Link>
-                  ) : null}
-                  {product.itemCode ? (
-                    <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-zinc-100 text-[#141628] border border-zinc-200">
-                      ID: {product.itemCode}
-                    </span>
-                  ) : null}
-                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-600">
-                    {isCustom ? 'Customized Gift' : 'Ready to Ship'}
-                  </span>
-                </div>
-
-                <h1 className="text-2xl sm:text-3xl font-bold text-[#141628] leading-snug">
-                  {product.title}
-                </h1>
-
-                {/* Rating Summary Link */}
-                <button
-                  type="button"
-                  onClick={openReviewsTab}
-                  className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-600 hover:text-[#811F69]"
-                >
-                  <StarRatingRow rating={reviewStats.avgRating} />
-                  <span>
-                    {reviewStats.count > 0
-                      ? `${reviewStats.avgRating} (${reviewStats.count} review${
-                          reviewStats.count === 1 ? '' : 's'
-                        })`
-                      : 'No reviews yet — be the first to review'}
-                  </span>
-                </button>
-
-                {/* Price Block */}
-                {isCustom ? (
-                  <div className="p-3.5 rounded-xl bg-[#FDEA93]/35 border border-[#FBBB33] space-y-1">
-                    <p className="text-sm font-bold text-[#141628]">
-                      Customized Gift — Price Confirmed on WhatsApp
-                    </p>
-                    <p className="text-xs text-zinc-700">
-                      Add to cart or tap Buy Now to share your requirements and get a custom quote.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-2.5">
-                    <div className="flex items-baseline gap-3 flex-wrap">
-                      <span className="text-3xl font-extrabold text-[#141628]">
-                        {currency}
-                        {effectivePrice.toFixed(0)}
-                      </span>
-                      {hasDiscount ? (
-                        <>
-                          <span className="text-base text-zinc-400 line-through">
-                            {currency}
-                            {basePrice.toFixed(0)}
-                          </span>
-                          <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-bold">
-                            Save {currency}
-                            {basePrice - discountedPrice}
-                          </span>
-                        </>
-                      ) : null}
-                    </div>
-
-                    {memberPct > 0 ? (
-                      isLoggedIn ? (
-                        <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold flex items-center gap-2">
-                          <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
-                          <span>
-                            Member Price ({memberPct}% extra off): {currency}
-                            {memberPrice} applied at checkout!
-                          </span>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setIsLoginModalOpen(true)}
-                          className="w-full text-left p-2.5 rounded-lg bg-[#FDEA93]/40 border border-[#FBBB33] text-xs text-[#141628] font-medium flex items-center justify-between gap-2"
-                        >
-                          <span>
-                            Sign in with Email OTP for an extra <strong>{memberPct}% off</strong>
-                          </span>
-                          <span className="font-bold text-[#811F69] underline shrink-0">Login</span>
-                        </button>
-                      )
-                    ) : null}
-                  </div>
-                )}
-
-                {/* Short Description */}
-                <p className="text-sm text-zinc-600 leading-relaxed">{product.description}</p>
-
-                {/* Size Selector */}
-                {sizeOptions.length > 0 ? (
-                  <div className="space-y-2 pt-1">
-                    <p className="text-xs font-bold text-[#141628] uppercase tracking-wide">
-                      Select Size: <span className="text-[#811F69]">{selectedSize}</span>
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {sizeOptions.map((sz) => {
-                        const active = selectedSize === sz;
-                        return (
-                          <button
-                            key={sz}
-                            type="button"
-                            onClick={() => setSelectedSize(sz)}
-                            className={`px-3.5 py-2 rounded-lg text-xs font-bold border ${
-                              active
-                                ? 'bg-[#141628] text-[#FCD829] border-[#141628]'
-                                : 'bg-white text-zinc-800 border-zinc-300 hover:border-[#811F69]'
-                            }`}
-                          >
-                            {sz}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ) : null}
-
-                {/* Inline Quantity + Add to Cart + Buy Now */}
-                <div className="pt-2 flex flex-wrap items-center gap-2.5">
-                  {inCartForSelection ? (
-                    <div className="h-11 rounded-lg bg-emerald-600 text-white flex items-center">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updateQuantity(
-                            inCartForSelection.cartKey || inCartForSelection._id,
-                            -1
-                          )
-                        }
-                        aria-label="Decrease cart quantity"
-                        className="w-10 h-full flex items-center justify-center hover:bg-emerald-700 rounded-l-lg"
-                      >
-                        <Minus className="w-4 h-4" />
-                      </button>
-                      <span className="px-3.5 text-sm font-bold">
-                        {inCartForSelection.quantity} in cart
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updateQuantity(
-                            inCartForSelection.cartKey || inCartForSelection._id,
-                            1
-                          )
-                        }
-                        aria-label="Increase cart quantity"
-                        className="w-10 h-full flex items-center justify-center hover:bg-emerald-700 rounded-r-lg"
-                      >
-                        <Plus className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="h-11 rounded-lg border border-zinc-300 bg-white flex items-center">
-                        <button
-                          type="button"
-                          onClick={() => setQtyToAdd((q) => Math.max(1, q - 1))}
-                          aria-label="Decrease quantity"
-                          className="w-9 h-full flex items-center justify-center text-zinc-700 hover:bg-zinc-100 rounded-l-lg"
-                        >
-                          <Minus className="w-3.5 h-3.5" />
-                        </button>
-                        <span className="w-8 text-center text-sm font-bold text-[#141628]">
-                          {qtyToAdd}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setQtyToAdd((q) => q + 1)}
-                          aria-label="Increase quantity"
-                          className="w-9 h-full flex items-center justify-center text-zinc-700 hover:bg-zinc-100 rounded-r-lg"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={handleAddQtyToCart}
-                        className="h-11 px-6 rounded-lg bg-[#FBBB33] hover:bg-[#F48F30] text-[#141628] font-extrabold text-xs uppercase tracking-wider"
-                      >
-                        Add to Cart
-                      </button>
-                    </>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => buyNow(product, selectedSize)}
-                    className="h-11 px-6 rounded-lg bg-[#141628] hover:bg-[#1f223d] text-[#FCD829] font-extrabold text-xs uppercase tracking-wider"
+            {/* Right Product Info (7 cols, natural compact flow — zero empty gap) */}
+            <div className="lg:col-span-7 space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {product.category?.name ? (
+                  <Link
+                    to={`/category/${product.category.slug}`}
+                    className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#811F69]/10 text-[#811F69]"
                   >
-                    Buy Now
-                  </button>
-                </div>
+                    {product.category.name}
+                  </Link>
+                ) : null}
+                {product.itemCode ? (
+                  <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-zinc-100 text-[#141628] border border-zinc-200">
+                    ID: {product.itemCode}
+                  </span>
+                ) : null}
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-600">
+                  {isCustom ? 'Customized Gift' : 'Ready to Ship'}
+                </span>
               </div>
 
-              {/* Secondary Utility Row: Wishlist, Compare, Share */}
-              <div className="pt-4 border-t border-zinc-200 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-zinc-600">
+              <h1 className="text-2xl sm:text-3xl font-bold text-[#141628] leading-snug">
+                {product.title}
+              </h1>
+
+              {/* Rating Summary */}
+              <button
+                type="button"
+                onClick={openReviewsTab}
+                className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-600 hover:text-[#811F69]"
+              >
+                <StarRatingRow rating={reviewStats.avgRating} />
+                <span>
+                  {reviewStats.count > 0
+                    ? `${reviewStats.avgRating} (${reviewStats.count} review${
+                        reviewStats.count === 1 ? '' : 's'
+                      })`
+                    : 'No reviews yet — be the first to review'}
+                </span>
+              </button>
+
+              {/* Price Block */}
+              {isCustom ? (
+                <div className="p-3.5 rounded-xl bg-[#FDEA93]/35 border border-[#FBBB33] space-y-1">
+                  <p className="text-sm font-bold text-[#141628]">
+                    Customized Gift — Price Confirmed on WhatsApp
+                  </p>
+                  <p className="text-xs text-zinc-700">
+                    Add to cart or tap Buy Now to share your requirements and get a custom quote.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  <div className="flex items-baseline gap-3 flex-wrap">
+                    <span className="text-3xl font-extrabold text-[#141628]">
+                      {currency}
+                      {effectivePrice.toFixed(0)}
+                    </span>
+                    {hasDiscount ? (
+                      <>
+                        <span className="text-base text-zinc-400 line-through">
+                          {currency}
+                          {basePrice.toFixed(0)}
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-bold">
+                          Save {currency}
+                          {basePrice - discountedPrice}
+                        </span>
+                      </>
+                    ) : null}
+                  </div>
+
+                  {memberPct > 0 ? (
+                    isLoggedIn ? (
+                      <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold flex items-center gap-2">
+                        <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
+                        <span>
+                          Member Price ({memberPct}% extra off): {currency}
+                          {memberPrice} applied at checkout!
+                        </span>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setIsLoginModalOpen(true)}
+                        className="w-full text-left p-2.5 rounded-lg bg-[#FDEA93]/40 border border-[#FBBB33] text-xs text-[#141628] font-medium flex items-center justify-between gap-2"
+                      >
+                        <span>
+                          Sign in with Email OTP for an extra <strong>{memberPct}% off</strong>
+                        </span>
+                        <span className="font-bold text-[#811F69] underline shrink-0">Login</span>
+                      </button>
+                    )
+                  ) : null}
+                </div>
+              )}
+
+              {/* Short Description */}
+              <p className="text-sm text-zinc-600 leading-relaxed">{product.description}</p>
+
+              {/* Size Selector */}
+              {sizeOptions.length > 0 ? (
+                <div className="space-y-2">
+                  <p className="text-xs font-bold text-[#141628] uppercase tracking-wide">
+                    Select Size: <span className="text-[#811F69]">{selectedSize}</span>
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {sizeOptions.map((sz) => {
+                      const active = selectedSize === sz;
+                      return (
+                        <button
+                          key={sz}
+                          type="button"
+                          onClick={() => setSelectedSize(sz)}
+                          className={`px-3.5 py-2 rounded-lg text-xs font-bold border ${
+                            active
+                              ? 'bg-[#141628] text-[#FCD829] border-[#141628]'
+                              : 'bg-white text-zinc-800 border-zinc-300 hover:border-[#811F69]'
+                          }`}
+                        >
+                          {sz}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+
+              {/* Inline Quantity + Add to Cart + Buy Now */}
+              <div className="pt-1 flex flex-wrap items-center gap-2.5">
+                {inCartForSelection ? (
+                  <div className="h-11 rounded-lg bg-emerald-600 text-white flex items-center">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateQuantity(
+                          inCartForSelection.cartKey || inCartForSelection._id,
+                          -1
+                        )
+                      }
+                      aria-label="Decrease cart quantity"
+                      className="w-10 h-full flex items-center justify-center hover:bg-emerald-700 rounded-l-lg"
+                    >
+                      <Minus className="w-4 h-4" />
+                    </button>
+                    <span className="px-3.5 text-sm font-bold">
+                      {inCartForSelection.quantity} in cart
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateQuantity(
+                          inCartForSelection.cartKey || inCartForSelection._id,
+                          1
+                        )
+                      }
+                      aria-label="Increase cart quantity"
+                      className="w-10 h-full flex items-center justify-center hover:bg-emerald-700 rounded-r-lg"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="h-11 rounded-lg border border-zinc-300 bg-white flex items-center">
+                      <button
+                        type="button"
+                        onClick={() => setQtyToAdd((q) => Math.max(1, q - 1))}
+                        aria-label="Decrease quantity"
+                        className="w-9 h-full flex items-center justify-center text-zinc-700 hover:bg-zinc-100 rounded-l-lg"
+                      >
+                        <Minus className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="w-8 text-center text-sm font-bold text-[#141628]">
+                        {qtyToAdd}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setQtyToAdd((q) => q + 1)}
+                        aria-label="Increase quantity"
+                        className="w-9 h-full flex items-center justify-center text-zinc-700 hover:bg-zinc-100 rounded-r-lg"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleAddQtyToCart}
+                      className="h-11 px-6 rounded-lg bg-[#FBBB33] hover:bg-[#F48F30] text-[#141628] font-extrabold text-xs uppercase tracking-wider"
+                    >
+                      Add to Cart
+                    </button>
+                  </>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => buyNow(product, selectedSize)}
+                  className="h-11 px-6 rounded-lg bg-[#141628] hover:bg-[#1f223d] text-[#FCD829] font-extrabold text-xs uppercase tracking-wider"
+                >
+                  Buy Now
+                </button>
+              </div>
+
+              {/* Wishlist, Compare & Share Row (right below buttons, no gap) */}
+              <div className="pt-3 border-t border-zinc-200 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-zinc-600">
                 <div className="flex flex-wrap items-center gap-4">
                   <button
                     type="button"
@@ -684,6 +685,22 @@ export default function ProductDetailPage() {
                   </button>
                 </div>
               </div>
+
+              {/* Clean Store Trust Strip */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
+                <div className="p-2.5 rounded-lg bg-[#faf8f5] border border-zinc-200 flex items-center gap-2 text-xs text-zinc-700">
+                  <ShieldCheck className="w-4 h-4 text-[#811F69] shrink-0" />
+                  <span>Verified WhatsApp Invoice</span>
+                </div>
+                <div className="p-2.5 rounded-lg bg-[#faf8f5] border border-zinc-200 flex items-center gap-2 text-xs text-zinc-700">
+                  <PackageCheck className="w-4 h-4 text-[#F26727] shrink-0" />
+                  <span>Premium Gift Packing</span>
+                </div>
+                <div className="p-2.5 rounded-lg bg-[#faf8f5] border border-zinc-200 flex items-center gap-2 text-xs text-zinc-700">
+                  <Truck className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>Fast Dispatch Support</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -716,7 +733,7 @@ export default function ProductDetailPage() {
           </div>
 
           {activeTab === 'description' ? (
-            <div className="max-w-3xl mx-auto space-y-5">
+            <div className="max-w-4xl mx-auto space-y-5">
               <p className="text-sm text-zinc-700 leading-relaxed whitespace-pre-line">
                 {product.description}
               </p>
