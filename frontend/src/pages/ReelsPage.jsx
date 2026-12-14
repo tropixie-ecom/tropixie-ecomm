@@ -51,13 +51,13 @@ export default function ReelsPage() {
           <div>
             <Link
               to="/"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#811F69] hover:underline mb-1"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#A8358F] hover:underline mb-1"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Home</span>
             </Link>
-            <h1 className="text-lg sm:text-2xl font-extrabold text-[#141628] flex items-center gap-2">
-              <Youtube className="w-5 h-5 sm:w-6 sm:h-6 text-red-600" />
+            <h1 className="text-lg sm:text-2xl font-extrabold text-[#392063] flex items-center gap-2">
+              <Youtube className="w-5 h-5 sm:w-6 sm:h-6 text-[#ED1C25]" />
               <span>Gift Shorts</span>
             </h1>
             <p className="text-xs text-zinc-500">
@@ -75,7 +75,7 @@ export default function ReelsPage() {
         ) : shortPosts.length === 0 ? (
           <div className="bg-white border border-zinc-200 rounded-xl p-10 text-center space-y-2">
             <Youtube className="w-10 h-10 text-zinc-300 mx-auto" />
-            <p className="text-sm font-bold text-[#141628]">No YouTube Shorts added yet</p>
+            <p className="text-sm font-bold text-[#392063]">No YouTube Shorts added yet</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4 auto-rows-fr">

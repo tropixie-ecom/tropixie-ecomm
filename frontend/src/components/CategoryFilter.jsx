@@ -6,10 +6,10 @@ export default function CategoryFilter({ categories, products = [] }) {
   return (
     <section className="w-full bg-white border-b border-zinc-100 px-2 sm:px-5 lg:px-6 py-7 sm:py-9">
       <div className="text-center mb-6">
-        <h2 className="text-xl sm:text-2xl font-bold text-[#141628] tracking-tight">
+        <h2 className="text-xl sm:text-2xl font-bold text-[#392063] tracking-tight">
           Shop by Category
         </h2>
-        <div className="w-12 h-0.5 bg-[#FBBB33] mx-auto mt-2 rounded-full" />
+        <div className="w-12 h-0.5 bg-[#FAE51E] mx-auto mt-2 rounded-full" />
       </div>
 
       {/* Exact TohfaRiwaz style: large circular photo grid, dashed gold hover ring, uppercase title + product count */}
@@ -25,7 +25,7 @@ export default function CategoryFilter({ categories, products = [] }) {
               to={`/category/${cat.slug}`}
               className="group flex flex-col items-center gap-2 text-center w-full"
             >
-              <div className="w-full max-w-[260px] aspect-square rounded-full p-0.5 border-2 border-transparent group-hover:border-dashed group-hover:border-[#FBBB33] overflow-hidden bg-zinc-50 flex items-center justify-center">
+              <div className="w-full max-w-[260px] aspect-square rounded-full p-0.5 border-2 border-transparent group-hover:border-dashed group-hover:border-[#FAE51E] overflow-hidden bg-zinc-50 flex items-center justify-center">
                 {cat.imageUrl ? (
                   <img
                     src={optimizeImageUrl(cat.imageUrl, 600)}
@@ -39,7 +39,7 @@ export default function CategoryFilter({ categories, products = [] }) {
               </div>
 
               <div className="space-y-0.5">
-                <span className="block text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#141628] group-hover:text-[#F48F30] leading-snug line-clamp-2">
+                <span className="block text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#392063] group-hover:text-[#F79535] leading-snug line-clamp-2">
                   {cat.name}
                 </span>
                 <span className="block text-[11px] text-zinc-500">

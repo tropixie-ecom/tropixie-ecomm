@@ -40,12 +40,12 @@ export default function AdminOverview({
     <div className="space-y-5">
       {/* Store KPI Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-[#141628] text-white rounded-xl p-4 space-y-1">
+        <div className="bg-[#392063] text-white rounded-xl p-4 space-y-1">
           <div className="flex items-center justify-between text-xs text-zinc-300">
             <span>Confirmed Revenue</span>
-            <IndianRupee className="w-4 h-4 text-[#FCD829]" />
+            <IndianRupee className="w-4 h-4 text-[#FAE51E]" />
           </div>
-          <p className="text-2xl font-bold text-[#FCD829]">
+          <p className="text-2xl font-bold text-[#FAE51E]">
             {currency}
             {confirmedRevenue.toLocaleString()}
           </p>
@@ -57,13 +57,13 @@ export default function AdminOverview({
         <div className="bg-white border border-zinc-200 rounded-xl p-4 space-y-1">
           <div className="flex items-center justify-between text-xs text-zinc-500">
             <span>Pending Order Value</span>
-            <Clock className="w-4 h-4 text-[#F26727]" />
+            <Clock className="w-4 h-4 text-[#F16526]" />
           </div>
-          <p className="text-2xl font-bold text-[#141628]">
+          <p className="text-2xl font-bold text-[#392063]">
             {currency}
             {pendingPipeline.toLocaleString()}
           </p>
-          <p className="text-[11px] text-[#F26727] font-semibold">
+          <p className="text-[11px] text-[#F16526] font-semibold">
             {pending.length} awaiting confirmation
           </p>
         </div>
@@ -71,9 +71,9 @@ export default function AdminOverview({
         <div className="bg-white border border-zinc-200 rounded-xl p-4 space-y-1">
           <div className="flex items-center justify-between text-xs text-zinc-500">
             <span>Order Summary</span>
-            <TrendingUp className="w-4 h-4 text-[#811F69]" />
+            <TrendingUp className="w-4 h-4 text-[#A8358F]" />
           </div>
-          <p className="text-2xl font-bold text-[#141628]">{inquiries.length}</p>
+          <p className="text-2xl font-bold text-[#392063]">{inquiries.length}</p>
           <p className="text-[11px] text-zinc-600">
             {confirmed.length} Confirmed &bull; {cancelled.length} Cancelled
           </p>
@@ -82,9 +82,9 @@ export default function AdminOverview({
         <div className="bg-white border border-zinc-200 rounded-xl p-4 space-y-1">
           <div className="flex items-center justify-between text-xs text-zinc-500">
             <span>Catalog &amp; Promos</span>
-            <Package className="w-4 h-4 text-[#1B61B7]" />
+            <Package className="w-4 h-4 text-[#354B9F]" />
           </div>
-          <p className="text-2xl font-bold text-[#141628]">{products.length}</p>
+          <p className="text-2xl font-bold text-[#392063]">{products.length}</p>
           <p className="text-[11px] text-zinc-600">
             {categories.length} Categories &bull; {onSaleCount} On Sale
           </p>
@@ -95,12 +95,12 @@ export default function AdminOverview({
       <div className="bg-white border border-zinc-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-4 text-xs">
           <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-700">
-            <Tag className="w-3.5 h-3.5 text-[#F26727]" />
-            Trending Items: <strong className="text-[#141628]">{trendingCount}</strong>
+            <Tag className="w-3.5 h-3.5 text-[#F16526]" />
+            Trending Items: <strong className="text-[#392063]">{trendingCount}</strong>
           </span>
           <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-700">
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#811F69]" />
-            Customized Products: <strong className="text-[#141628]">{customCount}</strong>
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#A8358F]" />
+            Customized Products: <strong className="text-[#392063]">{customCount}</strong>
           </span>
           <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-700">
             Member Discounts Given:{' '}
@@ -115,14 +115,14 @@ export default function AdminOverview({
           <button
             type="button"
             onClick={() => onNavigateTab('products')}
-            className="px-3 py-1.5 rounded-lg bg-[#811F69] text-white text-xs font-semibold"
+            className="px-3 py-1.5 rounded-lg bg-[#A8358F] text-white text-xs font-semibold"
           >
             + Add Product
           </button>
           <button
             type="button"
             onClick={() => onNavigateTab('inquiries')}
-            className="px-3 py-1.5 rounded-lg bg-[#141628] text-white text-xs font-semibold"
+            className="px-3 py-1.5 rounded-lg bg-[#392063] text-white text-xs font-semibold"
           >
             Manage Orders
           </button>
@@ -134,7 +134,7 @@ export default function AdminOverview({
         <div className="lg:col-span-2 bg-white border border-zinc-200 rounded-xl p-4 space-y-3">
           <div className="flex items-center justify-between border-b border-zinc-100 pb-2.5">
             <div>
-              <h2 className="text-sm sm:text-base font-bold text-[#141628]">
+              <h2 className="text-sm sm:text-base font-bold text-[#392063]">
                 Recent Orders &amp; Sales History
               </h2>
               <p className="text-xs text-zinc-500">Latest customer invoices &amp; status</p>
@@ -142,7 +142,7 @@ export default function AdminOverview({
             <button
               type="button"
               onClick={() => onNavigateTab('inquiries')}
-              className="text-xs font-semibold text-[#1B61B7] inline-flex items-center gap-1"
+              className="text-xs font-semibold text-[#354B9F] inline-flex items-center gap-1"
             >
               <span>Full History</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -166,7 +166,7 @@ export default function AdminOverview({
                 <tbody className="divide-y divide-zinc-100">
                   {inquiries.slice(0, 6).map((inq) => (
                     <tr key={inq._id}>
-                      <td className="py-2.5 pr-2 font-mono font-bold text-[#141628] whitespace-nowrap">
+                      <td className="py-2.5 pr-2 font-mono font-bold text-[#392063] whitespace-nowrap">
                         {inq.invoiceNumber || '—'}
                       </td>
                       <td className="py-2.5 pr-2">
@@ -176,7 +176,7 @@ export default function AdminOverview({
                       <td className="py-2.5 pr-2 text-zinc-600 max-w-[180px] truncate">
                         {inq.items.map((it) => `${it.title} x${it.quantity}`).join(', ')}
                       </td>
-                      <td className="py-2.5 pr-2 text-right font-bold text-[#141628] whitespace-nowrap">
+                      <td className="py-2.5 pr-2 text-right font-bold text-[#392063] whitespace-nowrap">
                         {currency}
                         {inq.finalTotal || 0}
                       </td>
@@ -187,7 +187,7 @@ export default function AdminOverview({
                               ? 'bg-emerald-100 text-emerald-800'
                               : inq.status === 'Cancelled'
                               ? 'bg-rose-100 text-rose-800'
-                              : 'bg-[#FDEA93] text-[#141628]'
+                              : 'bg-[#FBEB59] text-[#392063]'
                           }`}
                         >
                           {inq.status}
@@ -204,11 +204,11 @@ export default function AdminOverview({
         {/* Scheduled Follow-up Reminders */}
         <div className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3">
           <div className="flex items-center justify-between border-b border-zinc-100 pb-2.5">
-            <h2 className="text-sm sm:text-base font-bold text-[#141628] inline-flex items-center gap-1.5">
-              <Bell className="w-4 h-4 text-[#F26727]" />
+            <h2 className="text-sm sm:text-base font-bold text-[#392063] inline-flex items-center gap-1.5">
+              <Bell className="w-4 h-4 text-[#F16526]" />
               <span>Scheduled Follow-Ups</span>
             </h2>
-            <span className="text-xs font-bold text-[#811F69]">
+            <span className="text-xs font-bold text-[#A8358F]">
               {upcomingReminders.length}
             </span>
           </div>
@@ -226,15 +226,15 @@ export default function AdminOverview({
                     key={r._id}
                     className={`p-2.5 rounded-lg border text-xs space-y-1 ${
                       isDue
-                        ? 'bg-[#FDEA93]/40 border-[#FBBB33]'
+                        ? 'bg-[#FBEB59]/40 border-[#FAE51E]'
                         : 'bg-zinc-50 border-zinc-200'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-[#141628]">{r.customerName}</span>
+                      <span className="font-bold text-[#392063]">{r.customerName}</span>
                       <span
                         className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                          isDue ? 'bg-[#F26727] text-white' : 'bg-zinc-200 text-zinc-800'
+                          isDue ? 'bg-[#F16526] text-white' : 'bg-zinc-200 text-zinc-800'
                         }`}
                       >
                         {isDue ? 'DUE NOW' : new Date(r.reminderAt).toLocaleDateString()}

@@ -104,7 +104,7 @@ export default function AdminSettings({ settings, onReload }) {
       onSubmit={handleSubmit}
       className="bg-white border border-zinc-200 rounded-xl p-4 sm:p-5 space-y-5 max-w-3xl"
     >
-      <h2 className="text-sm sm:text-base font-bold text-[#141628]">
+      <h2 className="text-sm sm:text-base font-bold text-[#392063]">
         Store, Offer Popup &amp; WhatsApp Settings
       </h2>
 
@@ -210,14 +210,14 @@ export default function AdminSettings({ settings, onReload }) {
       </div>
 
       {/* Special Offer Popup & Floating Gift Button Settings */}
-      <div className="p-4 rounded-xl bg-[#141628]/[0.03] border border-[#811F69]/30 space-y-3">
+      <div className="p-4 rounded-xl bg-[#392063]/[0.03] border border-[#A8358F]/30 space-y-3">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <label className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#811F69] cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#A8358F] cursor-pointer">
             <input
               type="checkbox"
               checked={form.isOfferPopupActive}
               onChange={(e) => setForm({ ...form, isOfferPopupActive: e.target.checked })}
-              className="w-4 h-4 accent-[#811F69]"
+              className="w-4 h-4 accent-[#A8358F]"
             />
             <Gift className="w-4 h-4" />
             <span>Enable Special Offer Popup &amp; Floating Offer Button</span>
@@ -370,7 +370,7 @@ export default function AdminSettings({ settings, onReload }) {
       <button
         type="submit"
         disabled={saving}
-        className="min-h-[42px] px-5 rounded-xl bg-[#141628] text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-60"
+        className="min-h-[42px] px-5 rounded-xl bg-[#392063] text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-60"
       >
         <Save className="w-4 h-4" />
         <span>{saving ? 'Saving...' : 'Save Settings'}</span>

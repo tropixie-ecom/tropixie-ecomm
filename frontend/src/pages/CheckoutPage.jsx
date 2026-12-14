@@ -264,13 +264,13 @@ export default function CheckoutPage() {
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="inline-flex items-center gap-1 font-semibold text-[#141628] hover:text-[#811F69]"
+              className="inline-flex items-center gap-1 font-semibold text-[#392063] hover:text-[#A8358F]"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back</span>
             </button>
             <span>/</span>
-            <span className="font-bold text-[#141628]">
+            <span className="font-bold text-[#392063]">
               {generatedInvoice
                 ? 'Order Confirmed'
                 : isBuyNowMode
@@ -297,7 +297,7 @@ export default function CheckoutPage() {
                   <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
                     Order Recorded &amp; Invoice Ready
                   </p>
-                  <h1 className="text-lg sm:text-xl font-extrabold text-[#141628]">
+                  <h1 className="text-lg sm:text-xl font-extrabold text-[#392063]">
                     Invoice #{generatedInvoice.invoiceNumber}
                   </h1>
                   <p className="text-xs text-zinc-500">
@@ -328,13 +328,13 @@ export default function CheckoutPage() {
               {generatedInvoice.items.map((it, idx) => (
                 <div key={idx} className="flex justify-between gap-3 text-xs sm:text-sm">
                   <div className="min-w-0">
-                    <p className="font-semibold text-[#141628]">
+                    <p className="font-semibold text-[#392063]">
                       {it.itemCode ? `[${it.itemCode}] ` : ''}
                       {it.title} &times; {it.quantity}
                     </p>
                     {it.size ? <p className="text-xs text-zinc-500">Size: {it.size}</p> : null}
                   </div>
-                  <span className="font-bold text-[#141628] shrink-0">
+                  <span className="font-bold text-[#392063] shrink-0">
                     {it.productType === 'customized' ? 'Custom' : `${currency}${it.lineTotal}`}
                   </span>
                 </div>
@@ -359,7 +359,7 @@ export default function CheckoutPage() {
                 </div>
               ) : null}
               {generatedInvoice.promoDiscountAmount > 0 ? (
-                <div className="flex justify-between text-[#811F69] font-semibold">
+                <div className="flex justify-between text-[#A8358F] font-semibold">
                   <span>Promo ({generatedInvoice.promoCode})</span>
                   <span>
                     -{currency}
@@ -367,7 +367,7 @@ export default function CheckoutPage() {
                   </span>
                 </div>
               ) : null}
-              <div className="flex justify-between text-base font-extrabold text-[#141628] pt-2 border-t border-zinc-200">
+              <div className="flex justify-between text-base font-extrabold text-[#392063] pt-2 border-t border-zinc-200">
                 <span>Grand Total</span>
                 <span>
                   {currency}
@@ -375,7 +375,7 @@ export default function CheckoutPage() {
                 </span>
               </div>
               {generatedInvoice.hasCustomItems ? (
-                <p className="text-xs text-[#811F69] pt-1">
+                <p className="text-xs text-[#A8358F] pt-1">
                   * Customized item prices will be finalized directly on WhatsApp.
                 </p>
               ) : null}
@@ -397,7 +397,7 @@ export default function CheckoutPage() {
                   href={`/invoice/${generatedInvoice.invoiceNumber}?code=${generatedInvoice.verificationCode}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="w-full min-h-[42px] rounded-xl bg-[#141628] text-white font-semibold text-xs flex items-center justify-center gap-1.5"
+                  className="w-full min-h-[42px] rounded-xl bg-[#392063] text-white font-semibold text-xs flex items-center justify-center gap-1.5"
                 >
                   <FileText className="w-4 h-4" />
                   <span>Open Read-Only Verified Invoice</span>
@@ -406,7 +406,7 @@ export default function CheckoutPage() {
 
               <Link
                 to="/shop"
-                className="w-full min-h-[42px] rounded-xl border border-zinc-300 bg-white text-[#141628] font-semibold text-xs flex items-center justify-center"
+                className="w-full min-h-[42px] rounded-xl border border-zinc-300 bg-white text-[#392063] font-semibold text-xs flex items-center justify-center"
               >
                 Continue Shopping
               </Link>
@@ -416,20 +416,20 @@ export default function CheckoutPage() {
           /* Empty Checkout State */
           <div className="max-w-lg mx-auto bg-white border border-zinc-200 rounded-2xl p-8 text-center space-y-3">
             <ShoppingBag className="w-12 h-12 text-zinc-300 mx-auto" />
-            <h1 className="text-lg font-bold text-[#141628]">Your checkout is empty</h1>
+            <h1 className="text-lg font-bold text-[#392063]">Your checkout is empty</h1>
             <p className="text-xs sm:text-sm text-zinc-500">
               Add items to your cart or click Buy Now on any gift to proceed here.
             </p>
             <div className="pt-2 flex flex-wrap justify-center gap-2.5">
               <Link
                 to="/shop"
-                className="px-5 py-2.5 rounded-xl bg-[#141628] text-white text-xs sm:text-sm font-bold"
+                className="px-5 py-2.5 rounded-xl bg-[#392063] text-white text-xs sm:text-sm font-bold"
               >
                 Browse Gifts
               </Link>
               <Link
                 to="/"
-                className="px-5 py-2.5 rounded-xl border border-zinc-300 bg-white text-[#141628] text-xs sm:text-sm font-semibold"
+                className="px-5 py-2.5 rounded-xl border border-zinc-300 bg-white text-[#392063] text-xs sm:text-sm font-semibold"
               >
                 Back to Home
               </Link>
@@ -442,8 +442,8 @@ export default function CheckoutPage() {
             <div className="lg:col-span-7 space-y-4">
               {/* If in Buy Now mode and user also has items saved in Cart */}
               {isBuyNowMode && cartTotalCount > 0 ? (
-                <div className="bg-[#FDEA93]/45 border border-[#FBBB33] rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                  <div className="text-xs text-[#141628]">
+                <div className="bg-[#FBEB59]/45 border border-[#FAE51E] rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="text-xs text-[#392063]">
                     <p className="font-bold">
                       You also have {cartTotalCount} item{cartTotalCount === 1 ? '' : 's'} in your
                       cart ({currency}
@@ -457,14 +457,14 @@ export default function CheckoutPage() {
                     <button
                       type="button"
                       onClick={() => navigate('/checkout?mode=cart')}
-                      className="px-3 py-1.5 rounded-lg bg-white border border-zinc-300 text-xs font-bold text-[#141628] hover:border-[#811F69]"
+                      className="px-3 py-1.5 rounded-lg bg-white border border-zinc-300 text-xs font-bold text-[#392063] hover:border-[#A8358F]"
                     >
                       Checkout Cart ({cartTotalCount})
                     </button>
                     <button
                       type="button"
                       onClick={handleCombineWithCart}
-                      className="px-3 py-1.5 rounded-lg bg-[#141628] text-[#FCD829] text-xs font-bold"
+                      className="px-3 py-1.5 rounded-lg bg-[#392063] text-[#FAE51E] text-xs font-bold"
                     >
                       Combine All
                     </button>
@@ -475,11 +475,11 @@ export default function CheckoutPage() {
               {/* Step 1: Delivery Address & Contact */}
               <section className="bg-white border border-zinc-200 rounded-xl p-4 sm:p-5 space-y-3.5">
                 <div className="flex items-center justify-between gap-2 border-b border-zinc-100 pb-2.5">
-                  <h2 className="text-sm sm:text-base font-extrabold text-[#141628] flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-full bg-[#141628] text-[#FCD829] text-xs font-bold flex items-center justify-center">
+                  <h2 className="text-sm sm:text-base font-extrabold text-[#392063] flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-full bg-[#392063] text-[#FAE51E] text-xs font-bold flex items-center justify-center">
                       1
                     </span>
-                    <MapPin className="w-4 h-4 text-[#811F69]" />
+                    <MapPin className="w-4 h-4 text-[#A8358F]" />
                     <span>Delivery Address &amp; Contact</span>
                   </h2>
                   {isLoggedIn ? (
@@ -490,7 +490,7 @@ export default function CheckoutPage() {
                 </div>
 
                 {error ? (
-                  <p className="text-xs font-medium text-[#F26727] bg-[#F26727]/10 border border-[#F26727]/30 rounded-lg p-2.5">
+                  <p className="text-xs font-medium text-[#F16526] bg-[#F16526]/10 border border-[#F16526]/30 rounded-lg p-2.5">
                     {error}
                   </p>
                 ) : null}
@@ -506,7 +506,7 @@ export default function CheckoutPage() {
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       placeholder="Enter your full name"
-                      className="w-full px-3 py-2.5 text-sm border border-zinc-300 rounded-lg focus:outline-none focus:border-[#811F69]"
+                      className="w-full px-3 py-2.5 text-sm border border-zinc-300 rounded-lg focus:outline-none focus:border-[#A8358F]"
                     />
                   </div>
 
@@ -520,7 +520,7 @@ export default function CheckoutPage() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="e.g. 9876543210"
-                      className="w-full px-3 py-2.5 text-sm border border-zinc-300 rounded-lg focus:outline-none focus:border-[#811F69]"
+                      className="w-full px-3 py-2.5 text-sm border border-zinc-300 rounded-lg focus:outline-none focus:border-[#A8358F]"
                     />
                   </div>
                 </div>
@@ -535,7 +535,7 @@ export default function CheckoutPage() {
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="House no., Building, Street, Landmark, City, Pincode"
-                    className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg focus:outline-none focus:border-[#811F69]"
+                    className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg focus:outline-none focus:border-[#A8358F]"
                   />
                 </div>
               </section>
@@ -543,14 +543,14 @@ export default function CheckoutPage() {
               {/* Step 2: Order Items Review */}
               <section className="bg-white border border-zinc-200 rounded-xl p-4 sm:p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-2.5">
-                  <h2 className="text-sm sm:text-base font-extrabold text-[#141628] flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-full bg-[#141628] text-[#FCD829] text-xs font-bold flex items-center justify-center">
+                  <h2 className="text-sm sm:text-base font-extrabold text-[#392063] flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-full bg-[#392063] text-[#FAE51E] text-xs font-bold flex items-center justify-center">
                       2
                     </span>
                     {isBuyNowMode ? (
-                      <Zap className="w-4 h-4 text-[#F26727]" />
+                      <Zap className="w-4 h-4 text-[#F16526]" />
                     ) : (
-                      <ShoppingBag className="w-4 h-4 text-[#811F69]" />
+                      <ShoppingBag className="w-4 h-4 text-[#A8358F]" />
                     )}
                     <span>
                       {isBuyNowMode
@@ -568,12 +568,12 @@ export default function CheckoutPage() {
                       <button
                         type="button"
                         onClick={() => setIsCartOpen(true)}
-                        className="font-semibold text-[#811F69] hover:underline"
+                        className="font-semibold text-[#A8358F] hover:underline"
                       >
                         Edit in Bag
                       </button>
                     )}
-                    <Link to="/shop" className="font-semibold text-[#141628] hover:text-[#811F69]">
+                    <Link to="/shop" className="font-semibold text-[#392063] hover:text-[#A8358F]">
                       + Add More
                     </Link>
                   </div>
@@ -600,7 +600,7 @@ export default function CheckoutPage() {
                           <div className="flex items-start justify-between gap-2">
                             <Link
                               to={`/product/${item.productId || item._id}`}
-                              className="text-sm font-bold text-[#141628] hover:text-[#811F69] line-clamp-2"
+                              className="text-sm font-bold text-[#392063] hover:text-[#A8358F] line-clamp-2"
                             >
                               {item.title}
                             </Link>
@@ -610,7 +610,7 @@ export default function CheckoutPage() {
                                 type="button"
                                 onClick={() => removeFromCart(key)}
                                 aria-label="Remove item"
-                                className="p-1 text-zinc-400 hover:text-[#F26727] shrink-0"
+                                className="p-1 text-zinc-400 hover:text-[#F16526] shrink-0"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -640,7 +640,7 @@ export default function CheckoutPage() {
                               >
                                 <Minus className="w-3.5 h-3.5" />
                               </button>
-                              <span className="px-3 text-xs font-bold text-[#141628]">
+                              <span className="px-3 text-xs font-bold text-[#392063]">
                                 {item.quantity}
                               </span>
                               <button
@@ -659,11 +659,11 @@ export default function CheckoutPage() {
 
                             <div className="text-right">
                               {isCustom ? (
-                                <span className="text-xs font-bold text-[#811F69]">
+                                <span className="text-xs font-bold text-[#A8358F]">
                                   WhatsApp Quote
                                 </span>
                               ) : (
-                                <span className="text-sm font-extrabold text-[#141628]">
+                                <span className="text-sm font-extrabold text-[#392063]">
                                   {currency}
                                   {(Number(item.unitPrice) || 0) * item.quantity}
                                 </span>
@@ -682,15 +682,15 @@ export default function CheckoutPage() {
             <aside className="lg:col-span-5 lg:sticky lg:top-28 space-y-4">
               {/* Promo Code Box */}
               <div className="bg-white border border-zinc-200 rounded-xl p-4 space-y-2.5">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-[#141628] flex items-center gap-1.5">
-                  <Tag className="w-3.5 h-3.5 text-[#811F69]" />
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#392063] flex items-center gap-1.5">
+                  <Tag className="w-3.5 h-3.5 text-[#A8358F]" />
                   <span>Promo Code</span>
                 </p>
 
                 {appliedPromo ? (
-                  <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#FDEA93]/40 border border-[#FBBB33] text-xs">
+                  <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#FBEB59]/40 border border-[#FAE51E] text-xs">
                     <div>
-                      <span className="font-mono font-bold text-[#141628]">
+                      <span className="font-mono font-bold text-[#392063]">
                         {appliedPromo.code}
                       </span>{' '}
                       <span className="text-emerald-800 font-semibold">
@@ -701,7 +701,7 @@ export default function CheckoutPage() {
                     <button
                       type="button"
                       onClick={handleRemovePromo}
-                      className="text-xs font-bold text-[#F26727] hover:underline shrink-0"
+                      className="text-xs font-bold text-[#F16526] hover:underline shrink-0"
                     >
                       Remove
                     </button>
@@ -719,13 +719,13 @@ export default function CheckoutPage() {
                         }
                       }}
                       placeholder="Enter promo code (e.g. FLAT100)"
-                      className="flex-1 px-3 py-2 text-xs font-mono uppercase border border-zinc-300 rounded-lg focus:outline-none focus:border-[#811F69]"
+                      className="flex-1 px-3 py-2 text-xs font-mono uppercase border border-zinc-300 rounded-lg focus:outline-none focus:border-[#A8358F]"
                     />
                     <button
                       type="button"
                       onClick={handleApplyPromo}
                       disabled={promoLoading || !promoInput.trim()}
-                      className="px-4 py-2 rounded-lg bg-[#811F69] text-white text-xs font-bold disabled:opacity-50"
+                      className="px-4 py-2 rounded-lg bg-[#A8358F] text-white text-xs font-bold disabled:opacity-50"
                     >
                       {promoLoading ? '...' : 'Apply'}
                     </button>
@@ -733,7 +733,7 @@ export default function CheckoutPage() {
                 )}
 
                 {promoError ? (
-                  <p className="text-xs font-medium text-[#F26727]">{promoError}</p>
+                  <p className="text-xs font-medium text-[#F16526]">{promoError}</p>
                 ) : null}
               </div>
 
@@ -748,7 +748,7 @@ export default function CheckoutPage() {
                     <span>
                       Price ({totalItemQty} item{totalItemQty === 1 ? '' : 's'})
                     </span>
-                    <span className="font-semibold text-[#141628]">
+                    <span className="font-semibold text-[#392063]">
                       {currency}
                       {subtotal}
                     </span>
@@ -768,18 +768,18 @@ export default function CheckoutPage() {
                     <button
                       type="button"
                       onClick={() => setIsLoginModalOpen(true)}
-                      className="w-full text-left p-2.5 rounded-lg bg-[#FDEA93]/45 border border-[#FBBB33] text-xs font-medium text-[#141628] flex items-center justify-between gap-2"
+                      className="w-full text-left p-2.5 rounded-lg bg-[#FBEB59]/45 border border-[#FAE51E] text-xs font-medium text-[#392063] flex items-center justify-between gap-2"
                     >
                       <span>
                         Sign in with Email OTP for extra{' '}
                         <strong>{settings?.memberDiscountPercent ?? 10}% OFF</strong>
                       </span>
-                      <span className="font-bold text-[#811F69] underline shrink-0">Login</span>
+                      <span className="font-bold text-[#A8358F] underline shrink-0">Login</span>
                     </button>
                   ) : null}
 
                   {promoDiscountAmount > 0 ? (
-                    <div className="flex justify-between text-[#811F69] font-semibold">
+                    <div className="flex justify-between text-[#A8358F] font-semibold">
                       <span>Promo Discount ({appliedPromo.code})</span>
                       <span>
                         -{currency}
@@ -788,7 +788,7 @@ export default function CheckoutPage() {
                     </div>
                   ) : null}
 
-                  <div className="flex justify-between text-base font-extrabold text-[#141628] pt-2.5 border-t border-zinc-200">
+                  <div className="flex justify-between text-base font-extrabold text-[#392063] pt-2.5 border-t border-zinc-200">
                     <span>Total Payable</span>
                     <span>
                       {currency}
@@ -797,7 +797,7 @@ export default function CheckoutPage() {
                   </div>
 
                   {hasCustomItems ? (
-                    <p className="text-[11px] text-[#811F69]">
+                    <p className="text-[11px] text-[#A8358F]">
                       * Customized item prices are confirmed directly on WhatsApp.
                     </p>
                   ) : null}

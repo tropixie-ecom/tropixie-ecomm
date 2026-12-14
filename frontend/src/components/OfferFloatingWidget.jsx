@@ -86,10 +86,10 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
             onClick={() => setIsOpen(true)}
             aria-label="Open Special Offer"
             title="View Special Offer"
-            className="relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#811F69] text-[#FCD829] border-2 border-[#FCD829] shadow-lg flex items-center justify-center hover:bg-[#9b277f]"
+            className="relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#A8358F] text-[#FAE51E] border-2 border-[#FAE51E] shadow-lg flex items-center justify-center hover:bg-[#A3529F]"
           >
             <Gift className="w-5 h-5 sm:w-6 sm:h-6" />
-            <span className="absolute -top-1.5 -left-1.5 px-1.5 py-0.5 text-[9px] font-extrabold uppercase bg-[#F26727] text-white rounded-full border border-white">
+            <span className="absolute -top-1.5 -left-1.5 px-1.5 py-0.5 text-[9px] font-extrabold uppercase bg-[#F16526] text-white rounded-full border border-white">
               Sale
             </span>
           </button>
@@ -118,7 +118,7 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
           onClick={() => setIsOpen(false)}
         >
           <div
-            className="relative w-full max-w-2xl rounded-2xl overflow-hidden border border-[#FBBB33]/60 bg-[#141628] text-white shadow-2xl grid grid-cols-1 sm:grid-cols-2"
+            className="relative w-full max-w-2xl rounded-2xl overflow-hidden border border-[#FAE51E]/60 bg-[#392063] text-white shadow-2xl grid grid-cols-1 sm:grid-cols-2"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -131,7 +131,7 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
             </button>
 
             {/* Left Visual Image */}
-            <div className="aspect-[16/10] sm:aspect-auto bg-[#811F69]/30 relative overflow-hidden">
+            <div className="aspect-[16/10] sm:aspect-auto bg-[#A8358F]/30 relative overflow-hidden">
               {settings?.offerImageUrl ? (
                 <img
                   src={optimizeImageUrl(settings.offerImageUrl, 800)}
@@ -139,9 +139,9 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full min-h-[180px] flex flex-col items-center justify-center p-6 bg-gradient-to-br from-[#811F69] to-[#141628] text-center">
-                  <Gift className="w-14 h-14 text-[#FCD829] mb-2" />
-                  <span className="text-xs font-bold uppercase tracking-widest text-[#FDEA93]">
+                <div className="w-full h-full min-h-[180px] flex flex-col items-center justify-center p-6 bg-gradient-to-br from-[#A8358F] to-[#392063] text-center">
+                  <Gift className="w-14 h-14 text-[#FAE51E] mb-2" />
+                  <span className="text-xs font-bold uppercase tracking-widest text-[#FBEB59]">
                     {settings?.shopName || 'Tropixie Gifts'}
                   </span>
                 </div>
@@ -152,13 +152,13 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
             <div className="p-5 sm:p-6 flex flex-col justify-between gap-4">
               <div className="space-y-2.5">
                 {settings?.offerBadge ? (
-                  <span className="inline-block px-3 py-1 rounded-full bg-[#F26727] text-white text-[11px] font-bold tracking-wide">
+                  <span className="inline-block px-3 py-1 rounded-full bg-[#F16526] text-white text-[11px] font-bold tracking-wide">
                     {settings.offerBadge}
                   </span>
                 ) : null}
 
                 {settings?.offerTitle ? (
-                  <h2 className="text-xl sm:text-2xl font-extrabold italic text-[#FCD829] leading-tight">
+                  <h2 className="text-xl sm:text-2xl font-extrabold italic text-[#FAE51E] leading-tight">
                     {settings.offerTitle}
                   </h2>
                 ) : null}
@@ -180,7 +180,7 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
                     <button
                       type="button"
                       onClick={handleCopyCode}
-                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/10 border border-[#FBBB33]/50 text-xs font-mono font-bold text-[#FDEA93] hover:bg-white/15"
+                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/10 border border-[#FAE51E]/50 text-xs font-mono font-bold text-[#FBEB59] hover:bg-white/15"
                     >
                       <span>CODE: {settings.offerPromoCode}</span>
                       {copied ? (
@@ -222,7 +222,7 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
                 <button
                   type="button"
                   onClick={handleDealClick}
-                  className="w-full min-h-[44px] rounded-full bg-gradient-to-r from-[#FBBB33] to-[#F48F30] text-[#141628] font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-md hover:opacity-95"
+                  className="w-full min-h-[44px] rounded-full bg-gradient-to-r from-[#FAE51E] to-[#F79535] text-[#392063] font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-md hover:opacity-95"
                 >
                   {settings?.offerCtaText || 'GET THE DEAL'}
                 </button>

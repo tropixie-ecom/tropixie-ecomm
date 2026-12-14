@@ -22,8 +22,8 @@ export default function WishlistDrawer({ settings }) {
       >
         <div className="px-4 h-14 border-b border-zinc-200 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
-            <Heart className="w-5 h-5 text-[#811F69] fill-[#811F69]" />
-            <h2 className="font-bold text-base text-[#141628]">
+            <Heart className="w-5 h-5 text-[#A8358F] fill-[#A8358F]" />
+            <h2 className="font-bold text-base text-[#392063]">
               Your Wishlist ({wishlistItems.length})
             </h2>
           </div>
@@ -74,11 +74,11 @@ export default function WishlistDrawer({ settings }) {
                     <Link
                       to={`/product/${item._id}`}
                       onClick={() => setIsWishlistOpen(false)}
-                      className="text-sm font-semibold text-[#141628] line-clamp-1 hover:underline"
+                      className="text-sm font-semibold text-[#392063] line-clamp-1 hover:underline"
                     >
                       {item.title}
                     </Link>
-                    <p className="text-xs font-bold text-[#811F69] mt-0.5">
+                    <p className="text-xs font-bold text-[#A8358F] mt-0.5">
                       {isCustom ? 'Custom Quote' : `${currency}${price || 0}`}
                     </p>
 
@@ -90,7 +90,7 @@ export default function WishlistDrawer({ settings }) {
                           setIsWishlistOpen(false);
                           setIsCartOpen(true);
                         }}
-                        className="px-3 py-1.5 rounded-md bg-[#FBBB33] text-[#141628] text-xs font-bold inline-flex items-center gap-1"
+                        className="px-3 py-1.5 rounded-md bg-[#FAE51E] text-[#392063] text-xs font-bold inline-flex items-center gap-1"
                       >
                         <ShoppingCart className="w-3.5 h-3.5" />
                         <span>Move to Cart</span>
@@ -100,7 +100,7 @@ export default function WishlistDrawer({ settings }) {
                         type="button"
                         onClick={() => toggleWishlist(item)}
                         aria-label="Remove from wishlist"
-                        className="p-1.5 text-zinc-500 hover:text-[#F26727]"
+                        className="p-1.5 text-zinc-500 hover:text-[#F16526]"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

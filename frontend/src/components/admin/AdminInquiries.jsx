@@ -15,7 +15,7 @@ import { useMemo, useState } from 'react';
 import { apiRequest, optimizeImageUrl } from '../../services/api';
 
 const STATUS_STYLES = {
-  Pending: 'bg-[#FDEA93] text-[#141628] border-[#FBBB33]',
+  Pending: 'bg-[#FBEB59] text-[#392063] border-[#FAE51E]',
   Confirmed: 'bg-emerald-100 text-emerald-900 border-emerald-300',
   Cancelled: 'bg-rose-100 text-rose-900 border-rose-300',
 };
@@ -153,7 +153,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
         </div>
         <div className="bg-white border border-zinc-200 rounded-xl p-3">
           <p className="text-[11px] font-semibold text-zinc-500 uppercase">Pending Value</p>
-          <p className="text-lg font-bold text-[#F26727] mt-0.5">
+          <p className="text-lg font-bold text-[#F16526] mt-0.5">
             {currency}
             {totals.pendingAmt.toLocaleString()}
           </p>
@@ -167,7 +167,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
         </div>
         <div className="bg-white border border-zinc-200 rounded-xl p-3">
           <p className="text-[11px] font-semibold text-zinc-500 uppercase">Discounts Given</p>
-          <p className="text-lg font-bold text-[#811F69] mt-0.5">
+          <p className="text-lg font-bold text-[#A8358F] mt-0.5">
             {currency}
             {totals.discountsAmt.toLocaleString()}
           </p>
@@ -184,7 +184,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Search by invoice #, customer, phone, or item ID..."
-              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-[#811F69]"
+              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-[#A8358F]"
             />
           </div>
 
@@ -194,7 +194,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                 type="button"
                 onClick={() => setViewMode('cards')}
                 className={`px-2.5 py-1.5 text-xs font-semibold inline-flex items-center gap-1 ${
-                  viewMode === 'cards' ? 'bg-[#141628] text-white' : 'text-zinc-700'
+                  viewMode === 'cards' ? 'bg-[#392063] text-white' : 'text-zinc-700'
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
@@ -204,7 +204,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                 type="button"
                 onClick={() => setViewMode('ledger')}
                 className={`px-2.5 py-1.5 text-xs font-semibold inline-flex items-center gap-1 ${
-                  viewMode === 'ledger' ? 'bg-[#141628] text-white' : 'text-zinc-700'
+                  viewMode === 'ledger' ? 'bg-[#392063] text-white' : 'text-zinc-700'
                 }`}
               >
                 <List className="w-3.5 h-3.5" />
@@ -216,7 +216,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
               type="button"
               onClick={exportCsv}
               disabled={filtered.length === 0}
-              className="px-3 py-1.5 rounded-lg bg-[#811F69] text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+              className="px-3 py-1.5 rounded-lg bg-[#A8358F] text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export CSV</span>
@@ -238,7 +238,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                 onClick={() => setFilterStatus(status)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
                   active
-                    ? 'bg-[#141628] text-white border-[#141628]'
+                    ? 'bg-[#392063] text-white border-[#392063]'
                     : 'bg-white text-zinc-700 border-zinc-200'
                 }`}
               >
@@ -257,7 +257,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
         <div className="bg-white border border-zinc-200 rounded-xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-[#141628] text-white text-[11px] uppercase">
+              <thead className="bg-[#392063] text-white text-[11px] uppercase">
                 <tr>
                   <th className="p-3">Invoice #</th>
                   <th className="p-3">Date</th>
@@ -279,7 +279,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                           href={`/invoice/${inq.invoiceNumber}?code=${inq.verificationCode}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-[#1B61B7] underline"
+                          className="text-[#354B9F] underline"
                         >
                           {inq.invoiceNumber}
                         </a>
@@ -311,12 +311,12 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                       {(Number(inq.memberDiscountAmount) || 0) +
                         (Number(inq.promoDiscountAmount) || 0)}
                       {inq.promoCode ? (
-                        <span className="block text-[10px] font-mono text-[#811F69]">
+                        <span className="block text-[10px] font-mono text-[#A8358F]">
                           {inq.promoCode}
                         </span>
                       ) : null}
                     </td>
-                    <td className="p-3 text-right font-bold text-[#141628] whitespace-nowrap">
+                    <td className="p-3 text-right font-bold text-[#392063] whitespace-nowrap">
                       {currency}
                       {inq.finalTotal || 0}
                     </td>
@@ -336,7 +336,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                       <button
                         type="button"
                         onClick={() => deleteInquiry(inq._id)}
-                        className="p-1 text-zinc-500 hover:text-[#F26727]"
+                        className="p-1 text-zinc-500 hover:text-[#F16526]"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -361,7 +361,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
               <div
                 key={inq._id}
                 className={`bg-white border rounded-xl p-4 space-y-3 ${
-                  isDue ? 'border-[#FBBB33] ring-1 ring-[#FBBB33]' : 'border-zinc-200'
+                  isDue ? 'border-[#FAE51E] ring-1 ring-[#FAE51E]' : 'border-zinc-200'
                 }`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
@@ -376,13 +376,13 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                           }
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded bg-[#141628] text-[#FCD829] hover:bg-[#1f223d]"
+                          className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded bg-[#392063] text-[#FAE51E] hover:bg-[#2c184d]"
                         >
                           <FileText className="w-3 h-3" />
                           {inq.invoiceNumber}
                         </a>
                       ) : null}
-                      <h3 className="text-sm sm:text-base font-bold text-[#141628]">
+                      <h3 className="text-sm sm:text-base font-bold text-[#392063]">
                         {inq.customerName}
                       </h3>
                       <span
@@ -398,7 +398,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                         </span>
                       ) : null}
                       {isDue ? (
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F26727] text-white">
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F16526] text-white">
                           DUE TO CALL
                         </span>
                       ) : null}
@@ -437,7 +437,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                       onClick={() => deleteInquiry(inq._id)}
                       disabled={busyId === inq._id}
                       aria-label="Delete inquiry"
-                      className="p-1.5 rounded-lg border border-zinc-200 text-zinc-500 hover:text-[#F26727]"
+                      className="p-1.5 rounded-lg border border-zinc-200 text-zinc-500 hover:text-[#F16526]"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -458,7 +458,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold text-zinc-900 truncate">
                           {item.itemCode ? (
-                            <span className="font-mono text-[11px] text-[#811F69] mr-1">
+                            <span className="font-mono text-[11px] text-[#A8358F] mr-1">
                               [{item.itemCode}]
                             </span>
                           ) : null}
@@ -497,7 +497,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                       </div>
                     ) : null}
                     {inq.promoDiscountAmount > 0 ? (
-                      <div className="flex justify-between text-[#811F69] font-semibold">
+                      <div className="flex justify-between text-[#A8358F] font-semibold">
                         <span>Promo ({inq.promoCode})</span>
                         <span>
                           -{currency}
@@ -505,7 +505,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                         </span>
                       </div>
                     ) : null}
-                    <div className="flex justify-between text-sm font-bold text-[#141628]">
+                    <div className="flex justify-between text-sm font-bold text-[#392063]">
                       <span>Final Billed Amount</span>
                       <span>
                         {currency}
@@ -562,7 +562,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                               : inq.notes,
                         })
                       }
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#1B61B7] text-white text-xs font-semibold inline-flex items-center justify-center gap-1"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#354B9F] text-white text-xs font-semibold inline-flex items-center justify-center gap-1"
                     >
                       <Save className="w-3.5 h-3.5" />
                       <span>Save</span>
@@ -584,8 +584,8 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                           ? status === 'Confirmed'
                             ? 'bg-emerald-600 text-white border-emerald-600'
                             : status === 'Cancelled'
-                            ? 'bg-[#F26727] text-white border-[#F26727]'
-                            : 'bg-[#FCD829] text-[#141628] border-[#FBBB33]'
+                            ? 'bg-[#F16526] text-white border-[#F16526]'
+                            : 'bg-[#FAE51E] text-[#392063] border-[#FAE51E]'
                           : 'bg-white text-zinc-700 border-zinc-300'
                       }`}
                     >
@@ -603,11 +603,11 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                   <div className="pt-2 border-t border-zinc-200 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-zinc-800 inline-flex items-center gap-1.5">
-                        <Bell className="w-3.5 h-3.5 text-[#F26727]" />
+                        <Bell className="w-3.5 h-3.5 text-[#F16526]" />
                         <span>Follow-Up Reminder Timing:</span>
                       </span>
                       {inq.reminderAt ? (
-                        <span className="text-xs font-medium text-[#141628] bg-[#FDEA93]/60 border border-[#FBBB33] px-2 py-0.5 rounded">
+                        <span className="text-xs font-medium text-[#392063] bg-[#FBEB59]/60 border border-[#FAE51E] px-2 py-0.5 rounded">
                           Scheduled: {new Date(inq.reminderAt).toLocaleString()}
                         </span>
                       ) : null}
@@ -623,7 +623,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                             reminderNote: notesDraft[inq._id] ?? inq.reminderNote,
                           })
                         }
-                        className="px-2.5 py-1.5 rounded-lg bg-[#FDEA93]/70 text-[#141628] text-xs font-semibold"
+                        className="px-2.5 py-1.5 rounded-lg bg-[#FBEB59]/70 text-[#392063] text-xs font-semibold"
                       >
                         Remind in 1 Day
                       </button>
@@ -636,7 +636,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                             reminderNote: notesDraft[inq._id] ?? inq.reminderNote,
                           })
                         }
-                        className="px-2.5 py-1.5 rounded-lg bg-[#FDEA93]/70 text-[#141628] text-xs font-semibold"
+                        className="px-2.5 py-1.5 rounded-lg bg-[#FBEB59]/70 text-[#392063] text-xs font-semibold"
                       >
                         Remind in 3 Days
                       </button>
@@ -651,7 +651,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                               (inq.reminderNote || 'Customer asked to follow up after 1 week'),
                           })
                         }
-                        className="px-2.5 py-1.5 rounded-lg bg-[#FBBB33] text-[#141628] text-xs font-bold"
+                        className="px-2.5 py-1.5 rounded-lg bg-[#FAE51E] text-[#392063] text-xs font-bold"
                       >
                         Remind after 1 Week
                       </button>
@@ -695,7 +695,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                               reminderNote: notesDraft[inq._id] ?? inq.reminderNote,
                             })
                           }
-                          className="px-2.5 py-1.5 rounded-lg bg-[#141628] text-white text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
+                          className="px-2.5 py-1.5 rounded-lg bg-[#392063] text-white text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
                         >
                           <CalendarClock className="w-3.5 h-3.5" />
                           <span>Set</span>

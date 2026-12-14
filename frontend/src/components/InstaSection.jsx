@@ -26,7 +26,7 @@ export default function InstaSection({ posts }) {
         action={
           <Link
             to="/shorts"
-            className="text-xs font-semibold text-[#811F69] hover:text-[#BF5898] inline-flex items-center gap-1"
+            className="text-xs font-semibold text-[#A8358F] hover:text-[#A3529F] inline-flex items-center gap-1"
           >
             <span>View More</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -44,7 +44,7 @@ export default function InstaSection({ posts }) {
       <div className="mt-5 text-center">
         <Link
           to="/shorts"
-          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg border border-zinc-300 bg-zinc-50 hover:border-[#811F69] hover:text-[#811F69] text-xs font-bold text-[#141628]"
+          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg border border-zinc-300 bg-zinc-50 hover:border-[#A8358F] hover:text-[#A8358F] text-xs font-bold text-[#392063]"
         >
           <span>View More Shorts ({shortPosts.length})</span>
           <ArrowRight className="w-3.5 h-3.5" />

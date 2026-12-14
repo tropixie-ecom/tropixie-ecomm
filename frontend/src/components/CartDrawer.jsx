@@ -55,8 +55,8 @@ export default function CartDrawer({ settings }) {
       >
         <div className="px-4 h-14 border-b border-zinc-200 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
-            <ShoppingBag className="w-5 h-5 text-[#811F69]" />
-            <h2 className="font-bold text-base text-[#141628]">
+            <ShoppingBag className="w-5 h-5 text-[#A8358F]" />
+            <h2 className="font-bold text-base text-[#392063]">
               Your Shopping Cart ({totalCount})
             </h2>
           </div>
@@ -84,7 +84,7 @@ export default function CartDrawer({ settings }) {
                   setIsCartOpen(false);
                   navigate('/shop');
                 }}
-                className="mt-2 px-4 py-2 rounded-lg bg-[#141628] text-white text-xs font-bold"
+                className="mt-2 px-4 py-2 rounded-lg bg-[#392063] text-white text-xs font-bold"
               >
                 Browse Gifts
               </button>
@@ -144,7 +144,7 @@ export default function CartDrawer({ settings }) {
                           type="button"
                           onClick={() => removeFromCart(key)}
                           aria-label="Remove item"
-                          className="p-1.5 text-zinc-500 hover:text-[#F26727]"
+                          className="p-1.5 text-zinc-500 hover:text-[#F16526]"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -162,7 +162,7 @@ export default function CartDrawer({ settings }) {
             <div className="space-y-1.5 text-xs">
               <div className="flex justify-between text-zinc-600">
                 <span>Cart Subtotal</span>
-                <span className="font-semibold text-[#141628]">
+                <span className="font-semibold text-[#392063]">
                   {currency}
                   {subtotal}
                 </span>
@@ -182,17 +182,17 @@ export default function CartDrawer({ settings }) {
                 <button
                   type="button"
                   onClick={() => setIsLoginModalOpen(true)}
-                  className="w-full text-left p-2 rounded-lg bg-[#FDEA93]/45 border border-[#FBBB33] text-[11px] font-medium text-[#141628] flex items-center justify-between gap-2"
+                  className="w-full text-left p-2 rounded-lg bg-[#FBEB59]/45 border border-[#FAE51E] text-[11px] font-medium text-[#392063] flex items-center justify-between gap-2"
                 >
                   <span>
                     Login with Email OTP for extra{' '}
                     <strong>{settings?.memberDiscountPercent ?? 10}% off</strong>
                   </span>
-                  <span className="font-bold text-[#811F69] underline shrink-0">Login</span>
+                  <span className="font-bold text-[#A8358F] underline shrink-0">Login</span>
                 </button>
               ) : null}
 
-              <div className="flex justify-between text-sm font-extrabold text-[#141628] pt-1.5 border-t border-zinc-100">
+              <div className="flex justify-between text-sm font-extrabold text-[#392063] pt-1.5 border-t border-zinc-100">
                 <span>Estimated Total</span>
                 <span>
                   {currency}
@@ -200,7 +200,7 @@ export default function CartDrawer({ settings }) {
                 </span>
               </div>
               {hasCustomItems ? (
-                <p className="text-[11px] text-[#811F69]">
+                <p className="text-[11px] text-[#A8358F]">
                   * Customized item prices will be confirmed on WhatsApp.
                 </p>
               ) : null}
@@ -209,7 +209,7 @@ export default function CartDrawer({ settings }) {
             <button
               type="button"
               onClick={handleProceedToCheckout}
-              className="w-full min-h-[46px] rounded-xl bg-[#FBBB33] hover:bg-[#F48F30] text-[#141628] font-extrabold text-sm flex items-center justify-center gap-2"
+              className="w-full min-h-[46px] rounded-xl bg-[#FAE51E] hover:bg-[#F79535] text-[#392063] font-extrabold text-sm flex items-center justify-center gap-2"
             >
               <span>Proceed to Buy ({totalCount} item{totalCount === 1 ? '' : 's'})</span>
               <ArrowRight className="w-4 h-4" />
@@ -219,14 +219,14 @@ export default function CartDrawer({ settings }) {
               <button
                 type="button"
                 onClick={clearCart}
-                className="text-zinc-500 hover:text-[#F26727] font-medium"
+                className="text-zinc-500 hover:text-[#F16526] font-medium"
               >
                 Clear Cart
               </button>
               <button
                 type="button"
                 onClick={() => setIsCartOpen(false)}
-                className="text-[#811F69] font-semibold hover:underline"
+                className="text-[#A8358F] font-semibold hover:underline"
               >
                 Continue Shopping
               </button>

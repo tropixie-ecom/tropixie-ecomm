@@ -14,13 +14,13 @@ export default function ReminderAlertBox({ reminders, shopName, currency = '₹'
   }
 
   return (
-    <div className="bg-[#FDEA93]/35 border-2 border-[#FBBB33] rounded-xl p-4 space-y-3">
+    <div className="bg-[#FBEB59]/35 border-2 border-[#FAE51E] rounded-xl p-4 space-y-3">
       <div className="flex items-center gap-2.5">
-        <span className="w-9 h-9 rounded-lg bg-[#F26727] text-white flex items-center justify-center shrink-0">
+        <span className="w-9 h-9 rounded-lg bg-[#F16526] text-white flex items-center justify-center shrink-0">
           <BellRing className="w-4 h-4" />
         </span>
         <div>
-          <h2 className="text-sm sm:text-base font-bold text-[#141628]">
+          <h2 className="text-sm sm:text-base font-bold text-[#392063]">
             Follow-Up Reminder Alert ({reminders.length})
           </h2>
           <p className="text-xs text-zinc-700">
@@ -41,15 +41,15 @@ export default function ReminderAlertBox({ reminders, shopName, currency = '₹'
           return (
             <div
               key={item._id}
-              className="bg-white border border-[#FBBB33] rounded-xl p-3 space-y-2"
+              className="bg-white border border-[#FAE51E] rounded-xl p-3 space-y-2"
             >
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
-                  <p className="text-sm font-bold text-[#141628]">
+                  <p className="text-sm font-bold text-[#392063]">
                     Contact: {item.customerName}{' '}
                     <span className="font-medium text-zinc-600">({item.phone})</span>
                     {item.finalTotal > 0 ? (
-                      <span className="ml-2 text-xs font-bold text-[#811F69]">
+                      <span className="ml-2 text-xs font-bold text-[#A8358F]">
                         {currency}
                         {item.finalTotal}
                       </span>
@@ -59,7 +59,7 @@ export default function ReminderAlertBox({ reminders, shopName, currency = '₹'
                     Items: {item.items.map((i) => `${i.title} x${i.quantity}`).join(', ')}
                   </p>
                   {item.reminderNote ? (
-                    <p className="text-xs font-medium text-[#F26727] mt-0.5">
+                    <p className="text-xs font-medium text-[#F16526] mt-0.5">
                       Note: {item.reminderNote}
                     </p>
                   ) : null}
@@ -68,7 +68,7 @@ export default function ReminderAlertBox({ reminders, shopName, currency = '₹'
                 <div className="flex flex-wrap gap-1.5 shrink-0">
                   <a
                     href={`tel:${item.phone}`}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#141628] text-white text-xs font-semibold inline-flex items-center gap-1"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#392063] text-white text-xs font-semibold inline-flex items-center gap-1"
                   >
                     <Phone className="w-3.5 h-3.5" />
                     <span>Call</span>
@@ -93,7 +93,7 @@ export default function ReminderAlertBox({ reminders, shopName, currency = '₹'
                   <button
                     type="button"
                     onClick={() => handleAction(item._id, { reminderPreset: '7d' })}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#FDEA93] text-[#141628] text-xs font-semibold"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#FBEB59] text-[#392063] text-xs font-semibold"
                   >
                     +1 Week
                   </button>

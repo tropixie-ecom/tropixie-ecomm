@@ -22,8 +22,8 @@ export default function CompareModal({ settings }) {
       >
         <div className="px-4 h-14 border-b border-zinc-200 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
-            <ArrowLeftRight className="w-5 h-5 text-[#811F69]" />
-            <h2 className="font-bold text-base text-[#141628]">
+            <ArrowLeftRight className="w-5 h-5 text-[#A8358F]" />
+            <h2 className="font-bold text-base text-[#392063]">
               Compare Gifts ({compareItems.length}/4)
             </h2>
           </div>
@@ -59,7 +59,7 @@ export default function CompareModal({ settings }) {
                             type="button"
                             onClick={() => removeCompare(p._id)}
                             aria-label="Remove from compare"
-                            className="absolute top-1 right-1 w-6 h-6 rounded-full bg-white text-[#F26727] border border-zinc-200 flex items-center justify-center"
+                            className="absolute top-1 right-1 w-6 h-6 rounded-full bg-white text-[#F16526] border border-zinc-200 flex items-center justify-center"
                           >
                             <Trash2 className="w-3 h-3" />
                           </button>
@@ -67,7 +67,7 @@ export default function CompareModal({ settings }) {
                         <Link
                           to={`/product/${p._id}`}
                           onClick={() => setIsCompareOpen(false)}
-                          className="font-bold text-sm text-[#141628] hover:underline block line-clamp-2"
+                          className="font-bold text-sm text-[#392063] hover:underline block line-clamp-2"
                         >
                           {p.title}
                         </Link>
@@ -80,7 +80,7 @@ export default function CompareModal({ settings }) {
                 <tr>
                   <td className="p-2.5 font-semibold text-zinc-600">Price</td>
                   {compareItems.map((p) => (
-                    <td key={p._id} className="p-2.5 font-bold text-sm text-[#141628]">
+                    <td key={p._id} className="p-2.5 font-bold text-sm text-[#392063]">
                       {p.productType === 'customized'
                         ? 'Custom Quote'
                         : `${currency}${
@@ -122,7 +122,7 @@ export default function CompareModal({ settings }) {
                       <button
                         type="button"
                         onClick={() => addToCart(p)}
-                        className="px-3 py-2 rounded-md bg-[#FBBB33] text-[#141628] font-bold text-xs inline-flex items-center gap-1"
+                        className="px-3 py-2 rounded-md bg-[#FAE51E] text-[#392063] font-bold text-xs inline-flex items-center gap-1"
                       >
                         <ShoppingCart className="w-3.5 h-3.5" />
                         <span>Add to Cart</span>

@@ -60,9 +60,9 @@ const MARKING_OPTIONS = [
     shortLabel: 'Featured',
     hint: 'Featured Products section',
     icon: Star,
-    cardActive: 'border-[#811F69] bg-fuchsia-50/80 text-[#141628] ring-1 ring-[#811F69]',
-    iconActive: 'bg-[#811F69] text-white',
-    pillActive: 'bg-[#811F69] text-white border-[#811F69]',
+    cardActive: 'border-[#A8358F] bg-fuchsia-50/80 text-[#392063] ring-1 ring-[#A8358F]',
+    iconActive: 'bg-[#A8358F] text-white',
+    pillActive: 'bg-[#A8358F] text-white border-[#A8358F]',
   },
   {
     key: 'isOnSale',
@@ -456,7 +456,7 @@ export default function AdminProducts({ products, categories, onReload }) {
         <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-3.5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-xs sm:text-sm font-bold text-[#141628]">
+              <h3 className="text-xs sm:text-sm font-bold text-[#392063]">
                 Storefront Placement &amp; Product Marking
               </h3>
               <p className="text-[11px] text-zinc-500">
@@ -552,7 +552,7 @@ export default function AdminProducts({ products, categories, onReload }) {
           <button
             type="submit"
             disabled={saving}
-            className="min-h-[42px] px-5 rounded-xl bg-[#141628] hover:bg-[#811F69] text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-60"
+            className="min-h-[42px] px-5 rounded-xl bg-[#392063] hover:bg-[#A8358F] text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-60"
           >
             <Plus className="w-4 h-4" />
             <span>{saving ? 'Saving...' : editingId ? 'Update Product' : 'Add Product'}</span>
@@ -606,7 +606,7 @@ export default function AdminProducts({ products, categories, onReload }) {
                 onClick={() => setProdFilter(f.id)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
                   prodFilter === f.id
-                    ? 'bg-[#141628] text-white border-[#141628]'
+                    ? 'bg-[#392063] text-white border-[#392063]'
                     : 'bg-white text-zinc-700 border-zinc-200 hover:border-zinc-300'
                 }`}
               >
@@ -616,7 +616,7 @@ export default function AdminProducts({ products, categories, onReload }) {
           </div>
         </div>
 
-        <h3 className="text-sm font-bold text-[#141628]">
+        <h3 className="text-sm font-bold text-[#392063]">
           Showing {filteredProducts.length} of {products.length} Products
         </h3>
         {filteredProducts.length === 0 ? (
@@ -660,7 +660,7 @@ export default function AdminProducts({ products, categories, onReload }) {
                         </p>
                         <p className="text-xs text-zinc-600">
                           {prod.productType === 'customized' ? (
-                            <span className="font-semibold text-[#811F69]">Customized</span>
+                            <span className="font-semibold text-[#A8358F]">Customized</span>
                           ) : prod.discountedPrice && prod.discountedPrice < prod.price ? (
                             <span>
                               <strong>₹{prod.discountedPrice}</strong>{' '}

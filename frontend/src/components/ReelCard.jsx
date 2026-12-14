@@ -17,14 +17,14 @@ export default function ReelCard({ post, onPlay }) {
         />
 
         {/* Top-left Shorts Badge */}
-        <span className="absolute top-2 left-2 z-20 pointer-events-none px-2 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 bg-red-600 text-white shadow-xs">
+        <span className="absolute top-2 left-2 z-20 pointer-events-none px-2 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 bg-[#ED1C25] text-white shadow-xs">
           <Youtube className="w-3 h-3" />
           <span>Shorts</span>
         </span>
 
         {/* Top-right Sound Pill */}
         <span className="absolute top-2 right-2 z-20 pointer-events-none px-2 py-1 rounded-full bg-black/70 text-white text-[10px] font-semibold inline-flex items-center gap-1">
-          <VolumeX className="w-3 h-3 text-[#FCD829]" />
+          <VolumeX className="w-3 h-3 text-[#FAE51E]" />
           <span>Sound</span>
         </span>
 
@@ -43,12 +43,12 @@ export default function ReelCard({ post, onPlay }) {
         className="p-2 sm:p-2.5 flex flex-col gap-1 bg-white text-left"
       >
         {post.caption ? (
-          <p className="text-xs font-medium text-[#141628] line-clamp-2 leading-snug">
+          <p className="text-xs font-medium text-[#392063] line-clamp-2 leading-snug">
             {post.caption}
           </p>
         ) : null}
-        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#811F69]">
-          <Play className="w-3 h-3 fill-[#811F69]" />
+        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#A8358F]">
+          <Play className="w-3 h-3 fill-[#A8358F]" />
           <span>Watch with Sound</span>
           <ExternalLink className="w-3 h-3 ml-auto text-zinc-400" />
         </span>

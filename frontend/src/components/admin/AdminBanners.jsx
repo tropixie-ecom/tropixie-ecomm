@@ -96,7 +96,7 @@ function BentoSlotCard({ slot, onPickFile, onToggleActive, onDelete, onEditLink,
             ? banner.isActive
               ? 'border-zinc-200 bg-zinc-100'
               : 'border-zinc-300 bg-zinc-100 opacity-65'
-            : 'border-dashed border-zinc-300 hover:border-[#811F69] bg-zinc-50 hover:bg-fuchsia-50/40'
+            : 'border-dashed border-zinc-300 hover:border-[#A8358F] bg-zinc-50 hover:bg-fuchsia-50/40'
         }`}
       >
         {banner ? (
@@ -115,14 +115,14 @@ function BentoSlotCard({ slot, onPickFile, onToggleActive, onDelete, onEditLink,
               className="absolute inset-0 bg-black/0 group-hover:bg-black/35 flex items-center justify-center cursor-pointer"
               aria-label={`Replace ${label}`}
             >
-              <span className="opacity-0 group-hover:opacity-100 px-3 py-1.5 rounded-lg bg-white/95 text-[#141628] text-xs font-bold shadow inline-flex items-center gap-1.5">
-                <Upload className="w-3.5 h-3.5 text-[#811F69]" />
+              <span className="opacity-0 group-hover:opacity-100 px-3 py-1.5 rounded-lg bg-white/95 text-[#392063] text-xs font-bold shadow inline-flex items-center gap-1.5">
+                <Upload className="w-3.5 h-3.5 text-[#A8358F]" />
                 <span>Replace &amp; Crop</span>
               </span>
             </button>
 
             {/* Top-left Slot Tag */}
-            <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#141628]/85 text-[#FCD829] text-[10px] font-bold pointer-events-none">
+            <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#392063]/85 text-[#FAE51E] text-[10px] font-bold pointer-events-none">
               {label}
             </span>
 
@@ -132,9 +132,9 @@ function BentoSlotCard({ slot, onPickFile, onToggleActive, onDelete, onEditLink,
                 type="button"
                 onClick={onPickFile}
                 disabled={busy}
-                className="px-2.5 py-1 rounded-md bg-white/95 hover:bg-white text-[#141628] text-[11px] font-bold shadow inline-flex items-center gap-1"
+                className="px-2.5 py-1 rounded-md bg-white/95 hover:bg-white text-[#392063] text-[11px] font-bold shadow inline-flex items-center gap-1"
               >
-                <Upload className="w-3 h-3 text-[#811F69]" />
+                <Upload className="w-3 h-3 text-[#A8358F]" />
                 <span>Change</span>
               </button>
 
@@ -172,7 +172,7 @@ function BentoSlotCard({ slot, onPickFile, onToggleActive, onDelete, onEditLink,
                   onClick={() => onDelete(banner._id)}
                   disabled={busy}
                   title="Delete"
-                  className="p-1.5 rounded-md bg-white/95 text-[#F26727] hover:bg-rose-50 shadow"
+                  className="p-1.5 rounded-md bg-white/95 text-[#F16526] hover:bg-rose-50 shadow"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -186,10 +186,10 @@ function BentoSlotCard({ slot, onPickFile, onToggleActive, onDelete, onEditLink,
             onClick={onPickFile}
             className="w-full h-full p-3 flex flex-col items-center justify-center text-center gap-1.5 cursor-pointer"
           >
-            <span className="w-10 h-10 rounded-full bg-white border border-zinc-200 flex items-center justify-center text-[#811F69] shadow-xs">
+            <span className="w-10 h-10 rounded-full bg-white border border-zinc-200 flex items-center justify-center text-[#A8358F] shadow-xs">
               <ImagePlus className="w-5 h-5" />
             </span>
-            <span className="text-xs font-bold text-[#141628]">{label}</span>
+            <span className="text-xs font-bold text-[#392063]">{label}</span>
             <span className="text-[11px] text-zinc-500">Click to choose image &amp; crop</span>
           </button>
         )}
@@ -340,7 +340,7 @@ export default function AdminBanners({ banners, onReload }) {
       />
 
       {error ? (
-        <p className="text-xs font-medium text-[#F26727] bg-[#F26727]/10 border border-[#F26727]/30 rounded-lg p-3">
+        <p className="text-xs font-medium text-[#F16526] bg-[#F16526]/10 border border-[#F16526]/30 rounded-lg p-3">
           {error}
         </p>
       ) : null}
@@ -349,7 +349,7 @@ export default function AdminBanners({ banners, onReload }) {
       <section className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm sm:text-base font-bold text-[#141628]">
+            <h2 className="text-sm sm:text-base font-bold text-[#392063]">
               1. Top Hero Banner Slider ({heroBanners.length})
             </h2>
             <p className="text-xs text-zinc-500">
@@ -369,7 +369,7 @@ export default function AdminBanners({ banners, onReload }) {
                 existingBanner: null,
               })
             }
-            className="px-3.5 py-2 rounded-xl bg-[#141628] hover:bg-[#811F69] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-60"
+            className="px-3.5 py-2 rounded-xl bg-[#392063] hover:bg-[#A8358F] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-60"
           >
             <Plus className="w-4 h-4" />
             <span>Add Hero Slide</span>
@@ -405,12 +405,12 @@ export default function AdminBanners({ banners, onReload }) {
                   }
                   className="absolute inset-0 bg-black/0 group-hover:bg-black/35 flex items-center justify-center cursor-pointer"
                 >
-                  <span className="opacity-0 group-hover:opacity-100 px-3 py-1.5 rounded-lg bg-white text-[#141628] text-xs font-bold shadow inline-flex items-center gap-1.5">
-                    <Upload className="w-3.5 h-3.5 text-[#811F69]" />
+                  <span className="opacity-0 group-hover:opacity-100 px-3 py-1.5 rounded-lg bg-white text-[#392063] text-xs font-bold shadow inline-flex items-center gap-1.5">
+                    <Upload className="w-3.5 h-3.5 text-[#A8358F]" />
                     <span>Replace &amp; Crop</span>
                   </span>
                 </button>
-                <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#141628]/90 text-[#FCD829] text-[10px] font-bold pointer-events-none">
+                <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#392063]/90 text-[#FAE51E] text-[10px] font-bold pointer-events-none">
                   Slide {idx + 1}
                 </span>
               </div>
@@ -419,7 +419,7 @@ export default function AdminBanners({ banners, onReload }) {
                 <button
                   type="button"
                   onClick={() => handleEditLink(b)}
-                  className="text-zinc-600 hover:text-[#811F69] inline-flex items-center gap-1 truncate"
+                  className="text-zinc-600 hover:text-[#A8358F] inline-flex items-center gap-1 truncate"
                 >
                   <Link2 className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{b.linkUrl || '/shop'}</span>
@@ -439,9 +439,9 @@ export default function AdminBanners({ banners, onReload }) {
                         existingBanner: b,
                       })
                     }
-                    className="px-2 py-1 rounded text-[11px] font-semibold border border-zinc-300 text-[#141628] inline-flex items-center gap-1"
+                    className="px-2 py-1 rounded text-[11px] font-semibold border border-zinc-300 text-[#392063] inline-flex items-center gap-1"
                   >
-                    <Upload className="w-3 h-3 text-[#811F69]" />
+                    <Upload className="w-3 h-3 text-[#A8358F]" />
                     <span>Change</span>
                   </button>
                   <button
@@ -460,7 +460,7 @@ export default function AdminBanners({ banners, onReload }) {
                     type="button"
                     disabled={saving}
                     onClick={() => handleDelete(b._id)}
-                    className="p-1.5 rounded border border-rose-200 text-[#F26727]"
+                    className="p-1.5 rounded border border-rose-200 text-[#F16526]"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -483,10 +483,10 @@ export default function AdminBanners({ banners, onReload }) {
                 existingBanner: null,
               })
             }
-            className="aspect-[21/8] rounded-xl border-2 border-dashed border-zinc-300 hover:border-[#811F69] bg-zinc-50 hover:bg-fuchsia-50/40 flex flex-col items-center justify-center gap-1.5 text-center p-4 cursor-pointer"
+            className="aspect-[21/8] rounded-xl border-2 border-dashed border-zinc-300 hover:border-[#A8358F] bg-zinc-50 hover:bg-fuchsia-50/40 flex flex-col items-center justify-center gap-1.5 text-center p-4 cursor-pointer"
           >
-            <ImagePlus className="w-6 h-6 text-[#811F69]" />
-            <span className="text-xs font-bold text-[#141628]">
+            <ImagePlus className="w-6 h-6 text-[#A8358F]" />
+            <span className="text-xs font-bold text-[#392063]">
               Click to Upload New Hero Slide
             </span>
             <span className="text-[11px] text-zinc-500">Auto-crops seamlessly to 21:8</span>
@@ -497,7 +497,7 @@ export default function AdminBanners({ banners, onReload }) {
       {/* 2. Exact Live Bento Preview: Poster Strip (Above Best Sellers) */}
       <section className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3">
         <div>
-          <h2 className="text-sm sm:text-base font-bold text-[#141628]">
+          <h2 className="text-sm sm:text-base font-bold text-[#392063]">
             2. Above Best Sellers — 4-Box Bento Grid
           </h2>
           <p className="text-xs text-zinc-500">
@@ -532,7 +532,7 @@ export default function AdminBanners({ banners, onReload }) {
       {/* 3. Exact Live Bento Preview: Poster Bento Collage (Below Best Sellers) */}
       <section className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3">
         <div>
-          <h2 className="text-sm sm:text-base font-bold text-[#141628]">
+          <h2 className="text-sm sm:text-base font-bold text-[#392063]">
             3. Below Best Sellers — 3-Box Bento Collage
           </h2>
           <p className="text-xs text-zinc-500">
@@ -590,7 +590,7 @@ export default function AdminBanners({ banners, onReload }) {
       {/* Any Extra Posters Beyond Bento Slots (so nothing is ever hidden) */}
       {stripResolved.extraBanners.length > 0 || bentoResolved.extraBanners.length > 0 ? (
         <section className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3">
-          <h3 className="text-sm font-bold text-[#141628]">Extra Posters</h3>
+          <h3 className="text-sm font-bold text-[#392063]">Extra Posters</h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[...stripResolved.extraBanners, ...bentoResolved.extraBanners].map((b) => (
               <div
@@ -613,7 +613,7 @@ export default function AdminBanners({ banners, onReload }) {
                   <button
                     type="button"
                     onClick={() => handleDelete(b._id)}
-                    className="p-1 text-[#F26727]"
+                    className="p-1 text-[#F16526]"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

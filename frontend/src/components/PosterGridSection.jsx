@@ -4,7 +4,7 @@ import { optimizeImageUrl } from '../services/api';
 function PosterCard({ poster, className = '' }) {
   const imageBox = (
     <div
-      className={`relative rounded-xl sm:rounded-2xl overflow-hidden border border-zinc-200 hover:border-[#811F69]/50 bg-zinc-100 h-full w-full shadow-xs ${className}`}
+      className={`relative rounded-xl sm:rounded-2xl overflow-hidden border border-zinc-200 hover:border-[#A8358F]/50 bg-zinc-100 h-full w-full shadow-xs ${className}`}
     >
       <img
         src={optimizeImageUrl(poster.imageUrl, 1100)}

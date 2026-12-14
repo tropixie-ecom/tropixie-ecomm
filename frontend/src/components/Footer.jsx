@@ -36,7 +36,7 @@ export default function Footer({ settings }) {
     'Swajan, Michael Madhusudan Nagar, Midnapur Town, Dist. Paschim Midnapore (West Bengal) Pin-721101';
 
   return (
-    <footer className="mt-10 bg-[#141628] text-zinc-200 border-t-4 border-[#811F69] pb-16 md:pb-0">
+    <footer className="mt-10 bg-[#392063] text-zinc-200 border-t-4 border-[#A8358F] pb-16 md:pb-0">
       <div className="w-full px-4 sm:px-6 lg:px-10 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         {/* Left: Logo + Minimal Contact Info */}
         <div className="space-y-2 max-w-md">
@@ -51,11 +51,11 @@ export default function Footer({ settings }) {
             Our office- {officeAddress}
           </p>
           <p className="text-xs text-zinc-300">
-            <a href={`tel:${displayMob}`} className="hover:text-[#FCD829]">
+            <a href={`tel:${displayMob}`} className="hover:text-[#FAE51E]">
               Mob: {displayMob}
             </a>{' '}
             &bull;{' '}
-            <a href={`mailto:${contactEmail}`} className="hover:text-[#FCD829]">
+            <a href={`mailto:${contactEmail}`} className="hover:text-[#FAE51E]">
               {contactEmail}
             </a>
           </p>
@@ -80,7 +80,7 @@ export default function Footer({ settings }) {
             rel="noreferrer"
             aria-label="Instagram"
             title="Instagram"
-            className="w-10 h-10 rounded-full bg-[#811F69] text-white flex items-center justify-center hover:bg-[#9b277f]"
+            className="w-10 h-10 rounded-full bg-[#A8358F] text-white flex items-center justify-center hover:bg-[#A3529F]"
           >
             <InstagramIcon className="w-5 h-5" />
           </a>
@@ -91,7 +91,7 @@ export default function Footer({ settings }) {
             rel="noreferrer"
             aria-label="YouTube"
             title="YouTube"
-            className="w-10 h-10 rounded-full bg-[#FF0000] text-white flex items-center justify-center hover:opacity-90"
+            className="w-10 h-10 rounded-full bg-[#ED1C25] text-white flex items-center justify-center hover:bg-[#AC1F23]"
           >
             <YouTubeIcon className="w-5 h-5" />
           </a>
@@ -100,16 +100,16 @@ export default function Footer({ settings }) {
             to="/admin"
             aria-label="Owner Admin"
             title="Owner Admin"
-            className="w-10 h-10 rounded-full bg-white/10 border border-[#FCD829]/60 text-[#FCD829] flex items-center justify-center hover:bg-white/20"
+            className="w-10 h-10 rounded-full bg-white/10 border border-[#FAE51E]/60 text-[#FAE51E] flex items-center justify-center hover:bg-white/20"
           >
             <User className="w-5 h-5" />
           </Link>
         </div>
       </div>
 
-      <div className="bg-[#0d0f1d] border-t border-white/10 w-full px-4 sm:px-6 lg:px-10 py-3 text-center text-[11px] text-zinc-400">
+      <div className="bg-[#281547] border-t border-white/10 w-full px-4 sm:px-6 lg:px-10 py-3 text-center text-[11px] text-zinc-300">
         &copy; {new Date().getFullYear()}{' '}
-        <strong className="text-[#FCD829]">{settings?.shopName || 'Tropixie Gifts'}</strong>. All
+        <strong className="text-[#FAE51E]">{settings?.shopName || 'Tropixie Gifts'}</strong>. All
         rights reserved.
       </div>
     </footer>

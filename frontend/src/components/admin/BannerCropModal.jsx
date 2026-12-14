@@ -153,9 +153,9 @@ export default function BannerCropModal({
       >
         <div className="px-4 py-3 border-b border-zinc-200 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Crop className="w-4 h-4 text-[#811F69]" />
+            <Crop className="w-4 h-4 text-[#A8358F]" />
             <div>
-              <h3 className="text-sm font-bold text-[#141628]">
+              <h3 className="text-sm font-bold text-[#392063]">
                 Adjust &amp; Crop — {slotLabel}
               </h3>
               <p className="text-[11px] text-zinc-500">
@@ -186,7 +186,7 @@ export default function BannerCropModal({
                 aspectRatio: String(aspectRatio),
                 width: `min(100%, calc(45vh * ${aspectRatio}))`,
               }}
-              className="relative overflow-hidden rounded-lg border-2 border-[#FCD829] bg-zinc-950 cursor-grab active:cursor-grabbing select-none touch-none"
+              className="relative overflow-hidden rounded-lg border-2 border-[#FAE51E] bg-zinc-950 cursor-grab active:cursor-grabbing select-none touch-none"
             >
               {imageSrc ? (
                 <img
@@ -241,7 +241,7 @@ export default function BannerCropModal({
               step="0.02"
               value={zoom}
               onChange={(e) => handleZoomChange(Number(e.target.value))}
-              className="flex-1 accent-[#811F69]"
+              className="flex-1 accent-[#A8358F]"
             />
             <button
               type="button"
@@ -305,7 +305,7 @@ export default function BannerCropModal({
               type="button"
               disabled={exporting}
               onClick={() => handleSaveCropped(false)}
-              className="px-5 py-2 rounded-xl bg-[#141628] hover:bg-[#811F69] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 disabled:opacity-60"
+              className="px-5 py-2 rounded-xl bg-[#392063] hover:bg-[#A8358F] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 disabled:opacity-60"
             >
               <Check className="w-4 h-4" />
               <span>{exporting ? 'Uploading...' : 'Crop & Upload'}</span>

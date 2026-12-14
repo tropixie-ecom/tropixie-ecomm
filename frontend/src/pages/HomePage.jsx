@@ -148,7 +148,7 @@ export default function HomePage() {
               }`
         }
         action={
-          <Link to="/shop" className="text-xs font-semibold text-[#811F69] hover:text-[#BF5898]">
+          <Link to="/shop" className="text-xs font-semibold text-[#A8358F] hover:text-[#A3529F]">
             Browse All &rarr;
           </Link>
         }
@@ -201,7 +201,7 @@ export default function HomePage() {
               action={
                 <Link
                   to="/shop?trending=true"
-                  className="text-xs font-semibold text-[#811F69] hover:text-[#BF5898]"
+                  className="text-xs font-semibold text-[#A8358F] hover:text-[#A3529F]"
                 >
                   View All &rarr;
                 </Link>
@@ -219,7 +219,7 @@ export default function HomePage() {
               action={
                 <Link
                   to="/shop?bestSeller=true"
-                  className="text-xs font-semibold text-[#811F69] hover:text-[#BF5898]"
+                  className="text-xs font-semibold text-[#A8358F] hover:text-[#A3529F]"
                 >
                   View All &rarr;
                 </Link>

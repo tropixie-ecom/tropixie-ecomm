@@ -62,7 +62,7 @@ export default function AdminInsta({ posts, onReload }) {
           </div>
 
           {previewMedia?.isValid ? (
-            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold inline-flex items-center gap-1 bg-red-100 text-red-700">
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold inline-flex items-center gap-1 bg-[#ED1C25]/10 text-[#AC1F23]">
               <Youtube className="w-3.5 h-3.5" />
               <span>Valid YouTube Short</span>
             </span>
@@ -138,14 +138,14 @@ export default function AdminInsta({ posts, onReload }) {
                         className="w-14 h-14 rounded-lg object-cover bg-zinc-100 shrink-0"
                       />
                     ) : (
-                      <div className="w-14 h-14 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                      <div className="w-14 h-14 rounded-lg bg-[#ED1C25]/10 text-[#ED1C25] flex items-center justify-center shrink-0">
                         <Youtube className="w-6 h-6" />
                       </div>
                     )}
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
                         {media.isValid ? (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#ED1C25]/10 text-[#AC1F23]">
                             Shorts
                           </span>
                         ) : (
@@ -161,7 +161,7 @@ export default function AdminInsta({ posts, onReload }) {
                         href={post.postUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-xs text-red-600 inline-flex items-center gap-1 mt-0.5 truncate max-w-full"
+                        className="text-xs text-[#AC1F23] inline-flex items-center gap-1 mt-0.5 truncate max-w-full"
                       >
                         <span className="truncate">{post.postUrl}</span>
                         <ExternalLink className="w-3 h-3 shrink-0" />

@@ -53,23 +53,23 @@ export default function ProductCard({ product, currency = '₹' }) {
         {/* Top-left Circular Discount Badge */}
         <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 pointer-events-none">
           {discountPct > 0 ? (
-            <span className="w-10 h-10 rounded-full bg-[#FBBB33] text-white text-[11px] font-extrabold flex items-center justify-center shadow-xs">
+            <span className="w-10 h-10 rounded-full bg-[#FAE51E] text-[#392063] text-[11px] font-extrabold flex items-center justify-center shadow-xs">
               -{discountPct}%
             </span>
           ) : product.isOnSale ? (
-            <span className="px-2.5 py-1 text-[10px] font-bold uppercase bg-[#F26727] text-white rounded-full">
+            <span className="px-2.5 py-1 text-[10px] font-bold uppercase bg-[#ED1C25] text-white rounded-full">
               {product.saleLabel || 'SALE'}
             </span>
           ) : null}
 
           {product.isBestSeller ? (
-            <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide bg-[#141628] text-[#FCD829] rounded">
+            <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide bg-[#392063] text-[#FAE51E] rounded">
               Best Seller
             </span>
           ) : null}
 
           {isCustom ? (
-            <span className="px-2 py-0.5 text-[10px] font-semibold bg-[#811F69] text-white rounded">
+            <span className="px-2 py-0.5 text-[10px] font-semibold bg-[#A8358F] text-white rounded">
               CUSTOM
             </span>
           ) : null}
@@ -80,7 +80,7 @@ export default function ProductCard({ product, currency = '₹' }) {
           <Link
             to={`/product/${product._id}`}
             aria-label={`View ${product.title}`}
-            className="w-9 h-9 sm:w-8 sm:h-8 rounded bg-white/95 border border-zinc-200 flex items-center justify-center text-zinc-700 hover:text-[#141628] shadow-xs"
+            className="w-9 h-9 sm:w-8 sm:h-8 rounded bg-white/95 border border-zinc-200 flex items-center justify-center text-zinc-700 hover:text-[#392063] shadow-xs"
           >
             <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
           </Link>
@@ -88,11 +88,11 @@ export default function ProductCard({ product, currency = '₹' }) {
             type="button"
             onClick={() => toggleWishlist(product)}
             aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-            className="w-9 h-9 sm:w-8 sm:h-8 rounded bg-white/95 border border-zinc-200 flex items-center justify-center text-zinc-700 hover:text-[#811F69] shadow-xs"
+            className="w-9 h-9 sm:w-8 sm:h-8 rounded bg-white/95 border border-zinc-200 flex items-center justify-center text-zinc-700 hover:text-[#A8358F] shadow-xs"
           >
             <Heart
               className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${
-                wishlisted ? 'fill-[#811F69] text-[#811F69]' : ''
+                wishlisted ? 'fill-[#A8358F] text-[#A8358F]' : ''
               }`}
             />
           </button>
@@ -103,7 +103,7 @@ export default function ProductCard({ product, currency = '₹' }) {
       <div className="p-2 sm:p-3 flex-1 flex flex-col justify-between gap-2">
         <div className="space-y-1.5">
           <Link to={`/product/${product._id}`} className="block">
-            <h3 className="text-xs sm:text-sm font-semibold text-[#141628] line-clamp-2 min-h-[2.5rem] leading-snug hover:text-[#811F69]">
+            <h3 className="text-xs sm:text-sm font-semibold text-[#392063] line-clamp-2 min-h-[2.5rem] leading-snug hover:text-[#A8358F]">
               {product.title}
             </h3>
           </Link>
@@ -111,7 +111,7 @@ export default function ProductCard({ product, currency = '₹' }) {
           {/* Price row (fixed single-line height so every button aligns) */}
           <div className="flex items-baseline gap-1.5 flex-wrap min-h-[1.5rem]">
             {isCustom ? (
-              <span className="text-xs sm:text-sm font-bold text-[#811F69]">
+              <span className="text-xs sm:text-sm font-bold text-[#A8358F]">
                 Custom Quote on WhatsApp
               </span>
             ) : hasDiscount ? (
@@ -120,13 +120,13 @@ export default function ProductCard({ product, currency = '₹' }) {
                   {currency}
                   {Number(product.price).toFixed(2)}
                 </span>
-                <span className="text-sm sm:text-base font-extrabold text-[#F48F30]">
+                <span className="text-sm sm:text-base font-extrabold text-[#F16526]">
                   {currency}
                   {Number(product.discountedPrice).toFixed(2)}
                 </span>
               </>
             ) : (
-              <span className="text-sm sm:text-base font-extrabold text-[#141628]">
+              <span className="text-sm sm:text-base font-extrabold text-[#392063]">
                 {currency}
                 {Number(product.price || 0).toFixed(2)}
               </span>
@@ -162,7 +162,7 @@ export default function ProductCard({ product, currency = '₹' }) {
             <button
               type="button"
               onClick={() => addToCart(product, defaultSize)}
-              className="w-full sm:flex-1 h-9 px-2 rounded text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-center bg-[#FBBB33] hover:bg-[#F48F30] text-[#141628] whitespace-nowrap"
+              className="w-full sm:flex-1 h-9 px-2 rounded text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-center bg-[#FAE51E] hover:bg-[#F79535] text-[#392063] whitespace-nowrap"
             >
               Add to Cart
             </button>
@@ -174,7 +174,7 @@ export default function ProductCard({ product, currency = '₹' }) {
               const directItem = buyNow(product, defaultSize);
               navigate('/checkout?mode=buy-now', { state: { directItem } });
             }}
-            className="w-full sm:flex-1 h-9 px-2 rounded text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-center bg-[#141628] hover:bg-[#1f223d] text-[#FCD829] whitespace-nowrap"
+            className="w-full sm:flex-1 h-9 px-2 rounded text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-center bg-[#392063] hover:bg-[#2c184d] text-[#FAE51E] whitespace-nowrap"
           >
             Buy Now
           </button>

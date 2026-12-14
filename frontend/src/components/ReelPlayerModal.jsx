@@ -13,13 +13,13 @@ export default function ReelPlayerModal({ post, onClose }) {
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-[390px] bg-[#141628] text-white rounded-2xl overflow-hidden border border-zinc-700 shadow-2xl flex flex-col"
+        className="relative w-full max-w-[390px] bg-[#392063] text-white rounded-2xl overflow-hidden border border-zinc-700 shadow-2xl flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Bar */}
-        <div className="px-3.5 py-2.5 bg-[#141628] border-b border-zinc-800 flex items-center justify-between gap-2">
+        <div className="px-3.5 py-2.5 bg-[#392063] border-b border-zinc-800 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 shrink-0 bg-red-600 text-white">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 shrink-0 bg-[#ED1C25] text-white">
               <Youtube className="w-3 h-3" />
               <span>YouTube Short</span>
             </span>
@@ -50,13 +50,13 @@ export default function ReelPlayerModal({ post, onClose }) {
         </div>
 
         {/* Bottom Caption + Direct Link */}
-        <div className="px-3.5 py-2.5 bg-[#141628] border-t border-zinc-800 flex items-center justify-between gap-2 text-xs">
+        <div className="px-3.5 py-2.5 bg-[#392063] border-t border-zinc-800 flex items-center justify-between gap-2 text-xs">
           <p className="text-zinc-300 line-clamp-1">{post.caption || 'YouTube Short'}</p>
           <a
             href={post.postUrl}
             target="_blank"
             rel="noreferrer"
-            className="text-[#FCD829] hover:underline font-semibold inline-flex items-center gap-1 shrink-0"
+            className="text-[#FAE51E] hover:underline font-semibold inline-flex items-center gap-1 shrink-0"
           >
             <span>Open YouTube</span>
             <ExternalLink className="w-3 h-3" />

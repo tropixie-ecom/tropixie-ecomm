@@ -204,7 +204,7 @@ export default function CategoryPage() {
     <div className="space-y-6">
       {/* Filter by Price */}
       <div className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3">
-        <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#141628]">
+        <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#392063]">
           Filter by Price
         </h3>
         <form onSubmit={handleApplyPrice} className="space-y-3">
@@ -241,13 +241,13 @@ export default function CategoryPage() {
             max={priceBounds.max}
             value={Math.min(priceBounds.max, Number(maxPriceInput) || priceBounds.max)}
             onChange={(e) => setMaxPriceInput(e.target.value)}
-            className="w-full accent-[#FBBB33]"
+            className="w-full accent-[#FAE51E]"
           />
 
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-zinc-600">
               Price:{' '}
-              <strong className="text-[#141628]">
+              <strong className="text-[#392063]">
                 {currency}
                 {minPriceInput || priceBounds.min} &mdash; {currency}
                 {maxPriceInput || priceBounds.max}
@@ -255,7 +255,7 @@ export default function CategoryPage() {
             </span>
             <button
               type="submit"
-              className="px-3.5 py-1.5 rounded-md bg-[#FBBB33] hover:bg-[#f48f30] text-[#141628] text-xs font-extrabold uppercase"
+              className="px-3.5 py-1.5 rounded-md bg-[#FAE51E] hover:bg-[#F79535] text-[#392063] text-xs font-extrabold uppercase"
             >
               Filter
             </button>
@@ -265,7 +265,7 @@ export default function CategoryPage() {
 
       {/* Browse Categories */}
       <div className="bg-white border border-zinc-200 rounded-xl p-4 space-y-2.5">
-        <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#141628]">
+        <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#392063]">
           Categories
         </h3>
         <ul className="space-y-1.5 text-xs">
@@ -274,7 +274,7 @@ export default function CategoryPage() {
               to="/shop"
               onClick={() => setMobileFiltersOpen(false)}
               className={`flex items-center justify-between py-1 ${
-                !slug ? 'font-bold text-[#811F69]' : 'text-zinc-700 hover:text-[#141628]'
+                !slug ? 'font-bold text-[#A8358F]' : 'text-zinc-700 hover:text-[#392063]'
               }`}
             >
               <span>All Gifts</span>
@@ -292,7 +292,7 @@ export default function CategoryPage() {
                   to={`/category/${cat.slug}`}
                   onClick={() => setMobileFiltersOpen(false)}
                   className={`flex items-center justify-between py-1 ${
-                    active ? 'font-bold text-[#811F69]' : 'text-zinc-700 hover:text-[#141628]'
+                    active ? 'font-bold text-[#A8358F]' : 'text-zinc-700 hover:text-[#392063]'
                   }`}
                 >
                   <span>{cat.name}</span>
@@ -306,7 +306,7 @@ export default function CategoryPage() {
 
       {/* Stock / Deal Status */}
       <div className="bg-white border border-zinc-200 rounded-xl p-4 space-y-2.5">
-        <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#141628]">
+        <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#392063]">
           Offer &amp; Product Type
         </h3>
         <div className="space-y-2 text-xs text-zinc-700">
@@ -318,7 +318,7 @@ export default function CategoryPage() {
                 setOnlySale(e.target.checked);
                 setPage(1);
               }}
-              className="w-4 h-4 accent-[#811F69]"
+              className="w-4 h-4 accent-[#A8358F]"
             />
             <span>On Sale</span>
           </label>
@@ -330,7 +330,7 @@ export default function CategoryPage() {
                 setOnlyTrending(e.target.checked);
                 setPage(1);
               }}
-              className="w-4 h-4 accent-[#811F69]"
+              className="w-4 h-4 accent-[#A8358F]"
             />
             <span>Trending Now</span>
           </label>
@@ -342,7 +342,7 @@ export default function CategoryPage() {
                 setOnlyBestSeller(e.target.checked);
                 setPage(1);
               }}
-              className="w-4 h-4 accent-[#811F69]"
+              className="w-4 h-4 accent-[#A8358F]"
             />
             <span>Best Sellers</span>
           </label>
@@ -354,7 +354,7 @@ export default function CategoryPage() {
                 setOnlyFeatured(e.target.checked);
                 setPage(1);
               }}
-              className="w-4 h-4 accent-[#811F69]"
+              className="w-4 h-4 accent-[#A8358F]"
             />
             <span>Featured</span>
           </label>
@@ -374,7 +374,7 @@ export default function CategoryPage() {
                     setTypeFilter(opt.id);
                     setPage(1);
                   }}
-                  className="accent-[#811F69]"
+                  className="accent-[#A8358F]"
                 />
                 <span>{opt.label}</span>
               </label>
@@ -386,7 +386,7 @@ export default function CategoryPage() {
       {/* Top Rated / Trending Mini Sidebar */}
       {topRatedProducts.length > 0 ? (
         <div className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3">
-          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#141628]">
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#392063]">
             Top Rated Products
           </h3>
           <div className="space-y-3">
@@ -409,10 +409,10 @@ export default function CategoryPage() {
                     className="w-14 h-14 rounded-lg object-cover bg-zinc-100 border border-zinc-200 shrink-0"
                   />
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#141628] line-clamp-2 group-hover:text-[#811F69]">
+                    <p className="text-xs font-semibold text-[#392063] line-clamp-2 group-hover:text-[#A8358F]">
                       {tp.title}
                     </p>
-                    <p className="text-xs font-bold text-[#F26727] mt-0.5">
+                    <p className="text-xs font-bold text-[#F16526] mt-0.5">
                       {tp.productType === 'customized' ? (
                         'Custom Quote'
                       ) : hasDisc ? (
@@ -469,11 +469,11 @@ export default function CategoryPage() {
             {/* Breadcrumb + Toolbar */}
             <div className="bg-white border border-zinc-200 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="text-xs sm:text-sm text-zinc-600">
-                <Link to="/" className="hover:text-[#811F69]">
+                <Link to="/" className="hover:text-[#A8358F]">
                   Home
                 </Link>
                 <span className="mx-1.5">/</span>
-                <strong className="text-[#141628]">{pageTitle}</strong>
+                <strong className="text-[#392063]">{pageTitle}</strong>
                 <span className="ml-2 text-xs text-zinc-400">
                   ({filteredProducts.length} items)
                 </span>
@@ -484,7 +484,7 @@ export default function CategoryPage() {
                 <button
                   type="button"
                   onClick={() => setMobileFiltersOpen(true)}
-                  className="lg:hidden px-3 py-1.5 rounded-lg border border-zinc-300 font-semibold text-[#141628] inline-flex items-center gap-1.5"
+                  className="lg:hidden px-3 py-1.5 rounded-lg border border-zinc-300 font-semibold text-[#392063] inline-flex items-center gap-1.5"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   <span>Filters</span>
@@ -503,7 +503,7 @@ export default function CategoryPage() {
                       }}
                       className={`px-1.5 py-0.5 rounded font-semibold ${
                         perPage === n
-                          ? 'text-[#141628] underline'
+                          ? 'text-[#392063] underline'
                           : 'text-zinc-500 hover:text-zinc-900'
                       }`}
                     >
@@ -519,7 +519,7 @@ export default function CategoryPage() {
                     onClick={() => setGridCols(2)}
                     aria-label="2 columns"
                     className={`p-1.5 rounded ${
-                      gridCols === 2 ? 'bg-[#141628] text-white' : 'text-zinc-500'
+                      gridCols === 2 ? 'bg-[#392063] text-white' : 'text-zinc-500'
                     }`}
                   >
                     <Columns2 className="w-3.5 h-3.5" />
@@ -529,7 +529,7 @@ export default function CategoryPage() {
                     onClick={() => setGridCols(3)}
                     aria-label="3 columns"
                     className={`p-1.5 rounded ${
-                      gridCols === 3 ? 'bg-[#141628] text-white' : 'text-zinc-500'
+                      gridCols === 3 ? 'bg-[#392063] text-white' : 'text-zinc-500'
                     }`}
                   >
                     <Columns3 className="w-3.5 h-3.5" />
@@ -539,7 +539,7 @@ export default function CategoryPage() {
                     onClick={() => setGridCols(4)}
                     aria-label="4 columns"
                     className={`p-1.5 rounded ${
-                      gridCols === 4 ? 'bg-[#141628] text-white' : 'text-zinc-500'
+                      gridCols === 4 ? 'bg-[#392063] text-white' : 'text-zinc-500'
                     }`}
                   >
                     <Grid2X2 className="w-3.5 h-3.5" />
@@ -553,7 +553,7 @@ export default function CategoryPage() {
                     setSortBy(e.target.value);
                     setPage(1);
                   }}
-                  className="px-2.5 py-1.5 border border-zinc-300 rounded-lg bg-white text-xs font-medium text-[#141628]"
+                  className="px-2.5 py-1.5 border border-zinc-300 rounded-lg bg-white text-xs font-medium text-[#392063]"
                 >
                   <option value="default">Default sorting</option>
                   <option value="latest">Sort by latest</option>
@@ -568,13 +568,13 @@ export default function CategoryPage() {
             ) : paginatedProducts.length === 0 ? (
               <div className="bg-white border border-zinc-200 rounded-xl p-10 text-center space-y-3">
                 <LayoutGrid className="w-10 h-10 text-zinc-300 mx-auto" />
-                <p className="text-sm font-bold text-[#141628]">
+                <p className="text-sm font-bold text-[#392063]">
                   No products found matching your filters.
                 </p>
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="px-4 py-2 rounded-lg bg-[#141628] text-white text-xs font-semibold"
+                  className="px-4 py-2 rounded-lg bg-[#392063] text-white text-xs font-semibold"
                 >
                   Reset Filters
                 </button>
@@ -602,7 +602,7 @@ export default function CategoryPage() {
                           }}
                           className={`w-9 h-9 rounded-lg text-xs font-bold border ${
                             page === pNum
-                              ? 'bg-[#141628] text-[#FCD829] border-[#141628]'
+                              ? 'bg-[#392063] text-[#FAE51E] border-[#392063]'
                               : 'bg-white text-zinc-700 border-zinc-300'
                           }`}
                         >
@@ -629,7 +629,7 @@ export default function CategoryPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
-              <h2 className="font-bold text-sm text-[#141628]">Filters</h2>
+              <h2 className="font-bold text-sm text-[#392063]">Filters</h2>
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}

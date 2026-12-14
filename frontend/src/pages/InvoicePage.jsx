@@ -218,7 +218,7 @@ export default function InvoicePage() {
               </div>
             ) : null}
             {invoice.promoDiscountAmount > 0 ? (
-              <div className="flex justify-between text-[#811F69] font-semibold">
+              <div className="flex justify-between text-[#A8358F] font-semibold">
                 <span>Promo ({invoice.promoCode})</span>
                 <span>
                   -{currency}

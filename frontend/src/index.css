@@ -1,15 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --tropixie-navy: #141628;
-  --tropixie-plum: #811f69;
-  --tropixie-magenta: #bf5898;
-  --tropixie-orange: #f26727;
-  --tropixie-warm-orange: #f48f30;
-  --tropixie-amber: #fbbb33;
-  --tropixie-gold: #fcd829;
-  --tropixie-cream: #fdea93;
-  --tropixie-blue: #1b61b7;
+  --tropixie-cyan: #179bbf;
+  --tropixie-blue: #354b9f;
+  --tropixie-orange: #f16526;
+  --tropixie-warm-orange: #f79535;
+  --tropixie-soft-yellow: #fbeb59;
+  --tropixie-gold: #fae51e;
+  --tropixie-deep-plum: #392063;
+  --tropixie-orchid: #a3529f;
+  --tropixie-magenta: #a8358f;
+  --tropixie-maroon: #610a0f;
+  --tropixie-red: #ed1c25;
+  --tropixie-crimson: #ac1f23;
 }
 
 /* Zero-animation, instant-response mobile-first styling */

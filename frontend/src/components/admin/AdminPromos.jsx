@@ -101,8 +101,8 @@ export default function AdminPromos({ promos, currency = '₹', onReload }) {
         className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3"
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-sm sm:text-base font-bold text-[#141628] inline-flex items-center gap-2">
-            <Tag className="w-4 h-4 text-[#811F69]" />
+          <h2 className="text-sm sm:text-base font-bold text-[#392063] inline-flex items-center gap-2">
+            <Tag className="w-4 h-4 text-[#A8358F]" />
             <span>{editingId ? 'Edit Promo Code' : 'Create Promo Code'}</span>
           </h2>
           {editingId ? (
@@ -117,7 +117,7 @@ export default function AdminPromos({ promos, currency = '₹', onReload }) {
         </div>
 
         {error ? (
-          <p className="text-xs font-medium text-[#F26727] bg-[#F26727]/10 border border-[#F26727]/30 rounded-lg p-2.5">
+          <p className="text-xs font-medium text-[#F16526] bg-[#F16526]/10 border border-[#F16526]/30 rounded-lg p-2.5">
             {error}
           </p>
         ) : null}
@@ -244,7 +244,7 @@ export default function AdminPromos({ promos, currency = '₹', onReload }) {
             type="checkbox"
             checked={form.isActive}
             onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-            className="w-4 h-4 accent-[#811F69]"
+            className="w-4 h-4 accent-[#A8358F]"
           />
           <span>Promo Code Active</span>
         </label>
@@ -253,7 +253,7 @@ export default function AdminPromos({ promos, currency = '₹', onReload }) {
           <button
             type="submit"
             disabled={saving}
-            className="min-h-[42px] px-5 rounded-xl bg-[#141628] text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-60"
+            className="min-h-[42px] px-5 rounded-xl bg-[#392063] text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-60"
           >
             <Plus className="w-4 h-4" />
             <span>{saving ? 'Saving...' : editingId ? 'Update Promo Code' : 'Create Promo Code'}</span>
@@ -263,7 +263,7 @@ export default function AdminPromos({ promos, currency = '₹', onReload }) {
 
       {/* Promo Codes List */}
       <div className="space-y-2.5">
-        <h3 className="text-sm font-bold text-[#141628]">All Promo Codes ({promos.length})</h3>
+        <h3 className="text-sm font-bold text-[#392063]">All Promo Codes ({promos.length})</h3>
         {promos.length === 0 ? (
           <div className="bg-white border border-zinc-200 rounded-xl p-6 text-center text-sm text-zinc-500">
             No promo codes created yet.
@@ -277,10 +277,10 @@ export default function AdminPromos({ promos, currency = '₹', onReload }) {
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono font-bold text-sm px-2.5 py-0.5 rounded bg-[#141628] text-[#FCD829]">
+                    <span className="font-mono font-bold text-sm px-2.5 py-0.5 rounded bg-[#392063] text-[#FAE51E]">
                       {p.code}
                     </span>
-                    <span className="text-xs font-bold text-[#811F69]">
+                    <span className="text-xs font-bold text-[#A8358F]">
                       {p.discountType === 'percentage'
                         ? `${p.discountValue}% OFF${
                             p.maxDiscountAmount ? ` (max ${currency}${p.maxDiscountAmount})` : ''
@@ -325,7 +325,7 @@ export default function AdminPromos({ promos, currency = '₹', onReload }) {
                   <button
                     type="button"
                     onClick={() => handleDelete(p._id)}
-                    className="p-1.5 rounded border border-rose-200 text-[#F26727]"
+                    className="p-1.5 rounded border border-rose-200 text-[#F16526]"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
