@@ -186,7 +186,7 @@ export default function HomePage() {
             <BannerCarousel banners={heroBanners} />
 
             {/* 2. Shop by Category (Bigger Cards linking to /category/:slug) */}
-            <CategoryFilter categories={categories} />
+            <CategoryFilter categories={categories} products={products} />
 
             {/* 3. Trending */}
             <TrendingSection
