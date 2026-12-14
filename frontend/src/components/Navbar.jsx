@@ -1,8 +1,6 @@
 import {
   Heart,
-  Instagram,
   LogOut,
-  MessageCircle,
   Search,
   ShoppingBag,
   User,
@@ -43,7 +41,7 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
     }
     window.addEventListener('resize', updateHeight);
     return () => window.removeEventListener('resize', updateHeight);
-  }, [showSearch, settings?.isAnnouncementActive, settings?.announcementText]);
+  }, [showSearch]);
 
   const currency = settings?.currencySymbol || '₹';
   const memberPct = Number(settings?.memberDiscountPercent ?? 10);
@@ -51,8 +49,6 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
     if (item.productType === 'customized') return sum;
     return sum + (Number(item.unitPrice) || 0) * item.quantity;
   }, 0);
-
-  const waNum = String(settings?.whatsappNumber || '918436601135').replace(/[^\d]/g, '');
 
   function handleSearchSubmit(e) {
     e.preventDefault();
@@ -67,39 +63,6 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
   return (
     <>
       <header ref={headerRef} className="fixed top-0 inset-x-0 z-40 bg-white border-b border-zinc-200">
-        {/* Optional Plum Announcement Strip */}
-        {settings?.isAnnouncementActive && settings?.announcementText ? (
-          <div className="bg-[#811F69] text-white">
-            <div className="w-full px-3 sm:px-6 lg:px-10 h-7 flex items-center justify-between gap-2 text-[11px] font-medium">
-              <span className="truncate">{settings.announcementText}</span>
-              <div className="flex items-center gap-2.5 shrink-0">
-                {settings?.instagramUrl ? (
-                  <a
-                    href={settings.instagramUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="Instagram"
-                    className="hover:opacity-80"
-                  >
-                    <Instagram className="w-3.5 h-3.5" />
-                  </a>
-                ) : null}
-                {waNum ? (
-                  <a
-                    href={`https://wa.me/${waNum}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="WhatsApp"
-                    className="hover:opacity-80"
-                  >
-                    <MessageCircle className="w-3.5 h-3.5" />
-                  </a>
-                ) : null}
-              </div>
-            </div>
-          </div>
-        ) : null}
-
         {/* Clean, Broad Tropixie Navbar with Large Logo */}
         <div className="w-full px-3 sm:px-6 lg:px-10 h-16 sm:h-20 lg:h-24 flex items-center justify-between gap-4">
           {/* Left: Large Clear Brand Logo */}
@@ -230,7 +193,7 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
             ? { height: `${headerHeight}px`, minHeight: `${headerHeight}px` }
             : undefined
         }
-        className={`shrink-0 ${headerHeight ? '' : 'h-[92px] sm:h-[108px] lg:h-[124px]'}`}
+        className={`shrink-0 ${headerHeight ? '' : 'h-16 sm:h-20 lg:h-24'}`}
       />
     </>
   );
