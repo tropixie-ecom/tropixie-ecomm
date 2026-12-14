@@ -48,7 +48,7 @@ export function PosterStripGrid({ posters }) {
   if (!posters || posters.length === 0) return null;
 
   return (
-    <section className="w-full px-3 sm:px-6 lg:px-8 pt-4">
+    <section className="w-full bg-white px-4 sm:px-8 lg:px-10 py-6 border-b border-zinc-100">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {posters.map((poster) => (
           <div key={poster._id} className="aspect-[4/3]">
@@ -67,7 +67,7 @@ export function PosterBentoGrid({ posters }) {
   const sidePosters = rest.slice(0, 2);
 
   return (
-    <section className="w-full px-3 sm:px-6 lg:px-8 pt-4">
+    <section className="w-full bg-white px-4 sm:px-8 lg:px-10 py-6 border-b border-zinc-100">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
         {/* Large Left Hero Poster */}
         <div

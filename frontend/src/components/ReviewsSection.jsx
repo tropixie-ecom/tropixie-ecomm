@@ -9,50 +9,43 @@ export default function ReviewsSection({ reviews }) {
   if (!reviews || reviews.length === 0) return null;
 
   return (
-    <section className="w-full px-3 sm:px-6 lg:px-8 pt-4">
-      <div className="bg-white border border-zinc-200 rounded-xl p-3 sm:p-5">
-        <SectionHeading
-          title="Customer Reviews"
-          subtitle="Verified WhatsApp feedback — tap any screenshot to zoom"
-          action={
-            <span className="text-[11px] font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-              Verified
-            </span>
-          }
-        />
+    <section className="w-full bg-white px-4 sm:px-8 lg:px-10 py-7">
+      <SectionHeading
+        title="Customer Reviews"
+        subtitle="Verified WhatsApp feedback — tap any screenshot to zoom"
+      />
 
-        <div className="flex md:grid md:grid-cols-4 gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar pb-1">
-          {reviews.map((review) => (
-            <button
-              key={review._id}
-              type="button"
-              onClick={() => setActiveReview(review)}
-              className="w-[58%] sm:w-[38%] md:w-auto shrink-0 bg-white rounded-lg border border-zinc-200 overflow-hidden text-left"
-            >
-              <div className="aspect-[3/4] bg-zinc-100">
-                <img
-                  src={optimizeImageUrl(review.imageUrl, 600)}
-                  alt={review.customerName ? `Review from ${review.customerName}` : 'WhatsApp review'}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover"
-                />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 auto-rows-fr">
+        {reviews.map((review) => (
+          <button
+            key={review._id}
+            type="button"
+            onClick={() => setActiveReview(review)}
+            className="h-full bg-white rounded-md border border-zinc-200 overflow-hidden text-left flex flex-col"
+          >
+            <div className="aspect-[3/4] bg-zinc-100 w-full">
+              <img
+                src={optimizeImageUrl(review.imageUrl, 600)}
+                alt={review.customerName ? `Review from ${review.customerName}` : 'WhatsApp review'}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            {(review.customerName || review.note) && (
+              <div className="p-2.5 flex-1">
+                {review.customerName ? (
+                  <p className="text-xs font-semibold text-zinc-900 truncate">
+                    {review.customerName}
+                  </p>
+                ) : null}
+                {review.note ? (
+                  <p className="text-[11px] text-zinc-600 line-clamp-2 mt-0.5">{review.note}</p>
+                ) : null}
               </div>
-              {(review.customerName || review.note) && (
-                <div className="p-2.5">
-                  {review.customerName ? (
-                    <p className="text-xs font-semibold text-zinc-900 truncate">
-                      {review.customerName}
-                    </p>
-                  ) : null}
-                  {review.note ? (
-                    <p className="text-[11px] text-zinc-600 line-clamp-1 mt-0.5">{review.note}</p>
-                  ) : null}
-                </div>
-              )}
-            </button>
-          ))}
-        </div>
+            )}
+          </button>
+        ))}
       </div>
 
       {/* Tap-to-zoom screenshot lightbox */}

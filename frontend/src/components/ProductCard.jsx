@@ -1,4 +1,4 @@
-import { Heart, Minus, Plus } from 'lucide-react';
+import { Heart, Minus, Plus, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -36,11 +36,12 @@ export default function ProductCard({ product, currency = '₹' }) {
     : 0;
 
   return (
-    <article className="bg-white rounded-lg border border-zinc-200 overflow-hidden flex flex-col">
-      <div className="relative aspect-square bg-zinc-50 w-full overflow-hidden border-b border-zinc-100">
+    <article className="h-full bg-white rounded-md border border-zinc-200 overflow-hidden flex flex-col">
+      {/* Square Image */}
+      <div className="relative aspect-square bg-zinc-50 w-full shrink-0 overflow-hidden">
         <Link to={`/product/${product._id}`} className="block w-full h-full">
           <img
-            src={optimizeImageUrl(product.imageUrl, 500)}
+            src={optimizeImageUrl(product.imageUrl, 600)}
             alt={product.title}
             loading="lazy"
             decoding="async"
@@ -48,14 +49,14 @@ export default function ProductCard({ product, currency = '₹' }) {
           />
         </Link>
 
-        {/* Top-left Circular Discount / Offer Badge (TohfaRiwaz style) */}
-        <div className="absolute top-2 left-2 flex flex-col gap-1 pointer-events-none">
+        {/* Top-left Circular Discount Badge */}
+        <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 pointer-events-none">
           {discountPct > 0 ? (
-            <span className="w-10 h-10 rounded-full bg-[#FBBB33] text-[#141628] text-[11px] font-extrabold flex items-center justify-center shadow-xs">
+            <span className="w-10 h-10 rounded-full bg-[#FBBB33] text-white text-[11px] font-extrabold flex items-center justify-center shadow-xs">
               -{discountPct}%
             </span>
           ) : product.isOnSale ? (
-            <span className="px-2 py-0.5 text-[10px] font-bold uppercase bg-[#F26727] text-white rounded-full">
+            <span className="px-2.5 py-1 text-[10px] font-bold uppercase bg-[#F26727] text-white rounded-full">
               {product.saleLabel || 'SALE'}
             </span>
           ) : null}
@@ -67,38 +68,50 @@ export default function ProductCard({ product, currency = '₹' }) {
           ) : null}
         </div>
 
-        {/* Top-right Wishlist Heart Button */}
-        <button
-          type="button"
-          onClick={() => toggleWishlist(product)}
-          aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-          className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 border border-zinc-200 flex items-center justify-center text-zinc-700 hover:text-[#811F69]"
-        >
-          <Heart
-            className={`w-4 h-4 ${wishlisted ? 'fill-[#811F69] text-[#811F69]' : ''}`}
-          />
-        </button>
+        {/* Top-right Stacked Action Icons (View + Wishlist like reference) */}
+        <div className="absolute top-2.5 right-2.5 flex flex-col gap-1.5">
+          <Link
+            to={`/product/${product._id}`}
+            aria-label={`View ${product.title}`}
+            className="w-8 h-8 rounded bg-white/95 border border-zinc-200 flex items-center justify-center text-zinc-700 hover:text-[#141628] shadow-xs"
+          >
+            <Search className="w-3.5 h-3.5" />
+          </Link>
+          <button
+            type="button"
+            onClick={() => toggleWishlist(product)}
+            aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+            className="w-8 h-8 rounded bg-white/95 border border-zinc-200 flex items-center justify-center text-zinc-700 hover:text-[#811F69] shadow-xs"
+          >
+            <Heart
+              className={`w-3.5 h-3.5 ${wishlisted ? 'fill-[#811F69] text-[#811F69]' : ''}`}
+            />
+          </button>
+        </div>
       </div>
 
-      <div className="p-2.5 sm:p-3 flex-1 flex flex-col justify-between gap-2.5">
-        <div className="space-y-1">
+      {/* Equal-Height Card Body */}
+      <div className="p-3 flex-1 flex flex-col justify-between gap-2">
+        <div className="space-y-1.5">
           <Link to={`/product/${product._id}`} className="block">
-            <h3 className="text-xs sm:text-sm font-bold text-[#141628] line-clamp-2 leading-snug hover:text-[#811F69]">
+            <h3 className="text-xs sm:text-sm font-semibold text-[#141628] line-clamp-2 min-h-[2.5rem] leading-snug hover:text-[#811F69]">
               {product.title}
             </h3>
           </Link>
 
-          {/* Price row */}
-          <div className="flex items-baseline gap-1.5 flex-wrap">
+          {/* Price row (fixed single-line height so every button aligns) */}
+          <div className="flex items-baseline gap-1.5 flex-wrap min-h-[1.5rem]">
             {isCustom ? (
-              <span className="text-xs font-bold text-[#811F69]">Custom Quote on WhatsApp</span>
+              <span className="text-xs sm:text-sm font-bold text-[#811F69]">
+                Custom Quote on WhatsApp
+              </span>
             ) : hasDiscount ? (
               <>
                 <span className="text-xs text-zinc-400 line-through">
                   {currency}
                   {Number(product.price).toFixed(2)}
                 </span>
-                <span className="text-sm sm:text-base font-extrabold text-[#F26727]">
+                <span className="text-sm sm:text-base font-extrabold text-[#F48F30]">
                   {currency}
                   {Number(product.discountedPrice).toFixed(2)}
                 </span>
@@ -114,12 +127,12 @@ export default function ProductCard({ product, currency = '₹' }) {
 
         {/* Full-width golden ADD TO CART button or quantity stepper */}
         {inCart ? (
-          <div className="w-full min-h-[36px] rounded-md bg-emerald-600 text-white flex items-center justify-between overflow-hidden">
+          <div className="w-full h-9 rounded bg-emerald-600 text-white flex items-center justify-between overflow-hidden shrink-0">
             <button
               type="button"
               onClick={() => updateQuantity(inCart.cartKey || inCart._id, -1)}
               aria-label="Decrease quantity"
-              className="w-9 h-[36px] flex items-center justify-center hover:bg-emerald-700"
+              className="w-9 h-9 flex items-center justify-center hover:bg-emerald-700"
             >
               <Minus className="w-3.5 h-3.5" />
             </button>
@@ -128,7 +141,7 @@ export default function ProductCard({ product, currency = '₹' }) {
               type="button"
               onClick={() => updateQuantity(inCart.cartKey || inCart._id, 1)}
               aria-label="Increase quantity"
-              className="w-9 h-[36px] flex items-center justify-center hover:bg-emerald-700"
+              className="w-9 h-9 flex items-center justify-center hover:bg-emerald-700"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
@@ -137,7 +150,7 @@ export default function ProductCard({ product, currency = '₹' }) {
           <button
             type="button"
             onClick={() => addToCart(product, defaultSize)}
-            className="w-full min-h-[36px] px-2.5 py-1.5 rounded-md text-xs font-extrabold uppercase tracking-wide flex items-center justify-center bg-[#FBBB33] hover:bg-[#F48F30] text-[#141628]"
+            className="w-full h-9 px-3 rounded text-xs font-extrabold uppercase tracking-wider flex items-center justify-center bg-[#FBBB33] hover:bg-[#F48F30] text-white shrink-0"
           >
             Add to Cart
           </button>

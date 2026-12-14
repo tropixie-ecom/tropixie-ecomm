@@ -636,7 +636,7 @@ export default function ProductDetailPage() {
               }
             />
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 auto-rows-fr">
               {relatedProducts.map((rel) => (
                 <ProductCard key={rel._id} product={rel} currency={currency} />
               ))}

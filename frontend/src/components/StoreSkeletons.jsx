@@ -26,9 +26,9 @@ export function CategorySkeleton() {
   );
 }
 
-export function ProductGridSkeleton({ count = 10 }) {
+export function ProductGridSkeleton({ count = 8 }) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}

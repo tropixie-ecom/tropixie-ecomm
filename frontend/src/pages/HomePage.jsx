@@ -124,53 +124,51 @@ export default function HomePage() {
 
   const bestSellerProducts = useMemo(() => {
     const onSale = products.filter((p) => p.isOnSale);
-    return onSale.length > 0 ? onSale.slice(0, 5) : products.slice(0, 5);
+    return onSale.length > 0 ? onSale.slice(0, 4) : products.slice(0, 4);
   }, [products]);
 
   const currency = settings?.currencySymbol || '₹';
 
   const featuredProductsSection = (
-    <section className="w-full px-3 sm:px-6 lg:px-8 pt-4">
-      <div className="bg-white border border-zinc-200 rounded-xl p-3 sm:p-5">
-        <SectionHeading
-          title="Featured Products"
-          subtitle={
-            loading
-              ? 'Loading gift catalog...'
-              : `${products.length} gift${products.length === 1 ? '' : 's'} available${
-                  isSyncing ? ' • Checking latest updates...' : ''
-                }`
-          }
-          action={
-            <Link to="/shop" className="text-xs font-semibold text-[#811F69] hover:text-[#BF5898]">
-              Browse All &rarr;
-            </Link>
-          }
-        />
+    <section className="w-full bg-white px-4 sm:px-8 lg:px-10 py-7 border-b border-zinc-100">
+      <SectionHeading
+        title="Featured Products"
+        subtitle={
+          loading
+            ? 'Loading gift catalog...'
+            : `${products.length} gift${products.length === 1 ? '' : 's'} available${
+                isSyncing ? ' • Checking latest updates...' : ''
+              }`
+        }
+        action={
+          <Link to="/shop" className="text-xs font-semibold text-[#811F69] hover:text-[#BF5898]">
+            Browse All &rarr;
+          </Link>
+        }
+      />
 
-        {loading ? (
-          <ProductGridSkeleton count={10} />
-        ) : loadError ? (
-          <div className="border border-rose-200 bg-rose-50 rounded-lg p-5 text-center text-sm text-rose-700">
-            {loadError}
-          </div>
-        ) : products.length === 0 ? (
-          <div className="border border-zinc-200 rounded-lg p-6 text-center text-sm text-zinc-600">
-            No products added yet.
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
-            {products.map((product) => (
-              <ProductCard key={product._id} product={product} currency={currency} />
-            ))}
-          </div>
-        )}
-      </div>
+      {loading ? (
+        <ProductGridSkeleton count={8} />
+      ) : loadError ? (
+        <div className="border border-rose-200 bg-rose-50 rounded-lg p-5 text-center text-sm text-rose-700">
+          {loadError}
+        </div>
+      ) : products.length === 0 ? (
+        <div className="border border-zinc-200 rounded-lg p-6 text-center text-sm text-zinc-600">
+          No products added yet.
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 auto-rows-fr">
+          {products.map((product) => (
+            <ProductCard key={product._id} product={product} currency={currency} />
+          ))}
+        </div>
+      )}
     </section>
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#faf8f5] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-white overflow-x-clip">
       <Navbar settings={settings} categories={categories} />
 
       <main className="flex-1 pb-4">
@@ -193,8 +191,6 @@ export default function HomePage() {
               products={trendingProducts}
               currency={currency}
               title="Trending Gifts"
-              subtitle="Most loved picks right now"
-              badgeText="Top Picks"
             />
 
             {/* 4. Styled Poster Grid #1 */}
@@ -205,8 +201,6 @@ export default function HomePage() {
               products={bestSellerProducts}
               currency={currency}
               title="Exclusive Best Sellers"
-              subtitle="Handpicked deals & customer favorites"
-              badgeText="Best Sellers"
             />
 
             {/* 6. Styled Poster Bento Grid #2 */}
