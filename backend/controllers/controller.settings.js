@@ -38,6 +38,12 @@ export async function updateSettings(req, res, next) {
       'shopAddress',
       'footerNote',
       'currencySymbol',
+      'popupType',
+      'popupTiming',
+      'helpBadge',
+      'helpTitle',
+      'helpMessage',
+      'helpCtaText',
       'offerBadge',
       'offerTitle',
       'offerHighlight',
@@ -70,6 +76,13 @@ export async function updateSettings(req, res, next) {
         req.body.isOfferPopupActive,
         settings.isOfferPopupActive
       );
+    }
+
+    if (req.body.popupDelaySeconds !== undefined) {
+      const secs = Number(req.body.popupDelaySeconds);
+      if (Number.isFinite(secs) && secs >= 3 && secs <= 300) {
+        settings.popupDelaySeconds = Math.round(secs);
+      }
     }
 
     if (req.body.offerEndsAt !== undefined) {

@@ -60,7 +60,44 @@ const settingsSchema = new mongoose.Schema(
     },
     isOfferPopupActive: {
       type: Boolean,
-      default: false,
+      default: true,
+    },
+    popupType: {
+      type: String,
+      enum: ['help', 'sale'],
+      default: 'help',
+    },
+    popupTiming: {
+      type: String,
+      enum: ['delay', 'start'],
+      default: 'delay',
+    },
+    popupDelaySeconds: {
+      type: Number,
+      default: 20,
+      min: 3,
+      max: 300,
+    },
+    helpBadge: {
+      type: String,
+      trim: true,
+      default: 'Need Help Choosing?',
+    },
+    helpTitle: {
+      type: String,
+      trim: true,
+      default: 'Having trouble finding the right gift?',
+    },
+    helpMessage: {
+      type: String,
+      trim: true,
+      default:
+        'Tell us the occasion, budget, or person — our customer service team will help you pick the perfect gift on WhatsApp!',
+    },
+    helpCtaText: {
+      type: String,
+      trim: true,
+      default: 'Chat with Customer Service',
     },
     offerBadge: {
       type: String,
