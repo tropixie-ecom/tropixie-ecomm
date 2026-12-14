@@ -1,9 +1,7 @@
-import { Check, Copy, Gift, MessageCircle, X } from 'lucide-react';
+import { Check, Copy, Gift, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { optimizeImageUrl } from '../services/api';
-
-const SEEN_KEY = 'tropixie_offer_popup_seen_v1';
 
 function getCountdownParts(targetDate) {
   if (!targetDate) return null;
@@ -24,6 +22,19 @@ function getCountdownParts(targetDate) {
   };
 }
 
+function WhatsAppLogo({ className = 'w-7 h-7' }) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M16.004 2.667C8.64 2.667 2.667 8.64 2.667 16c0 2.348.613 4.642 1.778 6.663L2.55 29.59l7.106-1.863A13.28 13.28 0 0 0 16.004 29.333C23.368 29.333 29.333 23.36 29.333 16S23.368 2.667 16.004 2.667Zm0 24.426a11.05 11.05 0 0 1-5.636-1.545l-.404-.24-4.217 1.106 1.125-4.11-.263-.42A11.05 11.05 0 0 1 4.91 16c0-6.118 4.977-11.094 11.094-11.094 6.118 0 11.094 4.976 11.094 11.094 0 6.117-4.976 11.093-11.094 11.093Zm6.086-8.308c-.334-.167-1.974-.974-2.28-1.086-.306-.111-.528-.167-.751.167-.223.334-.862 1.086-1.057 1.309-.195.222-.39.25-.723.083-.334-.167-1.409-.519-2.683-1.655-.992-.885-1.662-1.978-1.856-2.312-.195-.334-.021-.514.146-.68.15-.15.334-.39.501-.584.167-.195.223-.334.334-.557.111-.223.056-.418-.028-.584-.083-.167-.751-1.81-1.03-2.478-.271-.651-.546-.563-.751-.573l-.64-.011c-.223 0-.584.083-.89.417-.306.334-1.169 1.142-1.169 2.784 0 1.643 1.197 3.23 1.364 3.452.167.223 2.355 3.596 5.706 5.043.797.344 1.42.55 1.905.704.8.254 1.529.218 2.104.132.642-.096 1.974-.807 2.252-1.587.279-.78.279-1.448.195-1.587-.083-.139-.306-.222-.64-.389Z" />
+    </svg>
+  );
+}
+
 export default function OfferFloatingWidget({ settings, onGetDeal }) {
   const { totalCount } = useCart();
   const [isOpen, setIsOpen] = useState(false);
@@ -33,22 +44,7 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
   const offerActive = Boolean(settings?.isOfferPopupActive);
   const waNum = String(settings?.whatsappNumber || '918436601135').replace(/[^\d]/g, '');
 
-  // Auto-open offer popup once per session when an offer is active
-  useEffect(() => {
-    if (!offerActive) return undefined;
-    try {
-      if (sessionStorage.getItem(SEEN_KEY)) return undefined;
-      const timer = setTimeout(() => {
-        setIsOpen(true);
-        sessionStorage.setItem(SEEN_KEY, '1');
-      }, 900);
-      return () => clearTimeout(timer);
-    } catch {
-      return undefined;
-    }
-  }, [offerActive]);
-
-  // Live countdown ticker when popup is open and end date is set
+  // Live countdown ticker only when popup is opened by user click
   useEffect(() => {
     if (!offerActive || !settings?.offerEndsAt) {
       setCountdown(null);
@@ -63,15 +59,6 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
     return () => clearInterval(interval);
   }, [offerActive, settings?.offerEndsAt, isOpen]);
 
-  function handleClose() {
-    setIsOpen(false);
-    try {
-      sessionStorage.setItem(SEEN_KEY, '1');
-    } catch {
-      // ignore
-    }
-  }
-
   function handleCopyCode() {
     if (!settings?.offerPromoCode) return;
     navigator.clipboard?.writeText(settings.offerPromoCode).catch(() => {});
@@ -83,7 +70,7 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
     if (settings?.offerPromoCode) {
       navigator.clipboard?.writeText(settings.offerPromoCode).catch(() => {});
     }
-    handleClose();
+    setIsOpen(false);
     if (onGetDeal) onGetDeal();
   }
 
@@ -91,14 +78,14 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
 
   return (
     <>
-      {/* Fixed Bottom-Right Floating Stack: Offer Circle Above WhatsApp Circle */}
+      {/* Fixed Bottom-Right Floating Stack: Offer Circle Above Official WhatsApp Button */}
       <div className={`fixed right-3 sm:right-5 z-40 flex flex-col items-center gap-2.5 ${bottomOffsetClass}`}>
         {offerActive ? (
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            aria-label="View Special Offer"
-            title="Special Offer"
+            aria-label="Open Special Offer"
+            title="View Special Offer"
             className="relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#811F69] text-[#FCD829] border-2 border-[#FCD829] shadow-lg flex items-center justify-center hover:bg-[#9b277f]"
           >
             <Gift className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -119,16 +106,16 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
             title="Chat on WhatsApp"
             className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#25D366] text-white border-2 border-white shadow-lg flex items-center justify-center hover:opacity-95"
           >
-            <MessageCircle className="w-6 h-6 sm:w-7 sm:h-7 fill-current" />
+            <WhatsAppLogo className="w-7 h-7 sm:w-8 sm:h-8" />
           </a>
         ) : null}
       </div>
 
-      {/* Special Offer Popup Modal */}
+      {/* Special Offer Popup Modal (Opens only when Offer button is clicked) */}
       {isOpen && offerActive ? (
         <div
           className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-3 sm:p-4"
-          onClick={handleClose}
+          onClick={() => setIsOpen(false)}
         >
           <div
             className="relative w-full max-w-2xl rounded-2xl overflow-hidden border border-[#FBBB33]/60 bg-[#141628] text-white shadow-2xl grid grid-cols-1 sm:grid-cols-2"
@@ -136,7 +123,7 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
           >
             <button
               type="button"
-              onClick={handleClose}
+              onClick={() => setIsOpen(false)}
               aria-label="Close offer popup"
               className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/50 hover:bg-black/75 text-white border border-white/20 flex items-center justify-center"
             >
@@ -205,7 +192,6 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
                   </div>
                 ) : null}
 
-                {/* Live Countdown */}
                 {countdown ? (
                   <div className="pt-1 space-y-1.5">
                     <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-300">
