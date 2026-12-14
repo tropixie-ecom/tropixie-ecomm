@@ -8,6 +8,7 @@ import CheckoutPage from './pages/CheckoutPage';
 import HomePage from './pages/HomePage';
 import InvoicePage from './pages/InvoicePage';
 import MyOrdersPage from './pages/MyOrdersPage';
+import PolicyPage from './pages/PolicyPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import ReelsPage from './pages/ReelsPage';
 import ReviewsPage from './pages/ReviewsPage';
@@ -28,6 +29,10 @@ export default function App() {
               <Route path="/reviews" element={<ReviewsPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/orders" element={<MyOrdersPage />} />
+              <Route path="/privacy-policy" element={<PolicyPage type="privacy" />} />
+              <Route path="/terms-and-conditions" element={<PolicyPage type="terms" />} />
+              <Route path="/shipping-policy" element={<PolicyPage type="shipping" />} />
+              <Route path="/refund-policy" element={<PolicyPage type="refund" />} />
               <Route path="/invoice/:invoiceNumber" element={<InvoicePage />} />
               <Route path="/admin" element={<AdminPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />

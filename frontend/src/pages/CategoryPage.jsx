@@ -643,7 +643,7 @@ export default function CategoryPage() {
         </div>
       ) : null}
 
-      <Footer settings={settings} />
+      <Footer settings={settings} categories={categories} />
       <CartDrawer settings={settings} />
       <WishlistDrawer settings={settings} />
       <CompareModal settings={settings} />

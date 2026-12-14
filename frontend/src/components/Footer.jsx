@@ -1,5 +1,7 @@
 import { User } from 'lucide-react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { getStorefrontCache } from '../services/cache';
 
 function WhatsAppIcon({ className = 'w-5 h-5' }) {
   return (
@@ -11,7 +13,16 @@ function WhatsAppIcon({ className = 'w-5 h-5' }) {
 
 function InstagramIcon({ className = 'w-5 h-5' }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
       <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
       <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
       <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
@@ -27,7 +38,16 @@ function YouTubeIcon({ className = 'w-5 h-5' }) {
   );
 }
 
-export default function Footer({ settings }) {
+const DEFAULT_MAJOR_CATEGORIES = [
+  { name: 'Personalized Gifts', slug: 'personalized-gifts' },
+  { name: 'Gift Hampers', slug: 'gift-hampers' },
+  { name: 'Corporate Gifts', slug: 'corporate-gifts' },
+  { name: 'Frames & Mugs', slug: 'frames-mugs' },
+  { name: 'Home Decor', slug: 'home-decor' },
+  { name: 'Festive Combos', slug: 'festive-combos' },
+];
+
+export default function Footer({ settings, categories }) {
   const waNum = String(settings?.whatsappNumber || '918436601135').replace(/[^\d]/g, '');
   const displayMob = waNum.replace(/^91/, '') || '8436601135';
   const contactEmail = settings?.contactEmail || 'hello.tropixie@gmail.com';
@@ -35,21 +55,34 @@ export default function Footer({ settings }) {
     settings?.shopAddress ||
     'Swajan, Michael Madhusudan Nagar, Midnapur Town, Dist. Paschim Midnapore (West Bengal) Pin-721101';
 
+  const majorCategories = useMemo(() => {
+    const cachedCats = getStorefrontCache()?.data?.categories;
+    const source =
+      Array.isArray(categories) && categories.length > 0
+        ? categories
+        : Array.isArray(cachedCats) && cachedCats.length > 0
+        ? cachedCats
+        : DEFAULT_MAJOR_CATEGORIES;
+    return source.slice(0, 6);
+  }, [categories]);
+
   return (
-    <footer className="mt-10 bg-[#392063] text-zinc-200 border-t-4 border-[#A8358F] pb-16 md:pb-0">
-      <div className="w-full px-4 sm:px-6 lg:px-10 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        {/* Left: Logo + Minimal Contact Info */}
-        <div className="space-y-2 max-w-md">
+    <footer className="mt-10 bg-[#111111] text-zinc-300 border-t-4 border-[#FAE51E] pb-16 md:pb-0">
+      <div className="w-full px-4 sm:px-6 lg:px-10 py-9 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Brand Column: Centered on mobile, Left-aligned on desktop */}
+        <div className="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left space-y-3">
           <Link to="/" className="inline-block">
             <img
               src="/logo.png"
               alt={settings?.shopName || 'Tropixie Gifts'}
-              className="h-11 w-auto object-contain"
+              className="h-14 sm:h-16 w-auto object-contain mx-auto lg:mx-0"
             />
           </Link>
-          <p className="text-xs text-zinc-400 leading-relaxed">
-            Our office- {officeAddress}
+
+          <p className="text-xs text-zinc-400 leading-relaxed max-w-sm">
+            {officeAddress}
           </p>
+
           <p className="text-xs text-zinc-300">
             <a href={`tel:${displayMob}`} className="hover:text-[#FAE51E]">
               Mob: {displayMob}
@@ -59,55 +92,173 @@ export default function Footer({ settings }) {
               {contactEmail}
             </a>
           </p>
+
+          {/* Social & Owner Admin Icons */}
+          <div className="flex items-center justify-center lg:justify-start gap-2.5 pt-1">
+            <a
+              href={`https://wa.me/${waNum}`}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="WhatsApp"
+              title="WhatsApp"
+              className="w-9 h-9 rounded-full bg-[#25D366] text-white flex items-center justify-center hover:opacity-90"
+            >
+              <WhatsAppIcon className="w-4.5 h-4.5" />
+            </a>
+
+            <a
+              href={settings?.instagramUrl || 'https://instagram.com'}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Instagram"
+              title="Instagram"
+              className="w-9 h-9 rounded-full bg-[#A8358F] text-white flex items-center justify-center hover:bg-[#A3529F]"
+            >
+              <InstagramIcon className="w-4.5 h-4.5" />
+            </a>
+
+            <a
+              href={settings?.youtubeUrl || 'https://youtube.com'}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="YouTube"
+              title="YouTube"
+              className="w-9 h-9 rounded-full bg-[#ED1C25] text-white flex items-center justify-center hover:bg-[#AC1F23]"
+            >
+              <YouTubeIcon className="w-4.5 h-4.5" />
+            </a>
+
+            <Link
+              to="/admin"
+              aria-label="Owner Admin"
+              title="Owner Admin"
+              className="w-9 h-9 rounded-full bg-white/10 border border-[#FAE51E]/60 text-[#FAE51E] flex items-center justify-center hover:bg-white/20"
+            >
+              <User className="w-4.5 h-4.5" />
+            </Link>
+          </div>
         </div>
 
-        {/* Right: Only WhatsApp, Instagram, YouTube & Owner Person DP Icon */}
-        <div className="flex items-center gap-3 shrink-0">
-          <a
-            href={`https://wa.me/${waNum}`}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="WhatsApp"
-            title="WhatsApp"
-            className="w-10 h-10 rounded-full bg-[#25D366] text-white flex items-center justify-center hover:opacity-90"
-          >
-            <WhatsAppIcon className="w-5 h-5" />
-          </a>
+        {/* Navigation & Policy Columns: Clean 2-col Grid on Mobile, 3-col on Tablet/Desktop */}
+        <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-6 sm:gap-8">
+          {/* Major Categories */}
+          <div className="space-y-2.5">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#FAE51E]">
+              Major Categories
+            </h3>
+            <ul className="space-y-1.5 text-xs">
+              {majorCategories.map((cat) => (
+                <li key={cat._id || cat.slug}>
+                  <Link
+                    to={`/category/${cat.slug}`}
+                    className="text-zinc-400 hover:text-[#FAE51E] inline-block py-0.5"
+                  >
+                    {cat.name}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link
+                  to="/shop"
+                  className="text-[#F79535] hover:text-[#FAE51E] font-semibold inline-block py-0.5"
+                >
+                  All Gifts &rarr;
+                </Link>
+              </li>
+            </ul>
+          </div>
 
-          <a
-            href={settings?.instagramUrl || 'https://instagram.com'}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Instagram"
-            title="Instagram"
-            className="w-10 h-10 rounded-full bg-[#A8358F] text-white flex items-center justify-center hover:bg-[#A3529F]"
-          >
-            <InstagramIcon className="w-5 h-5" />
-          </a>
+          {/* Explore & Account */}
+          <div className="space-y-2.5">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#FAE51E]">
+              Explore Store
+            </h3>
+            <ul className="space-y-1.5 text-xs">
+              <li>
+                <Link to="/shop" className="text-zinc-400 hover:text-[#FAE51E] inline-block py-0.5">
+                  Shop All Gifts
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/shorts"
+                  className="text-zinc-400 hover:text-[#FAE51E] inline-block py-0.5"
+                >
+                  Gift Shorts
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/reviews"
+                  className="text-zinc-400 hover:text-[#FAE51E] inline-block py-0.5"
+                >
+                  Customer Reviews
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/orders"
+                  className="text-zinc-400 hover:text-[#FAE51E] inline-block py-0.5"
+                >
+                  My Past Orders
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/checkout"
+                  className="text-zinc-400 hover:text-[#FAE51E] inline-block py-0.5"
+                >
+                  Checkout
+                </Link>
+              </li>
+            </ul>
+          </div>
 
-          <a
-            href={settings?.youtubeUrl || 'https://youtube.com'}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="YouTube"
-            title="YouTube"
-            className="w-10 h-10 rounded-full bg-[#ED1C25] text-white flex items-center justify-center hover:bg-[#AC1F23]"
-          >
-            <YouTubeIcon className="w-5 h-5" />
-          </a>
-
-          <Link
-            to="/admin"
-            aria-label="Owner Admin"
-            title="Owner Admin"
-            className="w-10 h-10 rounded-full bg-white/10 border border-[#FAE51E]/60 text-[#FAE51E] flex items-center justify-center hover:bg-white/20"
-          >
-            <User className="w-5 h-5" />
-          </Link>
+          {/* Store Policies (Spans 2 cols in mobile grid with internal 2-col grid for clean balance) */}
+          <div className="col-span-2 sm:col-span-1 space-y-2.5 pt-2 border-t border-white/10 sm:pt-0 sm:border-t-0">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#FAE51E]">
+              Policies &amp; Help
+            </h3>
+            <ul className="grid grid-cols-2 sm:grid-cols-1 gap-x-4 gap-y-1.5 text-xs">
+              <li>
+                <Link
+                  to="/privacy-policy"
+                  className="text-zinc-400 hover:text-[#FAE51E] inline-block py-0.5"
+                >
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/terms-and-conditions"
+                  className="text-zinc-400 hover:text-[#FAE51E] inline-block py-0.5"
+                >
+                  Terms &amp; Conditions
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/shipping-policy"
+                  className="text-zinc-400 hover:text-[#FAE51E] inline-block py-0.5"
+                >
+                  Shipping Policy
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/refund-policy"
+                  className="text-zinc-400 hover:text-[#FAE51E] inline-block py-0.5"
+                >
+                  Refund &amp; Cancellation
+                </Link>
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
 
-      <div className="bg-[#281547] border-t border-white/10 w-full px-4 sm:px-6 lg:px-10 py-3 text-center text-[11px] text-zinc-300">
+      {/* Bottom Bar */}
+      <div className="bg-[#090909] border-t border-white/10 w-full px-4 sm:px-6 lg:px-10 py-3.5 text-center text-[11px] text-zinc-400">
         &copy; {new Date().getFullYear()}{' '}
         <strong className="text-[#FAE51E]">{settings?.shopName || 'Tropixie Gifts'}</strong>. All
         rights reserved.

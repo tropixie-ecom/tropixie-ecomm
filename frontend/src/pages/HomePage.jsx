@@ -239,7 +239,7 @@ export default function HomePage() {
         )}
       </main>
 
-      <Footer settings={settings} />
+      <Footer settings={settings} categories={categories} />
 
       {/* Mobile sticky WhatsApp checkout bar when items are in cart */}
       {totalCount > 0 ? (
