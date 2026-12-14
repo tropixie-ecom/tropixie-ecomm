@@ -78,7 +78,7 @@ export default function AdminInsta({ posts, onReload }) {
               Add Instagram Reel, YouTube Short, or Auto-Play Video
             </h2>
             <p className="text-xs text-zinc-500">
-              YouTube Shorts &amp; MP4 videos auto-play muted right on the page; clicking any card opens the popup player with sound.
+              For silent auto-play on the homepage, upload the short MP4 clip above or paste a YouTube Shorts URL (Instagram blocks third-party auto-play on embed links).
             </p>
           </div>
           {previewMedia ? (

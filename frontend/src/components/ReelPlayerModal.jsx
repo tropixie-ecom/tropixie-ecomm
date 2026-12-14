@@ -54,7 +54,11 @@ export default function ReelPlayerModal({ post, onClose }) {
         </div>
 
         {/* 9:16 Video Player with Sound & Controls */}
-        <div className="relative aspect-[9/16] max-h-[75vh] w-full bg-black">
+        <div
+          className={`relative aspect-[9/16] max-h-[75vh] w-full ${
+            media.isDirectVideo || media.platform === 'youtube' ? 'bg-black' : 'bg-white overflow-y-auto'
+          }`}
+        >
           {media.isDirectVideo ? (
             <video
               src={media.videoUrl}
@@ -67,7 +71,11 @@ export default function ReelPlayerModal({ post, onClose }) {
             <iframe
               src={media.embedUrl}
               title={post.caption || media.label}
-              className="w-full h-full border-0 bg-black"
+              className={`w-full border-0 ${
+                media.platform === 'youtube'
+                  ? 'h-full bg-black'
+                  : 'h-full min-h-[520px] bg-white'
+              }`}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
             />

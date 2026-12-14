@@ -43,7 +43,7 @@ export default function ReelCard({ post, onPlay }) {
             title={post.caption || media.label}
             loading="lazy"
             scrolling="no"
-            className="w-full h-full border-0 pointer-events-none bg-white"
+            className="w-full h-[calc(100%+160px)] -mt-[54px] border-0 pointer-events-none bg-white"
             allow="autoplay; encrypted-media; picture-in-picture"
           />
         ) : (
