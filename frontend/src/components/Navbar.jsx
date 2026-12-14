@@ -222,11 +222,15 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
         ) : null}
       </header>
 
-      {/* Spacer matching fixed header height */}
+      {/* Spacer matching fixed header height (shrink-0 prevents flex-col squishing) */}
       <div
         aria-hidden="true"
-        style={headerHeight ? { height: `${headerHeight}px` } : undefined}
-        className={headerHeight ? '' : 'h-[92px] sm:h-[108px] lg:h-[124px]'}
+        style={
+          headerHeight
+            ? { height: `${headerHeight}px`, minHeight: `${headerHeight}px` }
+            : undefined
+        }
+        className={`shrink-0 ${headerHeight ? '' : 'h-[92px] sm:h-[108px] lg:h-[124px]'}`}
       />
     </>
   );
