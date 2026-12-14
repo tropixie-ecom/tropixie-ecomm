@@ -39,10 +39,37 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
   const { totalCount } = useCart();
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [hideAtBottom, setHideAtBottom] = useState(false);
   const [countdown, setCountdown] = useState(() => getCountdownParts(settings?.offerEndsAt));
 
   const offerActive = Boolean(settings?.isOfferPopupActive);
   const waNum = String(settings?.whatsappNumber || '918436601135').replace(/[^\d]/g, '');
+
+  // Hide floating Sale & WhatsApp buttons when scrolled to the bottom / footer area
+  useEffect(() => {
+    function checkScrollBottom() {
+      const doc = document.documentElement;
+      const scrollable = doc.scrollHeight > window.innerHeight + 60;
+      const nearScrollEnd =
+        scrollable && window.scrollY + window.innerHeight >= doc.scrollHeight - 140;
+      const footer = document.querySelector('footer');
+      const footerVisible =
+        scrollable &&
+        window.scrollY > 20 &&
+        footer &&
+        footer.getBoundingClientRect().top <= window.innerHeight - 40;
+
+      setHideAtBottom(Boolean(nearScrollEnd || footerVisible));
+    }
+
+    checkScrollBottom();
+    window.addEventListener('scroll', checkScrollBottom, { passive: true });
+    window.addEventListener('resize', checkScrollBottom);
+    return () => {
+      window.removeEventListener('scroll', checkScrollBottom);
+      window.removeEventListener('resize', checkScrollBottom);
+    };
+  }, []);
 
   // Live countdown ticker only when popup is opened by user click
   useEffect(() => {
@@ -79,37 +106,41 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
   return (
     <>
       {/* Fixed Bottom-Right Floating Stack: Offer Circle Above Official WhatsApp Button */}
-      <div className={`fixed right-3 sm:right-5 z-40 flex flex-col items-center gap-2.5 ${bottomOffsetClass}`}>
-        {offerActive ? (
-          <button
-            type="button"
-            onClick={() => setIsOpen(true)}
-            aria-label="Open Special Offer"
-            title="View Special Offer"
-            className="relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#A8358F] text-[#FAE51E] border-2 border-[#FAE51E] shadow-lg flex items-center justify-center hover:bg-[#A3529F]"
-          >
-            <Gift className="w-5 h-5 sm:w-6 sm:h-6" />
-            <span className="absolute -top-1.5 -left-1.5 px-1.5 py-0.5 text-[9px] font-extrabold uppercase bg-[#F16526] text-white rounded-full border border-white">
-              Sale
-            </span>
-          </button>
-        ) : null}
+      {!hideAtBottom ? (
+        <div
+          className={`fixed right-3 sm:right-5 z-40 flex flex-col items-center gap-2.5 ${bottomOffsetClass}`}
+        >
+          {offerActive ? (
+            <button
+              type="button"
+              onClick={() => setIsOpen(true)}
+              aria-label="Open Special Offer"
+              title="View Special Offer"
+              className="relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#A8358F] text-[#FAE51E] border-2 border-[#FAE51E] shadow-lg flex items-center justify-center hover:bg-[#A3529F]"
+            >
+              <Gift className="w-5 h-5 sm:w-6 sm:h-6" />
+              <span className="absolute -top-1.5 -left-1.5 px-1.5 py-0.5 text-[9px] font-extrabold uppercase bg-[#F16526] text-white rounded-full border border-white">
+                Sale
+              </span>
+            </button>
+          ) : null}
 
-        {waNum ? (
-          <a
-            href={`https://wa.me/${waNum}?text=${encodeURIComponent(
-              `Hello ${settings?.shopName || 'Tropixie Gifts'}! I have a question about a gift.`
-            )}`}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Chat on WhatsApp"
-            title="Chat on WhatsApp"
-            className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#25D366] text-white border-2 border-white shadow-lg flex items-center justify-center hover:opacity-95"
-          >
-            <WhatsAppLogo className="w-7 h-7 sm:w-8 sm:h-8" />
-          </a>
-        ) : null}
-      </div>
+          {waNum ? (
+            <a
+              href={`https://wa.me/${waNum}?text=${encodeURIComponent(
+                `Hello ${settings?.shopName || 'Tropixie Gifts'}! I have a question about a gift.`
+              )}`}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Chat on WhatsApp"
+              title="Chat on WhatsApp"
+              className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#25D366] text-white border-2 border-white shadow-lg flex items-center justify-center hover:opacity-95"
+            >
+              <WhatsAppLogo className="w-7 h-7 sm:w-8 sm:h-8" />
+            </a>
+          ) : null}
+        </div>
+      ) : null}
 
       {/* Special Offer Popup Modal (Opens only when Offer button is clicked) */}
       {isOpen && offerActive ? (
