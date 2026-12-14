@@ -105,42 +105,47 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
 
   return (
     <>
-      {/* Fixed Bottom-Right Floating Stack: Offer Circle Above Official WhatsApp Button */}
-      {!hideAtBottom ? (
-        <div
-          className={`fixed right-3 sm:right-5 z-40 flex flex-col items-center gap-2.5 ${bottomOffsetClass}`}
-        >
-          {offerActive ? (
-            <button
-              type="button"
-              onClick={() => setIsOpen(true)}
-              aria-label="Open Special Offer"
-              title="View Special Offer"
-              className="relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#A8358F] text-[#FAE51E] border-2 border-[#FAE51E] shadow-lg flex items-center justify-center hover:bg-[#A3529F]"
-            >
-              <Gift className="w-5 h-5 sm:w-6 sm:h-6" />
-              <span className="absolute -top-1.5 -left-1.5 px-1.5 py-0.5 text-[9px] font-extrabold uppercase bg-[#F16526] text-white rounded-full border border-white">
-                Sale
-              </span>
-            </button>
-          ) : null}
+      {/* Fixed Bottom-Right Floating Stack: Smoothly slides & fades out at page bottom */}
+      <div
+        aria-hidden={hideAtBottom}
+        className={`fixed right-3 sm:right-5 z-40 flex flex-col items-center gap-2.5 transition-all duration-300 ease-out ${bottomOffsetClass} ${
+          hideAtBottom
+            ? 'opacity-0 translate-y-6 scale-90 pointer-events-none'
+            : 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
+        }`}
+      >
+        {offerActive ? (
+          <button
+            type="button"
+            tabIndex={hideAtBottom ? -1 : undefined}
+            onClick={() => setIsOpen(true)}
+            aria-label="Open Special Offer"
+            title="View Special Offer"
+            className="relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#A8358F] text-[#FAE51E] border-2 border-[#FAE51E] shadow-lg flex items-center justify-center hover:bg-[#A3529F] transition-transform duration-200 hover:scale-105"
+          >
+            <Gift className="w-5 h-5 sm:w-6 sm:h-6" />
+            <span className="absolute -top-1.5 -left-1.5 px-1.5 py-0.5 text-[9px] font-extrabold uppercase bg-[#F16526] text-white rounded-full border border-white">
+              Sale
+            </span>
+          </button>
+        ) : null}
 
-          {waNum ? (
-            <a
-              href={`https://wa.me/${waNum}?text=${encodeURIComponent(
-                `Hello ${settings?.shopName || 'Tropixie Gifts'}! I have a question about a gift.`
-              )}`}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Chat on WhatsApp"
-              title="Chat on WhatsApp"
-              className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#25D366] text-white border-2 border-white shadow-lg flex items-center justify-center hover:opacity-95"
-            >
-              <WhatsAppLogo className="w-7 h-7 sm:w-8 sm:h-8" />
-            </a>
-          ) : null}
-        </div>
-      ) : null}
+        {waNum ? (
+          <a
+            href={`https://wa.me/${waNum}?text=${encodeURIComponent(
+              `Hello ${settings?.shopName || 'Tropixie Gifts'}! I have a question about a gift.`
+            )}`}
+            tabIndex={hideAtBottom ? -1 : undefined}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Chat on WhatsApp"
+            title="Chat on WhatsApp"
+            className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#25D366] text-white border-2 border-white shadow-lg flex items-center justify-center hover:opacity-95 transition-transform duration-200 hover:scale-105"
+          >
+            <WhatsAppLogo className="w-7 h-7 sm:w-8 sm:h-8" />
+          </a>
+        ) : null}
+      </div>
 
       {/* Special Offer Popup Modal (Opens only when Offer button is clicked) */}
       {isOpen && offerActive ? (
