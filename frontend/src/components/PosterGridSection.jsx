@@ -36,64 +36,23 @@ function PosterCard({ poster, className = '' }) {
 export function PosterStripGrid({ posters }) {
   if (!posters || posters.length === 0) return null;
 
-  const count = posters.length;
-  const extraPosters = count > 4 ? posters.slice(4) : [];
+  const stripPosters = posters.slice(0, 3);
+  const gridColsClass =
+    stripPosters.length === 1
+      ? 'grid grid-cols-1'
+      : stripPosters.length === 2
+      ? 'grid grid-cols-2 gap-2 sm:gap-4'
+      : 'grid grid-cols-3 gap-1.5 sm:gap-4';
 
   return (
-    <section className="w-full bg-white px-2 sm:px-6 lg:px-10 py-5 sm:py-7 border-b border-zinc-100 space-y-2.5 sm:space-y-4">
-      {count === 1 ? (
-        <div className="aspect-[16/10] sm:aspect-[21/9]">
-          <PosterCard poster={posters[0]} />
-        </div>
-      ) : count === 2 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4">
-          {posters.map((poster) => (
-            <div key={poster._id} className="aspect-[4/3]">
-              <PosterCard poster={poster} />
-            </div>
-          ))}
-        </div>
-      ) : count === 3 ? (
-        <div className="grid grid-cols-2 lg:grid-cols-12 lg:grid-rows-2 gap-2.5 sm:gap-4 lg:h-[500px] xl:h-[540px]">
-          <div className="col-span-2 lg:col-span-7 lg:row-span-2 aspect-[4/3] lg:aspect-auto h-full">
-            <PosterCard poster={posters[0]} />
+    <section className="w-full bg-white px-2 sm:px-6 lg:px-10 py-5 sm:py-7 border-b border-zinc-100">
+      <div className={gridColsClass}>
+        {stripPosters.map((poster) => (
+          <div key={poster._id} className="aspect-square sm:aspect-[5/4]">
+            <PosterCard poster={poster} />
           </div>
-          <div className="col-span-1 lg:col-span-5 lg:row-span-1 aspect-[4/3] lg:aspect-auto h-full">
-            <PosterCard poster={posters[1]} />
-          </div>
-          <div className="col-span-1 lg:col-span-5 lg:row-span-1 aspect-[4/3] lg:aspect-auto h-full">
-            <PosterCard poster={posters[2]} />
-          </div>
-        </div>
-      ) : (
-        /* 4-Tile Editorial Magazine Bento Grid:
-           Mobile: Hero wide -> 2 side-by-side -> Hero wide
-           Desktop (12-col x 2-row): 5-col tall left + (4-col & 3-col top right) + 7-col wide bottom right */
-        <div className="grid grid-cols-2 lg:grid-cols-12 lg:grid-rows-2 gap-2.5 sm:gap-4 lg:h-[520px] xl:h-[560px]">
-          <div className="col-span-2 lg:col-span-5 lg:row-span-2 aspect-[4/3] lg:aspect-auto h-full">
-            <PosterCard poster={posters[0]} />
-          </div>
-          <div className="col-span-1 lg:col-span-4 lg:row-span-1 aspect-[4/3] lg:aspect-auto h-full">
-            <PosterCard poster={posters[1]} />
-          </div>
-          <div className="col-span-1 lg:col-span-3 lg:row-span-1 aspect-[4/3] lg:aspect-auto h-full">
-            <PosterCard poster={posters[2]} />
-          </div>
-          <div className="col-span-2 lg:col-span-7 lg:row-span-1 aspect-[16/9] lg:aspect-auto h-full">
-            <PosterCard poster={posters[3]} />
-          </div>
-        </div>
-      )}
-
-      {extraPosters.length > 0 ? (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-          {extraPosters.map((poster) => (
-            <div key={poster._id} className="aspect-[4/3]">
-              <PosterCard poster={poster} />
-            </div>
-          ))}
-        </div>
-      ) : null}
+        ))}
+      </div>
     </section>
   );
 }

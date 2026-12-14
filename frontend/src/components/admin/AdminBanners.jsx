@@ -6,31 +6,24 @@ import BannerCropModal from './BannerCropModal';
 const STRIP_SLOTS = [
   {
     order: 1,
-    label: 'Slot 1 — Left Tall Feature',
+    label: 'Slot 1 — Left Banner',
     aspectRatio: 5 / 4,
-    targetWidth: 1100,
-    gridClass: 'col-span-2 lg:col-span-5 lg:row-span-2 aspect-[16/10] lg:aspect-auto h-full',
+    targetWidth: 1000,
+    gridClass: 'aspect-square sm:aspect-[5/4]',
   },
   {
     order: 2,
-    label: 'Slot 2 — Top Middle',
-    aspectRatio: 16 / 9,
-    targetWidth: 900,
-    gridClass: 'col-span-1 lg:col-span-4 lg:row-span-1 aspect-[4/3] lg:aspect-auto h-full',
+    label: 'Slot 2 — Middle Banner',
+    aspectRatio: 5 / 4,
+    targetWidth: 1000,
+    gridClass: 'aspect-square sm:aspect-[5/4]',
   },
   {
     order: 3,
-    label: 'Slot 3 — Top Right',
-    aspectRatio: 4 / 3,
-    targetWidth: 800,
-    gridClass: 'col-span-1 lg:col-span-3 lg:row-span-1 aspect-[4/3] lg:aspect-auto h-full',
-  },
-  {
-    order: 4,
-    label: 'Slot 4 — Bottom Wide',
-    aspectRatio: 3 / 1,
-    targetWidth: 1200,
-    gridClass: 'col-span-2 lg:col-span-7 lg:row-span-1 aspect-[16/8] lg:aspect-auto h-full',
+    label: 'Slot 3 — Right Banner',
+    aspectRatio: 5 / 4,
+    targetWidth: 1000,
+    gridClass: 'aspect-square sm:aspect-[5/4]',
   },
 ];
 
@@ -494,18 +487,18 @@ export default function AdminBanners({ banners, onReload }) {
         </div>
       </section>
 
-      {/* 2. Exact Live Bento Preview: Poster Strip (Above Best Sellers) */}
+      {/* 2. Exact Live Preview: 3 Equal Side-by-Side Banners (Above Best Sellers) */}
       <section className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3">
         <div>
           <h2 className="text-sm sm:text-base font-bold text-[#392063]">
-            2. Above Best Sellers — 4-Box Bento Grid
+            2. Above Best Sellers — 3 Equal Banners Side by Side
           </h2>
           <p className="text-xs text-zinc-500">
-            Click any box below to choose an image &amp; crop it directly into that exact spot.
+            Click any box below to choose an image &amp; crop it to equal size.
           </p>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-12 lg:grid-rows-2 gap-2.5 sm:gap-4 lg:h-[380px]">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
           {stripResolved.resolved.map((slot) => (
             <BentoSlotCard
               key={slot.order}
