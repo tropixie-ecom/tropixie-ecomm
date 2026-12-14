@@ -3,10 +3,19 @@ import { useMemo, useRef, useState } from 'react';
 import { apiRequest, optimizeImageUrl } from '../../services/api';
 import BannerCropModal from './BannerCropModal';
 
+const HERO_SPEC = {
+  ratioText: '21:8',
+  sizeHint: '1680 × 640 px',
+  aspectRatio: 21 / 8,
+  targetWidth: 1680,
+};
+
 const STRIP_SLOTS = [
   {
     order: 1,
     label: 'Slot 1 — Left Banner',
+    ratioText: '5:4',
+    sizeHint: '1000 × 800 px',
     aspectRatio: 5 / 4,
     targetWidth: 1000,
     gridClass: 'aspect-square sm:aspect-[5/4]',
@@ -14,6 +23,8 @@ const STRIP_SLOTS = [
   {
     order: 2,
     label: 'Slot 2 — Middle Banner',
+    ratioText: '5:4',
+    sizeHint: '1000 × 800 px',
     aspectRatio: 5 / 4,
     targetWidth: 1000,
     gridClass: 'aspect-square sm:aspect-[5/4]',
@@ -21,6 +32,8 @@ const STRIP_SLOTS = [
   {
     order: 3,
     label: 'Slot 3 — Right Banner',
+    ratioText: '5:4',
+    sizeHint: '1000 × 800 px',
     aspectRatio: 5 / 4,
     targetWidth: 1000,
     gridClass: 'aspect-square sm:aspect-[5/4]',
@@ -31,22 +44,28 @@ const BENTO_SLOTS = [
   {
     order: 1,
     label: 'Slot 1 — Big Hero Left',
-    aspectRatio: 16 / 9,
-    targetWidth: 1200,
-    gridClass: 'lg:col-span-8 lg:row-span-2 aspect-[16/10] lg:aspect-auto h-full',
+    ratioText: '16:10',
+    sizeHint: '1280 × 800 px',
+    aspectRatio: 16 / 10,
+    targetWidth: 1280,
+    gridClass: 'lg:col-span-8 lg:row-span-2 aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto h-full',
   },
   {
     order: 2,
     label: 'Slot 2 — Top Right',
-    aspectRatio: 16 / 9,
-    targetWidth: 850,
+    ratioText: '16:10',
+    sizeHint: '960 × 600 px',
+    aspectRatio: 16 / 10,
+    targetWidth: 960,
     gridClass: 'aspect-[4/3] lg:aspect-auto h-full',
   },
   {
     order: 3,
     label: 'Slot 3 — Bottom Right',
-    aspectRatio: 16 / 9,
-    targetWidth: 850,
+    ratioText: '16:10',
+    sizeHint: '960 × 600 px',
+    aspectRatio: 16 / 10,
+    targetWidth: 960,
     gridClass: 'aspect-[4/3] lg:aspect-auto h-full',
   },
 ];
@@ -79,7 +98,7 @@ function resolveSlots(sectionBanners, slotDefs) {
 }
 
 function BentoSlotCard({ slot, onPickFile, onToggleActive, onDelete, onEditLink, busy }) {
-  const { banner, label, gridClass } = slot;
+  const { banner, label, ratioText, sizeHint, gridClass } = slot;
 
   return (
     <div className={gridClass}>
@@ -114,10 +133,15 @@ function BentoSlotCard({ slot, onPickFile, onToggleActive, onDelete, onEditLink,
               </span>
             </button>
 
-            {/* Top-left Slot Tag */}
-            <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#392063]/85 text-[#FAE51E] text-[10px] font-bold pointer-events-none">
-              {label}
-            </span>
+            {/* Top-left Slot Tag + Size Ratio */}
+            <div className="absolute top-2 left-2 flex flex-wrap items-center gap-1 pointer-events-none">
+              <span className="px-2 py-0.5 rounded bg-[#392063]/90 text-[#FAE51E] text-[10px] font-bold">
+                {label}
+              </span>
+              <span className="px-2 py-0.5 rounded bg-black/75 text-white text-[10px] font-semibold">
+                Ratio {ratioText} ({sizeHint})
+              </span>
+            </div>
 
             {/* Bottom Floating Controls */}
             <div className="absolute bottom-2 inset-x-2 flex items-center justify-between gap-1.5 z-10">
@@ -183,6 +207,9 @@ function BentoSlotCard({ slot, onPickFile, onToggleActive, onDelete, onEditLink,
               <ImagePlus className="w-5 h-5" />
             </span>
             <span className="text-xs font-bold text-[#392063]">{label}</span>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#392063] text-[#FAE51E] text-[10px] font-bold">
+              Ratio {ratioText} &bull; {sizeHint}
+            </span>
             <span className="text-[11px] text-zinc-500">Click to choose image &amp; crop</span>
           </button>
         )}
@@ -346,7 +373,7 @@ export default function AdminBanners({ banners, onReload }) {
               1. Top Hero Banner Slider ({heroBanners.length})
             </h2>
             <p className="text-xs text-zinc-500">
-              Click any slide to replace &amp; crop, or add a new full-width banner slide.
+              Recommended proportion: <strong className="text-[#392063]">{HERO_SPEC.ratioText}</strong> ({HERO_SPEC.sizeHint}). Click any slide to replace &amp; crop.
             </p>
           </div>
           <button
@@ -356,9 +383,9 @@ export default function AdminBanners({ banners, onReload }) {
               triggerFilePicker({
                 placement: 'hero',
                 order: heroBanners.length + 1,
-                label: 'Top Hero Banner (21:8)',
-                aspectRatio: 21 / 8,
-                targetWidth: 1680,
+                label: `Top Hero Banner (${HERO_SPEC.ratioText} • ${HERO_SPEC.sizeHint})`,
+                aspectRatio: HERO_SPEC.aspectRatio,
+                targetWidth: HERO_SPEC.targetWidth,
                 existingBanner: null,
               })
             }
@@ -390,9 +417,9 @@ export default function AdminBanners({ banners, onReload }) {
                     triggerFilePicker({
                       placement: 'hero',
                       order: idx + 1,
-                      label: `Hero Slide ${idx + 1}`,
-                      aspectRatio: 21 / 8,
-                      targetWidth: 1680,
+                      label: `Hero Slide ${idx + 1} (${HERO_SPEC.ratioText} • ${HERO_SPEC.sizeHint})`,
+                      aspectRatio: HERO_SPEC.aspectRatio,
+                      targetWidth: HERO_SPEC.targetWidth,
                       existingBanner: b,
                     })
                   }
@@ -403,9 +430,14 @@ export default function AdminBanners({ banners, onReload }) {
                     <span>Replace &amp; Crop</span>
                   </span>
                 </button>
-                <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#392063]/90 text-[#FAE51E] text-[10px] font-bold pointer-events-none">
-                  Slide {idx + 1}
-                </span>
+                <div className="absolute top-2 left-2 flex items-center gap-1 pointer-events-none">
+                  <span className="px-2 py-0.5 rounded bg-[#392063]/90 text-[#FAE51E] text-[10px] font-bold">
+                    Slide {idx + 1}
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-black/75 text-white text-[10px] font-semibold">
+                    {HERO_SPEC.ratioText} ({HERO_SPEC.sizeHint})
+                  </span>
+                </div>
               </div>
 
               <div className="p-2.5 bg-white flex items-center justify-between gap-2 text-xs">
@@ -426,9 +458,9 @@ export default function AdminBanners({ banners, onReload }) {
                       triggerFilePicker({
                         placement: 'hero',
                         order: idx + 1,
-                        label: `Hero Slide ${idx + 1}`,
-                        aspectRatio: 21 / 8,
-                        targetWidth: 1680,
+                        label: `Hero Slide ${idx + 1} (${HERO_SPEC.ratioText} • ${HERO_SPEC.sizeHint})`,
+                        aspectRatio: HERO_SPEC.aspectRatio,
+                        targetWidth: HERO_SPEC.targetWidth,
                         existingBanner: b,
                       })
                     }
@@ -470,9 +502,9 @@ export default function AdminBanners({ banners, onReload }) {
               triggerFilePicker({
                 placement: 'hero',
                 order: heroBanners.length + 1,
-                label: 'New Hero Slide (21:8)',
-                aspectRatio: 21 / 8,
-                targetWidth: 1680,
+                label: `New Hero Slide (${HERO_SPEC.ratioText} • ${HERO_SPEC.sizeHint})`,
+                aspectRatio: HERO_SPEC.aspectRatio,
+                targetWidth: HERO_SPEC.targetWidth,
                 existingBanner: null,
               })
             }
@@ -482,7 +514,9 @@ export default function AdminBanners({ banners, onReload }) {
             <span className="text-xs font-bold text-[#392063]">
               Click to Upload New Hero Slide
             </span>
-            <span className="text-[11px] text-zinc-500">Auto-crops seamlessly to 21:8</span>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#392063] text-[#FAE51E] text-[10px] font-bold">
+              Ratio {HERO_SPEC.ratioText} &bull; {HERO_SPEC.sizeHint}
+            </span>
           </button>
         </div>
       </section>
@@ -494,7 +528,7 @@ export default function AdminBanners({ banners, onReload }) {
             2. Above Best Sellers — 3 Equal Banners Side by Side
           </h2>
           <p className="text-xs text-zinc-500">
-            Click any box below to choose an image &amp; crop it to equal size.
+            Recommended proportion: <strong className="text-[#392063]">5:4 (1000 × 800 px)</strong> per card. Click any box below to choose an image &amp; crop.
           </p>
         </div>
 
@@ -508,7 +542,7 @@ export default function AdminBanners({ banners, onReload }) {
                 triggerFilePicker({
                   placement: 'poster_strip',
                   order: slot.order,
-                  label: slot.label,
+                  label: `${slot.label} (${slot.ratioText} • ${slot.sizeHint})`,
                   aspectRatio: slot.aspectRatio,
                   targetWidth: slot.targetWidth,
                   existingBanner: slot.banner,
@@ -529,7 +563,7 @@ export default function AdminBanners({ banners, onReload }) {
             3. Below Best Sellers — 3-Box Bento Collage
           </h2>
           <p className="text-xs text-zinc-500">
-            Click any box below to upload &amp; crop directly into that position.
+            Recommended proportions: <strong className="text-[#392063]">16:10 (1280 × 800 px)</strong> left &bull; <strong className="text-[#392063]">16:10 (960 × 600 px)</strong> right stack.
           </p>
         </div>
 
@@ -541,7 +575,7 @@ export default function AdminBanners({ banners, onReload }) {
               triggerFilePicker({
                 placement: 'poster_bento',
                 order: 1,
-                label: bentoResolved.resolved[0].label,
+                label: `${bentoResolved.resolved[0].label} (${bentoResolved.resolved[0].ratioText} • ${bentoResolved.resolved[0].sizeHint})`,
                 aspectRatio: bentoResolved.resolved[0].aspectRatio,
                 targetWidth: bentoResolved.resolved[0].targetWidth,
                 existingBanner: bentoResolved.resolved[0].banner,
@@ -565,7 +599,7 @@ export default function AdminBanners({ banners, onReload }) {
                   triggerFilePicker({
                     placement: 'poster_bento',
                     order: slot.order,
-                    label: slot.label,
+                    label: `${slot.label} (${slot.ratioText} • ${slot.sizeHint})`,
                     aspectRatio: slot.aspectRatio,
                     targetWidth: slot.targetWidth,
                     existingBanner: slot.banner,
