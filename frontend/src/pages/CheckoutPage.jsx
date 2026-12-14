@@ -780,7 +780,7 @@ export default function CheckoutPage() {
                     </span>
                   </div>
 
-                  {isLoggedIn ? (
+                  {isLoggedIn && memberPct > 0 && memberDiscountAmount > 0 ? (
                     <div className="flex justify-between text-emerald-700 font-semibold">
                       <span className="inline-flex items-center gap-1">
                         <Sparkles className="w-3.5 h-3.5" /> Member Discount ({memberPct}%)
@@ -790,7 +790,7 @@ export default function CheckoutPage() {
                         {memberDiscountAmount}
                       </span>
                     </div>
-                  ) : Number(settings?.memberDiscountPercent ?? 10) > 0 ? (
+                  ) : !isLoggedIn && Number(settings?.memberDiscountPercent ?? 10) > 0 ? (
                     <button
                       type="button"
                       onClick={() => setIsLoginModalOpen(true)}

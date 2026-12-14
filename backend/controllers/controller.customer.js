@@ -30,6 +30,7 @@ export async function sendOtp(req, res, next) {
       to: email,
       otp,
       shopName: settings?.shopName || process.env.SHOP_NAME || 'Tropixie Gifts',
+      memberDiscountPercent: Number(settings?.memberDiscountPercent ?? 10),
     });
 
     const response = {

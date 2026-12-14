@@ -1,5 +1,5 @@
-import { Pencil, Plus, Tag, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { Pencil, Percent, Plus, Save, Tag, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { apiRequest } from '../../services/api';
 
 const EMPTY_PROMO = {
@@ -14,11 +14,58 @@ const EMPTY_PROMO = {
   isActive: true,
 };
 
-export default function AdminPromos({ promos, currency = '₹', onReload }) {
+export default function AdminPromos({ promos, settings, currency = '₹', onReload }) {
   const [form, setForm] = useState(EMPTY_PROMO);
   const [editingId, setEditingId] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  const [loginDiscount, setLoginDiscount] = useState(() =>
+    String(settings?.memberDiscountPercent ?? 10)
+  );
+  const [savingLoginDiscount, setSavingLoginDiscount] = useState(false);
+  const [loginDiscountMsg, setLoginDiscountMsg] = useState('');
+  const [loginDiscountError, setLoginDiscountError] = useState('');
+
+  useEffect(() => {
+    if (settings) {
+      setLoginDiscount(String(settings.memberDiscountPercent ?? 10));
+    }
+  }, [settings]);
+
+  async function saveLoginDiscountValue(rawVal) {
+    const parsed = Number(rawVal);
+    if (!Number.isFinite(parsed) || parsed < 0 || parsed > 90) {
+      setLoginDiscountError('Please enter a percentage between 0 and 90.');
+      return;
+    }
+    setSavingLoginDiscount(true);
+    setLoginDiscountMsg('');
+    setLoginDiscountError('');
+    try {
+      await apiRequest('/settings', {
+        method: 'PUT',
+        auth: true,
+        body: { memberDiscountPercent: parsed },
+      });
+      await onReload();
+      setLoginDiscount(String(parsed));
+      setLoginDiscountMsg(
+        parsed > 0
+          ? `Customer login discount updated to ${parsed}% OFF!`
+          : 'Customer login discount turned off (0%).'
+      );
+    } catch (err) {
+      setLoginDiscountError(err.message || 'Could not update login discount.');
+    } finally {
+      setSavingLoginDiscount(false);
+    }
+  }
+
+  function handleLoginDiscountSubmit(e) {
+    e.preventDefault();
+    saveLoginDiscountValue(loginDiscount === '' ? 0 : loginDiscount);
+  }
 
   function startEdit(p) {
     setEditingId(p._id);
@@ -94,8 +141,98 @@ export default function AdminPromos({ promos, currency = '₹', onReload }) {
     await onReload();
   }
 
+  const currentLoginPct = Number(settings?.memberDiscountPercent ?? 10);
+
   return (
     <div className="space-y-5">
+      {/* Customer Login Discount Control */}
+      <form
+        onSubmit={handleLoginDiscountSubmit}
+        className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm sm:text-base font-bold text-[#392063] inline-flex items-center gap-2">
+              <Percent className="w-4 h-4 text-[#A8358F]" />
+              <span>Customer Login Discount (%)</span>
+            </h2>
+            <p className="text-xs text-zinc-500 mt-0.5">
+              Automatic extra discount unlocked when customers sign in with Email OTP. Set{' '}
+              <strong>0%</strong> to disable.
+            </p>
+          </div>
+          <span
+            className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+              currentLoginPct > 0
+                ? 'bg-[#FAE51E] text-[#392063]'
+                : 'bg-zinc-100 text-zinc-600'
+            }`}
+          >
+            {currentLoginPct > 0 ? `Currently ${currentLoginPct}% OFF` : 'Currently Off (0%)'}
+          </span>
+        </div>
+
+        {loginDiscountMsg ? (
+          <p className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5">
+            {loginDiscountMsg}
+          </p>
+        ) : null}
+
+        {loginDiscountError ? (
+          <p className="text-xs font-medium text-[#F16526] bg-[#F16526]/10 border border-[#F16526]/30 rounded-lg p-2.5">
+            {loginDiscountError}
+          </p>
+        ) : null}
+
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="w-40">
+            <label className="block text-xs font-semibold text-zinc-700 mb-1">
+              Login Discount (%)
+            </label>
+            <input
+              type="number"
+              min="0"
+              max="90"
+              step="any"
+              value={loginDiscount}
+              onChange={(e) => setLoginDiscount(e.target.value)}
+              className="w-full px-3 py-2 text-sm font-bold text-[#392063] border border-zinc-300 rounded-lg"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={savingLoginDiscount}
+            className="min-h-[38px] px-4 rounded-lg bg-[#392063] text-[#FAE51E] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-60"
+          >
+            <Save className="w-3.5 h-3.5" />
+            <span>{savingLoginDiscount ? 'Saving...' : 'Save Login Discount'}</span>
+          </button>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-semibold text-zinc-500 mr-0.5">Quick set:</span>
+            {[0, 5, 10, 15, 20].map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                disabled={savingLoginDiscount}
+                onClick={() => {
+                  setLoginDiscount(String(preset));
+                  saveLoginDiscountValue(preset);
+                }}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border ${
+                  Number(loginDiscount) === preset
+                    ? 'bg-[#A8358F] text-white border-[#A8358F]'
+                    : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:border-zinc-400'
+                }`}
+              >
+                {preset === 0 ? '0% (Off)' : `${preset}%`}
+              </button>
+            ))}
+          </div>
+        </div>
+      </form>
+
       <form
         onSubmit={handleSubmit}
         className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3"

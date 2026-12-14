@@ -111,7 +111,12 @@ function renderEmailShell({
 /**
  * Send a branded 6-digit OTP email via Nodemailer when SMTP is configured.
  */
-export async function sendOtpEmail({ to, otp, shopName = 'Tropixie Gifts' }) {
+export async function sendOtpEmail({
+  to,
+  otp,
+  shopName = 'Tropixie Gifts',
+  memberDiscountPercent = 10,
+}) {
   if (!isSmtpConfigured()) {
     console.log(`\n[DEV EMAIL OTP] To: ${to} | OTP: ${otp} (valid 10 mins)\n`);
     return { sent: false };
@@ -119,6 +124,9 @@ export async function sendOtpEmail({ to, otp, shopName = 'Tropixie Gifts' }) {
 
   const transporter = createTransporter();
   const from = process.env.SMTP_FROM || process.env.SMTP_USER;
+
+  const pct = Number(memberDiscountPercent) || 0;
+  const discountClause = pct > 0 ? ` and unlock your ${pct}% member discount` : '';
 
   const bodyHtml = `
     <div style="margin:8px 0 16px;padding:18px;background-color:#faf8f5;border:2px dashed #A8358F;border-radius:12px;text-align:center;">
@@ -130,7 +138,7 @@ export async function sendOtpEmail({ to, otp, shopName = 'Tropixie Gifts' }) {
       </div>
     </div>
     <p style="margin:0;font-size:12px;color:#71717a;">
-      Enter this 6-digit code within <strong>10 minutes</strong> to verify your account, save your delivery details, and unlock your member discount.
+      Enter this 6-digit code within <strong>10 minutes</strong> to verify your account, save your delivery details${discountClause}.
     </p>
   `;
 
@@ -144,9 +152,9 @@ export async function sendOtpEmail({ to, otp, shopName = 'Tropixie Gifts' }) {
       badgeText: 'Login Verification',
       badgeBg: '#A8358F',
       title: 'Verify your email to sign in',
-      subtitle: `Use the verification code below to log in to ${escapeHtml(
-        shopName
-      )} and unlock your exclusive member discount.`,
+      subtitle: `Use the verification code below to log in to ${escapeHtml(shopName)}${
+        pct > 0 ? ` and unlock your exclusive ${pct}% member discount` : ''
+      }.`,
       bodyHtml,
     }),
   });

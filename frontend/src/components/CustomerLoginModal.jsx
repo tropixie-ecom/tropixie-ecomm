@@ -163,9 +163,11 @@ export default function CustomerLoginModal({ memberDiscountPercent = 10 }) {
       >
         <div className="flex items-start justify-between gap-2">
           <div className="space-y-1">
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-[#A8358F] bg-[#A8358F]/10 border border-[#A8358F]/25 px-2 py-0.5 rounded-full">
-              <Sparkles className="w-3 h-3" /> Extra {memberDiscountPercent}% Member Discount
-            </span>
+            {Number(memberDiscountPercent) > 0 ? (
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-[#A8358F] bg-[#A8358F]/10 border border-[#A8358F]/25 px-2 py-0.5 rounded-full">
+                <Sparkles className="w-3 h-3" /> Extra {memberDiscountPercent}% Member Discount
+              </span>
+            ) : null}
             <h2 className="text-lg font-bold text-[#392063]">
               {step === 'profile'
                 ? isLoggedIn
@@ -176,7 +178,9 @@ export default function CustomerLoginModal({ memberDiscountPercent = 10 }) {
             <p className="text-xs text-zinc-500">
               {step === 'profile'
                 ? 'Your details auto-fill at checkout and appear on your order receipts.'
-                : `Verify your email to unlock an extra ${memberDiscountPercent}% off on fixed-price gifts.`}
+                : Number(memberDiscountPercent) > 0
+                  ? `Verify your email to unlock an extra ${memberDiscountPercent}% off on fixed-price gifts.`
+                  : 'Verify your email to save your delivery details and track your orders.'}
             </p>
           </div>
           <button

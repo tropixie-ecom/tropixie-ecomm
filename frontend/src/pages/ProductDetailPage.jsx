@@ -862,7 +862,15 @@ export default function ProductDetailPage() {
                         <Lock className="w-4 h-4 text-[#A8358F] shrink-0 mt-0.5" />
                         <p>
                           Only logged-in customers can post reviews. Sign in quickly with your
-                          Email OTP (plus unlock an extra <strong>{memberPct}% off</strong>!).
+                          Email OTP
+                          {memberPct > 0 ? (
+                            <>
+                              {' '}
+                              (plus unlock an extra <strong>{memberPct}% off</strong>!)
+                            </>
+                          ) : (
+                            '.'
+                          )}
                         </p>
                       </div>
                       <button

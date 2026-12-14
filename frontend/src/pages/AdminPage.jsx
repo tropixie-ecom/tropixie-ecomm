@@ -31,7 +31,7 @@ const TABS = [
   { id: 'overview', label: 'Overview', icon: BarChart3 },
   { id: 'inquiries', label: 'Orders & History', icon: Bell },
   { id: 'products', label: 'Products', icon: Package },
-  { id: 'promos', label: 'Promo Codes', icon: Tag },
+  { id: 'promos', label: 'Discounts & Promos', icon: Tag },
   { id: 'categories', label: 'Categories', icon: FolderKanban },
   { id: 'banners', label: 'Banners', icon: Image },
   { id: 'insta', label: 'Shorts', icon: Youtube },
@@ -240,6 +240,7 @@ export default function AdminPage() {
         {activeTab === 'promos' ? (
           <AdminPromos
             promos={promos}
+            settings={settings}
             currency={currency}
             onReload={loadAllAdminData}
           />

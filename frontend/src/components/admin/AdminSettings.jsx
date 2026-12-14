@@ -180,16 +180,20 @@ export default function AdminSettings({ settings, onReload }) {
 
         <div>
           <label className="block text-xs font-semibold text-zinc-700 mb-1">
-            Extra Discount for Logged-In Members (%)
+            Customer Login Discount (%)
           </label>
           <input
             type="number"
             min="0"
             max="90"
+            step="any"
             value={form.memberDiscountPercent}
             onChange={(e) => setForm({ ...form, memberDiscountPercent: e.target.value })}
             className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg"
           />
+          <p className="text-[11px] text-zinc-500 mt-1">
+            Extra % off for logged-in members (0 disables it). Also editable in Discounts &amp; Promos.
+          </p>
         </div>
 
         <div>

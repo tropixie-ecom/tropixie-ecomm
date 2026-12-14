@@ -230,9 +230,11 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
                         {customer?.phone ? (
                           <p className="text-[11px] text-zinc-600">{customer.phone}</p>
                         ) : null}
-                        <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#A8358F]/10 text-[#A8358F] text-[10px] font-bold">
-                          {memberPct}% Member Discount Active
-                        </span>
+                        {memberPct > 0 ? (
+                          <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#A8358F]/10 text-[#A8358F] text-[10px] font-bold">
+                            {memberPct}% Member Discount Active
+                          </span>
+                        ) : null}
                       </div>
 
                       <div className="py-1.5">
@@ -283,7 +285,9 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
               className="h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-lg border border-white/20 hover:border-[#FAE51E] bg-white/10 text-white text-xs font-semibold flex items-center gap-1.5"
             >
               <User className="w-3.5 h-3.5 text-[#FAE51E] shrink-0" />
-              <span className="hidden sm:inline">Sign in ({memberPct}% Off)</span>
+              <span className="hidden sm:inline">
+                {memberPct > 0 ? `Sign in (${memberPct}% Off)` : 'Sign in'}
+              </span>
             </button>
           )}
 
