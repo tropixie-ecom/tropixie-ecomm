@@ -61,6 +61,12 @@ export default function ProductCard({ product, currency = '₹' }) {
             </span>
           ) : null}
 
+          {product.isBestSeller ? (
+            <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide bg-[#141628] text-[#FCD829] rounded">
+              Best Seller
+            </span>
+          ) : null}
+
           {isCustom ? (
             <span className="px-2 py-0.5 text-[10px] font-semibold bg-[#811F69] text-white rounded">
               CUSTOM

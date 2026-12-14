@@ -18,6 +18,9 @@ export default function CategoryPage() {
   const [searchParams] = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
   const initialSale = searchParams.get('sale') === 'true';
+  const initialTrending = searchParams.get('trending') === 'true';
+  const initialBestSeller = searchParams.get('bestSeller') === 'true';
+  const initialFeatured = searchParams.get('featured') === 'true';
 
   const cached = useMemo(() => getStorefrontCache()?.data || null, []);
 
@@ -29,7 +32,9 @@ export default function CategoryPage() {
   // Filters & Toolbar State
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [onlySale, setOnlySale] = useState(initialSale);
-  const [onlyTrending, setOnlyTrending] = useState(false);
+  const [onlyTrending, setOnlyTrending] = useState(initialTrending);
+  const [onlyBestSeller, setOnlyBestSeller] = useState(initialBestSeller);
+  const [onlyFeatured, setOnlyFeatured] = useState(initialFeatured);
   const [typeFilter, setTypeFilter] = useState('all'); // 'all' | 'non-customized' | 'customized'
   const [sortBy, setSortBy] = useState('default'); // 'default' | 'price-asc' | 'price-desc' | 'latest'
   const [perPage, setPerPage] = useState(12);
@@ -44,6 +49,9 @@ export default function CategoryPage() {
   useEffect(() => {
     setSearchQuery(searchParams.get('q') || '');
     setOnlySale(searchParams.get('sale') === 'true');
+    setOnlyTrending(searchParams.get('trending') === 'true');
+    setOnlyBestSeller(searchParams.get('bestSeller') === 'true');
+    setOnlyFeatured(searchParams.get('featured') === 'true');
     setPage(1);
   }, [searchParams, slug]);
 
@@ -103,6 +111,8 @@ export default function CategoryPage() {
 
       if (onlySale && !p.isOnSale) return false;
       if (onlyTrending && !p.isTrending) return false;
+      if (onlyBestSeller && !p.isBestSeller) return false;
+      if (onlyFeatured && !p.isFeatured) return false;
       if (typeFilter !== 'all' && (p.productType || 'non-customized') !== typeFilter) return false;
 
       if (appliedPriceRange.min !== null || appliedPriceRange.max !== null) {
@@ -142,6 +152,8 @@ export default function CategoryPage() {
     loading,
     onlySale,
     onlyTrending,
+    onlyBestSeller,
+    onlyFeatured,
     typeFilter,
     appliedPriceRange,
     searchQuery,
@@ -150,10 +162,11 @@ export default function CategoryPage() {
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / perPage));
   const paginatedProducts = filteredProducts.slice((page - 1) * perPage, page * perPage);
-  const topRatedProducts = useMemo(
-    () => products.filter((p) => p.isTrending).slice(0, 4),
-    [products]
-  );
+  const topRatedProducts = useMemo(() => {
+    const best = products.filter((p) => p.isBestSeller);
+    if (best.length > 0) return best.slice(0, 4);
+    return products.filter((p) => p.isTrending).slice(0, 4);
+  }, [products]);
 
   const currency = settings?.currencySymbol || '₹';
   const pageTitle = activeCategory
@@ -177,6 +190,8 @@ export default function CategoryPage() {
   function resetAllFilters() {
     setOnlySale(false);
     setOnlyTrending(false);
+    setOnlyBestSeller(false);
+    setOnlyFeatured(false);
     setTypeFilter('all');
     setSearchQuery('');
     setMinPriceInput(String(priceBounds.min));
@@ -318,6 +333,30 @@ export default function CategoryPage() {
               className="w-4 h-4 accent-[#811F69]"
             />
             <span>Trending Now</span>
+          </label>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={onlyBestSeller}
+              onChange={(e) => {
+                setOnlyBestSeller(e.target.checked);
+                setPage(1);
+              }}
+              className="w-4 h-4 accent-[#811F69]"
+            />
+            <span>Best Sellers</span>
+          </label>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={onlyFeatured}
+              onChange={(e) => {
+                setOnlyFeatured(e.target.checked);
+                setPage(1);
+              }}
+              className="w-4 h-4 accent-[#811F69]"
+            />
+            <span>Featured</span>
           </label>
 
           <div className="pt-2 border-t border-zinc-100 space-y-1.5">

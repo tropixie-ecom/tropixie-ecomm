@@ -59,7 +59,8 @@ function parseSideImageUrls(raw) {
 
 export async function getProducts(req, res, next) {
   try {
-    const { category, trending, onSale, productType, search, all } = req.query;
+    const { category, trending, bestSeller, featured, onSale, productType, search, all } =
+      req.query;
     const filter = all === 'true' ? {} : { isActive: true };
 
     if (category && category !== 'all') {
@@ -76,6 +77,8 @@ export async function getProducts(req, res, next) {
     }
 
     if (trending === 'true') filter.isTrending = true;
+    if (bestSeller === 'true') filter.isBestSeller = true;
+    if (featured === 'true') filter.isFeatured = true;
     if (onSale === 'true') filter.isOnSale = true;
     if (productType && ['non-customized', 'customized'].includes(productType)) {
       filter.productType = productType;
@@ -130,6 +133,8 @@ export async function createProduct(req, res, next) {
       size,
       category,
       isTrending,
+      isBestSeller,
+      isFeatured,
       isOnSale,
       saleLabel,
       isActive,
@@ -199,6 +204,8 @@ export async function createProduct(req, res, next) {
       imagePublicId: mainImg.publicId,
       sideImages: uploadedSides,
       isTrending: parseBool(isTrending, false),
+      isBestSeller: parseBool(isBestSeller, false),
+      isFeatured: parseBool(isFeatured, false),
       isOnSale: parseBool(isOnSale, Boolean(parsedDiscount && parsedPrice && parsedDiscount < parsedPrice)),
       saleLabel: (saleLabel || '').trim(),
       isActive: parseBool(isActive, true),
@@ -229,6 +236,8 @@ export async function updateProduct(req, res, next) {
       size,
       category,
       isTrending,
+      isBestSeller,
+      isFeatured,
       isOnSale,
       saleLabel,
       isActive,
@@ -255,6 +264,10 @@ export async function updateProduct(req, res, next) {
     }
     if (category !== undefined) product.category = category;
     if (isTrending !== undefined) product.isTrending = parseBool(isTrending, product.isTrending);
+    if (isBestSeller !== undefined) {
+      product.isBestSeller = parseBool(isBestSeller, product.isBestSeller);
+    }
+    if (isFeatured !== undefined) product.isFeatured = parseBool(isFeatured, product.isFeatured);
     if (isOnSale !== undefined) product.isOnSale = parseBool(isOnSale, product.isOnSale);
     if (saleLabel !== undefined) product.saleLabel = saleLabel.trim();
     if (isActive !== undefined) product.isActive = parseBool(isActive, product.isActive);

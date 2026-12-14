@@ -123,8 +123,15 @@ export default function HomePage() {
   );
 
   const bestSellerProducts = useMemo(() => {
+    const marked = products.filter((p) => p.isBestSeller);
+    if (marked.length > 0) return marked;
     const onSale = products.filter((p) => p.isOnSale);
     return onSale.length > 0 ? onSale.slice(0, 4) : products.slice(0, 4);
+  }, [products]);
+
+  const featuredProducts = useMemo(() => {
+    const marked = products.filter((p) => p.isFeatured);
+    return marked.length > 0 ? marked : products;
   }, [products]);
 
   const currency = settings?.currencySymbol || '₹';
@@ -136,7 +143,7 @@ export default function HomePage() {
         subtitle={
           loading
             ? 'Loading gift catalog...'
-            : `${products.length} gift${products.length === 1 ? '' : 's'} available${
+            : `${featuredProducts.length} gift${featuredProducts.length === 1 ? '' : 's'} featured${
                 isSyncing ? ' • Checking latest updates...' : ''
               }`
         }
@@ -153,13 +160,13 @@ export default function HomePage() {
         <div className="border border-rose-200 bg-rose-50 rounded-lg p-5 text-center text-sm text-rose-700">
           {loadError}
         </div>
-      ) : products.length === 0 ? (
+      ) : featuredProducts.length === 0 ? (
         <div className="border border-zinc-200 rounded-lg p-6 text-center text-sm text-zinc-600">
           No products added yet.
         </div>
       ) : (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 auto-rows-fr">
-          {products.map((product) => (
+          {featuredProducts.map((product) => (
             <ProductCard key={product._id} product={product} currency={currency} />
           ))}
         </div>
@@ -191,6 +198,14 @@ export default function HomePage() {
               products={trendingProducts}
               currency={currency}
               title="Trending Gifts"
+              action={
+                <Link
+                  to="/shop?trending=true"
+                  className="text-xs font-semibold text-[#811F69] hover:text-[#BF5898]"
+                >
+                  View All &rarr;
+                </Link>
+              }
             />
 
             {/* 4. Styled Poster Grid #1 */}
@@ -201,6 +216,14 @@ export default function HomePage() {
               products={bestSellerProducts}
               currency={currency}
               title="Exclusive Best Sellers"
+              action={
+                <Link
+                  to="/shop?bestSeller=true"
+                  className="text-xs font-semibold text-[#811F69] hover:text-[#BF5898]"
+                >
+                  View All &rarr;
+                </Link>
+              }
             />
 
             {/* 6. Styled Poster Bento Grid #2 */}

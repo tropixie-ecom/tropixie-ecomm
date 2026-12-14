@@ -1,4 +1,16 @@
-import { Flame, Pencil, Plus, Search, Tag, Trash2 } from 'lucide-react';
+import {
+  Award,
+  Check,
+  Eye,
+  EyeOff,
+  Flame,
+  Pencil,
+  Plus,
+  Search,
+  Star,
+  Tag,
+  Trash2,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { apiRequest, optimizeImageUrl } from '../../services/api';
 
@@ -11,12 +23,60 @@ const EMPTY_FORM = {
   discountedPrice: '',
   sizes: '',
   category: '',
+  isBestSeller: false,
   isTrending: false,
+  isFeatured: false,
   isOnSale: false,
   saleLabel: '',
+  isActive: true,
   imageUrl: '',
   sideImageUrls: '',
 };
+
+const MARKING_OPTIONS = [
+  {
+    key: 'isBestSeller',
+    label: 'Best Seller',
+    shortLabel: 'Best Seller',
+    hint: 'Exclusive Best Sellers section',
+    icon: Award,
+    cardActive: 'border-amber-500 bg-amber-50/90 text-amber-950 ring-1 ring-amber-400',
+    iconActive: 'bg-amber-500 text-white',
+    pillActive: 'bg-amber-500 text-white border-amber-500',
+  },
+  {
+    key: 'isTrending',
+    label: 'Trending Gift',
+    shortLabel: 'Trending',
+    hint: 'Trending Gifts section',
+    icon: Flame,
+    cardActive: 'border-orange-500 bg-orange-50/90 text-orange-950 ring-1 ring-orange-400',
+    iconActive: 'bg-orange-500 text-white',
+    pillActive: 'bg-orange-500 text-white border-orange-500',
+  },
+  {
+    key: 'isFeatured',
+    label: 'Featured Pick',
+    shortLabel: 'Featured',
+    hint: 'Featured Products section',
+    icon: Star,
+    cardActive: 'border-[#811F69] bg-fuchsia-50/80 text-[#141628] ring-1 ring-[#811F69]',
+    iconActive: 'bg-[#811F69] text-white',
+    pillActive: 'bg-[#811F69] text-white border-[#811F69]',
+  },
+  {
+    key: 'isOnSale',
+    label: 'On Sale / Promo',
+    shortLabel: 'On Sale',
+    hint: 'Sale badge & Offers page',
+    icon: Tag,
+    cardActive: 'border-rose-500 bg-rose-50/90 text-rose-950 ring-1 ring-rose-400',
+    iconActive: 'bg-rose-600 text-white',
+    pillActive: 'bg-rose-600 text-white border-rose-600',
+  },
+];
+
+const SALE_LABEL_PRESETS = ['HOT DEAL', 'FESTIVE SALE', '50% OFF', 'LIMITED OFFER', 'NEW ARRIVAL'];
 
 export default function AdminProducts({ products, categories, onReload }) {
   const [form, setForm] = useState(EMPTY_FORM);
@@ -24,17 +84,32 @@ export default function AdminProducts({ products, categories, onReload }) {
   const [sideFiles, setSideFiles] = useState([]);
   const [editingId, setEditingId] = useState('');
   const [saving, setSaving] = useState(false);
+  const [togglingKey, setTogglingKey] = useState('');
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [prodFilter, setProdFilter] = useState('all');
 
+  const counts = useMemo(() => {
+    return {
+      all: products.length,
+      bestSeller: products.filter((p) => p.isBestSeller).length,
+      trending: products.filter((p) => p.isTrending).length,
+      featured: products.filter((p) => p.isFeatured).length,
+      sale: products.filter((p) => p.isOnSale).length,
+      hidden: products.filter((p) => p.isActive === false).length,
+    };
+  }, [products]);
+
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
     return products.filter((p) => {
+      if (prodFilter === 'bestSeller' && !p.isBestSeller) return false;
+      if (prodFilter === 'trending' && !p.isTrending) return false;
+      if (prodFilter === 'featured' && !p.isFeatured) return false;
+      if (prodFilter === 'sale' && !p.isOnSale) return false;
       if (prodFilter === 'fixed' && p.productType !== 'non-customized') return false;
       if (prodFilter === 'custom' && p.productType !== 'customized') return false;
-      if (prodFilter === 'sale' && !p.isOnSale) return false;
-      if (prodFilter === 'trending' && !p.isTrending) return false;
+      if (prodFilter === 'hidden' && p.isActive !== false) return false;
       if (q) {
         const hay = `${p.itemCode || ''} ${p.title} ${p.description}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -63,9 +138,12 @@ export default function AdminProducts({ products, categories, onReload }) {
           : '',
       sizes: sizeText,
       category: prod.category?._id || prod.category || '',
+      isBestSeller: Boolean(prod.isBestSeller),
       isTrending: Boolean(prod.isTrending),
+      isFeatured: Boolean(prod.isFeatured),
       isOnSale: Boolean(prod.isOnSale),
       saleLabel: prod.saleLabel || '',
+      isActive: prod.isActive !== false,
       imageUrl: '',
       sideImageUrls: sideText,
     });
@@ -117,9 +195,12 @@ export default function AdminProducts({ products, categories, onReload }) {
       );
       fd.append('sizes', form.sizes.trim());
       fd.append('category', selectedCategory);
+      fd.append('isBestSeller', String(form.isBestSeller));
       fd.append('isTrending', String(form.isTrending));
+      fd.append('isFeatured', String(form.isFeatured));
       fd.append('isOnSale', String(form.isOnSale));
       fd.append('saleLabel', form.saleLabel.trim());
+      fd.append('isActive', String(form.isActive));
       if (file) fd.append('image', file);
       if (form.imageUrl.trim()) fd.append('imageUrl', form.imageUrl.trim());
       for (const sf of sideFiles.slice(0, 3)) {
@@ -146,15 +227,25 @@ export default function AdminProducts({ products, categories, onReload }) {
   }
 
   async function quickToggle(prod, field) {
-    const fd = new FormData();
-    fd.append(field, String(!prod[field]));
-    await apiRequest(`/products/${prod._id}`, {
-      method: 'PUT',
-      auth: true,
-      isFormData: true,
-      body: fd,
-    });
-    await onReload();
+    const key = `${prod._id}-${field}`;
+    setTogglingKey(key);
+    setError('');
+    try {
+      const currentVal = field === 'isActive' ? prod.isActive !== false : Boolean(prod[field]);
+      const fd = new FormData();
+      fd.append(field, String(!currentVal));
+      await apiRequest(`/products/${prod._id}`, {
+        method: 'PUT',
+        auth: true,
+        isFormData: true,
+        body: fd,
+      });
+      await onReload();
+    } catch (err) {
+      setError(err.message || 'Could not update product marking.');
+    } finally {
+      setTogglingKey('');
+    }
   }
 
   async function handleDelete(id) {
@@ -167,7 +258,7 @@ export default function AdminProducts({ products, categories, onReload }) {
     <div className="space-y-6">
       <form
         onSubmit={handleSubmit}
-        className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3"
+        className="bg-white border border-zinc-200 rounded-xl p-4 sm:p-5 space-y-4"
       >
         <div className="flex items-center justify-between">
           <h2 className="text-sm sm:text-base font-bold text-zinc-900">
@@ -361,69 +452,153 @@ export default function AdminProducts({ products, categories, onReload }) {
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 pt-1">
-          <label className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-800 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={form.isTrending}
-              onChange={(e) => setForm({ ...form, isTrending: e.target.checked })}
-              className="w-4 h-4 accent-amber-500"
-            />
-            <span>Mark as Trending</span>
-          </label>
+        {/* Storefront Placement & Product Marking */}
+        <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-3.5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs sm:text-sm font-bold text-[#141628]">
+                Storefront Placement &amp; Product Marking
+              </h3>
+              <p className="text-[11px] text-zinc-500">
+                Tap to choose which sections &amp; badges this gift gets on your store.
+              </p>
+            </div>
 
-          <label className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-800 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={form.isOnSale}
-              onChange={(e) => setForm({ ...form, isOnSale: e.target.checked })}
-              className="w-4 h-4 accent-rose-600"
-            />
-            <span>Mark On Sale / Promo</span>
-          </label>
+            <button
+              type="button"
+              onClick={() => setForm((prev) => ({ ...prev, isActive: !prev.isActive }))}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 border ${
+                form.isActive
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                  : 'bg-zinc-200 text-zinc-700 border-zinc-300'
+              }`}
+            >
+              {form.isActive ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+              <span>{form.isActive ? 'Visible in Store' : 'Hidden / Draft'}</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {MARKING_OPTIONS.map((opt) => {
+              const Icon = opt.icon;
+              const active = Boolean(form[opt.key]);
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setForm((prev) => ({ ...prev, [opt.key]: !prev[opt.key] }))}
+                  className={`text-left p-2.5 rounded-xl border flex items-start gap-2.5 ${
+                    active
+                      ? opt.cardActive
+                      : 'bg-white border-zinc-200 text-zinc-700 hover:border-zinc-300'
+                  }`}
+                >
+                  <span
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                      active ? opt.iconActive : 'bg-zinc-100 text-zinc-500'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-xs font-bold truncate">{opt.label}</span>
+                      {active ? <Check className="w-3.5 h-3.5 shrink-0" /> : null}
+                    </div>
+                    <p className="text-[11px] opacity-75 leading-snug mt-0.5">{opt.hint}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
 
           {form.isOnSale ? (
-            <input
-              type="text"
-              value={form.saleLabel}
-              onChange={(e) => setForm({ ...form, saleLabel: e.target.value })}
-              placeholder="e.g. 50% OFF or Festive Sale"
-              className="px-3 py-1.5 text-xs border border-rose-300 rounded-lg"
-            />
+            <div className="bg-white border border-rose-200 rounded-lg p-3 space-y-2">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                <label className="text-xs font-semibold text-rose-900 shrink-0">
+                  Sale Badge Label:
+                </label>
+                <input
+                  type="text"
+                  value={form.saleLabel}
+                  onChange={(e) => setForm({ ...form, saleLabel: e.target.value })}
+                  placeholder="e.g. HOT DEAL, 50% OFF or Festive Sale"
+                  className="flex-1 px-3 py-1.5 text-xs border border-rose-300 rounded-lg"
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] text-zinc-500 mr-1">Quick labels:</span>
+                {SALE_LABEL_PRESETS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setForm((prev) => ({ ...prev, saleLabel: preset }))}
+                    className={`px-2 py-0.5 rounded text-[11px] font-semibold border ${
+                      form.saleLabel === preset
+                        ? 'bg-rose-600 text-white border-rose-600'
+                        : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100'
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+            </div>
           ) : null}
         </div>
 
-        <button
-          type="submit"
-          disabled={saving}
-          className="min-h-[42px] px-5 rounded-xl bg-zinc-900 text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-60"
-        >
-          <Plus className="w-4 h-4" />
-          <span>{saving ? 'Saving...' : editingId ? 'Update Product' : 'Add Product'}</span>
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            type="submit"
+            disabled={saving}
+            className="min-h-[42px] px-5 rounded-xl bg-[#141628] hover:bg-[#811F69] text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-60"
+          >
+            <Plus className="w-4 h-4" />
+            <span>{saving ? 'Saving...' : editingId ? 'Update Product' : 'Add Product'}</span>
+          </button>
+          {editingId ? (
+            <button
+              type="button"
+              onClick={resetForm}
+              className="min-h-[42px] px-4 rounded-xl border border-zinc-300 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+            >
+              Cancel
+            </button>
+          ) : null}
+        </div>
       </form>
 
-      {/* Product List with Search & Filter */}
+      {/* Product List with Quick 1-Click Marking & Filters */}
       <div className="space-y-3">
-        <div className="bg-white border border-zinc-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search products or item ID..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-zinc-50 border border-zinc-200 rounded-lg"
-            />
+        <div className="bg-white border border-zinc-200 rounded-xl p-3 space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="relative flex-1 max-w-sm">
+              <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search products or item ID..."
+                className="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-zinc-50 border border-zinc-200 rounded-lg"
+              />
+            </div>
+
+            <p className="text-[11px] text-zinc-500">
+              Tip: Click any tag button below a product to toggle its store section instantly.
+            </p>
           </div>
 
           <div className="flex flex-wrap gap-1.5">
             {[
-              { id: 'all', label: `All (${products.length})` },
+              { id: 'all', label: `All (${counts.all})` },
+              { id: 'bestSeller', label: `Best Sellers (${counts.bestSeller})` },
+              { id: 'trending', label: `Trending (${counts.trending})` },
+              { id: 'featured', label: `Featured (${counts.featured})` },
+              { id: 'sale', label: `On Sale (${counts.sale})` },
               { id: 'fixed', label: 'Fixed Price' },
               { id: 'custom', label: 'Customized' },
-              { id: 'sale', label: 'On Sale' },
-              { id: 'trending', label: 'Trending' },
+              { id: 'hidden', label: `Hidden (${counts.hidden})` },
             ].map((f) => (
               <button
                 key={f.id}
@@ -432,7 +607,7 @@ export default function AdminProducts({ products, categories, onReload }) {
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
                   prodFilter === f.id
                     ? 'bg-[#141628] text-white border-[#141628]'
-                    : 'bg-white text-zinc-700 border-zinc-200'
+                    : 'bg-white text-zinc-700 border-zinc-200 hover:border-zinc-300'
                 }`}
               >
                 {f.label}
@@ -449,90 +624,128 @@ export default function AdminProducts({ products, categories, onReload }) {
             No products match this filter.
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {filteredProducts.map((prod) => (
-              <div
-                key={prod._id}
-                className="bg-white border border-zinc-200 rounded-xl p-3 flex gap-3"
-              >
-                <img
-                  src={optimizeImageUrl(prod.imageUrl, 200)}
-                  alt={prod.title}
-                  className="w-20 h-20 rounded-lg object-cover bg-zinc-100 shrink-0"
-                />
-                <div className="flex-1 min-w-0 space-y-1">
-                  <p className="text-sm font-bold text-zinc-900 truncate">
-                    {prod.itemCode ? (
-                      <span className="font-mono text-xs text-rose-600 mr-1.5">
-                        [{prod.itemCode}]
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            {filteredProducts.map((prod) => {
+              const isVisible = prod.isActive !== false;
+              return (
+                <div
+                  key={prod._id}
+                  className={`bg-white border rounded-xl p-3 flex gap-3 ${
+                    isVisible ? 'border-zinc-200' : 'border-zinc-300 bg-zinc-50/70 opacity-80'
+                  }`}
+                >
+                  <div className="relative w-20 h-20 rounded-lg overflow-hidden bg-zinc-100 shrink-0">
+                    <img
+                      src={optimizeImageUrl(prod.imageUrl, 200)}
+                      alt={prod.title}
+                      className="w-full h-full object-cover"
+                    />
+                    {!isVisible ? (
+                      <span className="absolute inset-x-0 bottom-0 bg-zinc-900/85 text-white text-[9px] font-bold text-center py-0.5">
+                        HIDDEN
                       </span>
                     ) : null}
-                    {prod.title}
-                  </p>
-                  <p className="text-xs text-zinc-600">
-                    {prod.productType === 'customized' ? (
-                      <span className="font-semibold text-rose-600">Customized</span>
-                    ) : prod.discountedPrice && prod.discountedPrice < prod.price ? (
-                      <span>
-                        <strong>₹{prod.discountedPrice}</strong>{' '}
-                        <span className="line-through text-zinc-400">₹{prod.price}</span>
-                      </span>
-                    ) : (
-                      <strong>₹{prod.price || 0}</strong>
-                    )}{' '}
-                    &bull; {prod.category?.name || 'Uncategorized'}
-                    {prod.size ? ` • ${prod.size}` : ''}
-                  </p>
-                  <p className="text-xs text-zinc-500 line-clamp-1">{prod.description}</p>
+                  </div>
 
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => quickToggle(prod, 'isTrending')}
-                      className={`px-2 py-1 rounded text-[11px] font-semibold inline-flex items-center gap-1 border ${
-                        prod.isTrending
-                          ? 'bg-amber-400 text-zinc-950 border-amber-400'
-                          : 'bg-white text-zinc-600 border-zinc-300'
-                      }`}
-                    >
-                      <Flame className="w-3 h-3" />
-                      <span>Trending</span>
-                    </button>
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-zinc-900 truncate">
+                          {prod.itemCode ? (
+                            <span className="font-mono text-xs text-rose-600 mr-1.5">
+                              [{prod.itemCode}]
+                            </span>
+                          ) : null}
+                          {prod.title}
+                        </p>
+                        <p className="text-xs text-zinc-600">
+                          {prod.productType === 'customized' ? (
+                            <span className="font-semibold text-[#811F69]">Customized</span>
+                          ) : prod.discountedPrice && prod.discountedPrice < prod.price ? (
+                            <span>
+                              <strong>₹{prod.discountedPrice}</strong>{' '}
+                              <span className="line-through text-zinc-400">₹{prod.price}</span>
+                            </span>
+                          ) : (
+                            <strong>₹{prod.price || 0}</strong>
+                          )}{' '}
+                          &bull; {prod.category?.name || 'Uncategorized'}
+                          {prod.size ? ` • ${prod.size}` : ''}
+                        </p>
+                      </div>
 
-                    <button
-                      type="button"
-                      onClick={() => quickToggle(prod, 'isOnSale')}
-                      className={`px-2 py-1 rounded text-[11px] font-semibold inline-flex items-center gap-1 border ${
-                        prod.isOnSale
-                          ? 'bg-rose-600 text-white border-rose-600'
-                          : 'bg-white text-zinc-600 border-zinc-300'
-                      }`}
-                    >
-                      <Tag className="w-3 h-3" />
-                      <span>{prod.isOnSale ? prod.saleLabel || 'On Sale' : 'Sale'}</span>
-                    </button>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => startEdit(prod)}
+                          title="Edit product"
+                          className="px-2 py-1 rounded text-[11px] font-semibold border border-zinc-300 text-zinc-700 hover:bg-zinc-50 inline-flex items-center gap-1"
+                        >
+                          <Pencil className="w-3 h-3" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(prod._id)}
+                          title="Delete product"
+                          className="p-1.5 rounded text-[11px] font-semibold border border-rose-200 text-rose-600 hover:bg-rose-50 inline-flex items-center"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
 
-                    <button
-                      type="button"
-                      onClick={() => startEdit(prod)}
-                      className="px-2 py-1 rounded text-[11px] font-semibold border border-zinc-300 text-zinc-700 inline-flex items-center gap-1"
-                    >
-                      <Pencil className="w-3 h-3" />
-                      <span>Edit</span>
-                    </button>
+                    {/* Quick 1-Click Marking Bar */}
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {MARKING_OPTIONS.map((opt) => {
+                        const Icon = opt.icon;
+                        const active = Boolean(prod[opt.key]);
+                        const busy = togglingKey === `${prod._id}-${opt.key}`;
+                        const labelText =
+                          opt.key === 'isOnSale' && active && prod.saleLabel
+                            ? prod.saleLabel
+                            : opt.shortLabel;
 
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(prod._id)}
-                      className="px-2 py-1 rounded text-[11px] font-semibold border border-rose-200 text-rose-600 inline-flex items-center gap-1"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                      <span>Delete</span>
-                    </button>
+                        return (
+                          <button
+                            key={opt.key}
+                            type="button"
+                            disabled={busy}
+                            onClick={() => quickToggle(prod, opt.key)}
+                            className={`px-2 py-1 rounded-md text-[11px] font-semibold inline-flex items-center gap-1 border disabled:opacity-50 ${
+                              active
+                                ? opt.pillActive
+                                : 'bg-white text-zinc-600 border-zinc-300 hover:border-zinc-400'
+                            }`}
+                          >
+                            <Icon className="w-3 h-3" />
+                            <span>{labelText}</span>
+                          </button>
+                        );
+                      })}
+
+                      <button
+                        type="button"
+                        disabled={togglingKey === `${prod._id}-isActive`}
+                        onClick={() => quickToggle(prod, 'isActive')}
+                        className={`px-2 py-1 rounded-md text-[11px] font-semibold inline-flex items-center gap-1 border disabled:opacity-50 ${
+                          isVisible
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                            : 'bg-zinc-200 text-zinc-700 border-zinc-300'
+                        }`}
+                      >
+                        {isVisible ? (
+                          <Eye className="w-3 h-3" />
+                        ) : (
+                          <EyeOff className="w-3 h-3" />
+                        )}
+                        <span>{isVisible ? 'Visible' : 'Hidden'}</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

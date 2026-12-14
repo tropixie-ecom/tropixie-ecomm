@@ -74,6 +74,16 @@ const productSchema = new mongoose.Schema(
       default: false,
       index: true,
     },
+    isBestSeller: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    isFeatured: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
     isOnSale: {
       type: Boolean,
       default: false,
