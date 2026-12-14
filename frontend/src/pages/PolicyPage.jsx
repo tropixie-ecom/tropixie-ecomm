@@ -1,4 +1,4 @@
-import { ArrowLeft, FileText, RefreshCw, ShieldCheck, Truck } from 'lucide-react';
+import { ArrowLeft, FileText, RefreshCw, ShieldCheck, Truck, User } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import CartDrawer from '../components/CartDrawer';
@@ -197,7 +197,18 @@ export default function PolicyPage({ type = 'privacy' }) {
           </div>
 
           <div className="pt-4 border-t border-zinc-200 bg-[#faf8f5] rounded-xl p-4 text-xs text-zinc-600 space-y-1">
-            <p className="font-bold text-[#392063]">Need Assistance?</p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-bold text-[#392063]">Need Assistance?</p>
+              <Link
+                to="/admin"
+                aria-label="Owner Login"
+                title="Owner Login"
+                className="text-[11px] text-zinc-400 hover:text-[#392063] inline-flex items-center gap-1"
+              >
+                <User className="w-3.5 h-3.5" />
+                <span>Owner Login</span>
+              </Link>
+            </div>
             <p>
               <strong>Office:</strong> {shopAddress}
             </p>

@@ -1,4 +1,3 @@
-import { User } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { getStorefrontCache } from '../services/cache';
@@ -241,17 +240,6 @@ export default function Footer({ settings, categories }) {
                   className="text-zinc-400 hover:text-[#FAE51E] inline-block py-0.5"
                 >
                   Refund &amp; Cancellation
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/admin"
-                  aria-label="Owner Admin Login"
-                  title="Owner Admin Login"
-                  className="text-zinc-500 hover:text-[#FAE51E] inline-flex items-center gap-1.5 py-0.5"
-                >
-                  <User className="w-3.5 h-3.5" />
-                  <span>Owner Login</span>
                 </Link>
               </li>
             </ul>
