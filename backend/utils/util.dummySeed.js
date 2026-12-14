@@ -3,9 +3,11 @@ import mongoose from 'mongoose';
 import { connectDB } from '../config/config.db.js';
 import { Banner } from '../models/model.banner.js';
 import { Category } from '../models/model.category.js';
+import { Customer } from '../models/model.customer.js';
 import { Inquiry } from '../models/model.inquiry.js';
 import { InstaPost } from '../models/model.insta.js';
 import { Product } from '../models/model.product.js';
+import { ProductReview } from '../models/model.productReview.js';
 import { PromoCode } from '../models/model.promo.js';
 import { Review } from '../models/model.review.js';
 import { Settings } from '../models/model.settings.js';
@@ -70,6 +72,7 @@ async function runSeed() {
     Banner.deleteMany({}),
     InstaPost.deleteMany({}),
     Review.deleteMany({}),
+    ProductReview.deleteMany({}),
     Inquiry.deleteMany({}),
     PromoCode.deleteMany({}),
     Settings.deleteMany({}),
@@ -724,8 +727,49 @@ async function runSeed() {
     },
   ]);
 
+  const demoCustomer = await Customer.findOneAndUpdate(
+    { email: 'priya@example.com' },
+    { email: 'priya@example.com', name: 'Priya Sharma', isVerified: true },
+    { upsert: true, new: true }
+  );
+
+  await ProductReview.insertMany([
+    {
+      productId: products[0]._id,
+      customerId: demoCustomer._id,
+      customerEmail: demoCustomer.email,
+      customerName: 'Priya Sharma',
+      rating: 5,
+      comment: 'Super cute matte finish and came safely packed in a gift box!',
+    },
+    {
+      productId: products[0]._id,
+      customerId: demoCustomer._id,
+      customerEmail: demoCustomer.email,
+      customerName: 'Rohan M.',
+      rating: 4,
+      comment: 'Gifted to my friends on their anniversary — they loved the gold rim.',
+    },
+    {
+      productId: products[1]._id,
+      customerId: demoCustomer._id,
+      customerEmail: demoCustomer.email,
+      customerName: 'Ananya R.',
+      rating: 5,
+      comment: 'Warm LED engraving looks gorgeous at night. Quick WhatsApp confirmation too!',
+    },
+    {
+      productId: products[3]._id,
+      customerId: demoCustomer._id,
+      customerEmail: demoCustomer.email,
+      customerName: 'Sneha K.',
+      rating: 5,
+      comment: 'Presentation was premium and ribbon wrapping was neat.',
+    },
+  ]);
+
   console.log(
-    `Dummy data seeded: ${categories.length} categories, ${products.length} products, 11 banners/posters, 4 insta posts, 4 reviews, 3 promo codes, 2 sample inquiries.`
+    `Dummy data seeded: ${categories.length} categories, ${products.length} products, 11 banners/posters, 4 insta posts, 4 reviews, 4 product reviews, 3 promo codes, 2 sample inquiries.`
   );
   await mongoose.disconnect();
 }
