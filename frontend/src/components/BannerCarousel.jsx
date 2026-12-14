@@ -1,97 +1,108 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { optimizeImageUrl } from '../services/api';
 
 export default function BannerCarousel({ banners }) {
-  const [index, setIndex] = useState(0);
+  const count = banners?.length || 0;
+  const [trackIndex, setTrackIndex] = useState(0);
+  const [animateSlide, setAnimateSlide] = useState(true);
+  const touchStartX = useRef(null);
 
+  // Seamless forward auto-slide (slides out old image, slides in next image)
   useEffect(() => {
-    if (!banners || banners.length <= 1) return undefined;
+    if (count <= 1) return undefined;
     const timer = setInterval(() => {
-      setIndex((prev) => (prev + 1) % banners.length);
+      setAnimateSlide(true);
+      setTrackIndex((prev) => prev + 1);
     }, 4500);
     return () => clearInterval(timer);
-  }, [banners]);
+  }, [count]);
+
+  // Reset silently from cloned tail slide (index === count) back to 0
+  useEffect(() => {
+    if (count <= 1 || trackIndex < count) return undefined;
+    const snapTimer = setTimeout(() => {
+      setAnimateSlide(false);
+      setTrackIndex(0);
+    }, 520);
+    return () => clearTimeout(snapTimer);
+  }, [trackIndex, count]);
 
   useEffect(() => {
-    if (index >= (banners?.length || 0)) {
-      setIndex(0);
+    if (count <= 1) {
+      setAnimateSlide(false);
+      setTrackIndex(0);
     }
-  }, [banners, index]);
+  }, [count]);
 
-  if (!banners || banners.length === 0) return null;
+  if (count === 0) return null;
 
-  const current = banners[index] || banners[0];
+  const slides = count > 1 ? [...banners, banners[0]] : banners;
 
-  function handlePrev() {
-    setIndex((prev) => (prev - 1 + banners.length) % banners.length);
+  function handleTouchStart(e) {
+    touchStartX.current = e.touches?.[0]?.clientX ?? null;
   }
 
-  function handleNext() {
-    setIndex((prev) => (prev + 1) % banners.length);
+  function handleTouchEnd(e) {
+    if (count <= 1 || touchStartX.current === null) return;
+    const endX = e.changedTouches?.[0]?.clientX;
+    if (typeof endX !== 'number') return;
+    const diff = touchStartX.current - endX;
+    touchStartX.current = null;
+    if (Math.abs(diff) < 40) return;
+
+    setAnimateSlide(true);
+    if (diff > 0) {
+      setTrackIndex((prev) => (prev >= count ? 1 : prev + 1));
+    } else {
+      setTrackIndex((prev) => (prev <= 0 ? count - 1 : prev - 1));
+    }
   }
-
-  const imageBox = (
-    <div className="relative w-full aspect-[16/10] sm:aspect-[16/7] lg:aspect-[21/8] min-h-[220px] sm:min-h-[340px] lg:min-h-[480px] xl:min-h-[540px] bg-zinc-100 overflow-hidden border-b border-zinc-200">
-      <img
-        src={optimizeImageUrl(current.imageUrl, 1600)}
-        alt={current.title || 'Promotional banner'}
-        className="w-full h-full object-cover"
-        decoding="async"
-      />
-    </div>
-  );
-
-  const isExternal = current.linkUrl && /^https?:\/\//i.test(current.linkUrl);
 
   return (
     <section className="w-full pt-2.5 sm:pt-3.5 bg-white">
-      <div className="relative">
-        {isExternal ? (
-          <a href={current.linkUrl} target="_blank" rel="noreferrer" className="block">
-            {imageBox}
-          </a>
-        ) : (
-          <Link to={current.linkUrl || '/shop'} className="block">
-            {imageBox}
-          </Link>
-        )}
+      <div
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className="relative w-full aspect-[16/10] sm:aspect-[16/7] lg:aspect-[21/8] min-h-[220px] sm:min-h-[340px] lg:min-h-[480px] xl:min-h-[540px] bg-zinc-100 overflow-hidden border-b border-zinc-200"
+      >
+        <div
+          style={{ transform: `translate3d(-${trackIndex * 100}%, 0, 0)` }}
+          className={`flex w-full h-full ${
+            animateSlide ? 'transition-transform duration-500 ease-out' : 'transition-none'
+          }`}
+        >
+          {slides.map((banner, idx) => {
+            const isExternal = banner.linkUrl && /^https?:\/\//i.test(banner.linkUrl);
+            const imgEl = (
+              <img
+                src={optimizeImageUrl(banner.imageUrl, 1600)}
+                alt={banner.title || `Promotional banner ${idx + 1}`}
+                className="w-full h-full object-cover"
+                decoding="async"
+              />
+            );
 
-        {banners.length > 1 ? (
-          <>
-            <button
-              type="button"
-              onClick={handlePrev}
-              aria-label="Previous banner"
-              className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-8 h-12 rounded bg-white/85 text-zinc-900 border border-zinc-200 flex items-center justify-center"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={handleNext}
-              aria-label="Next banner"
-              className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-8 h-12 rounded bg-white/85 text-zinc-900 border border-zinc-200 flex items-center justify-center"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-
-            <div className="flex items-center justify-center gap-1.5 py-2 bg-white border-b border-zinc-200">
-              {banners.map((b, i) => (
-                <button
-                  key={b._id || i}
-                  type="button"
-                  onClick={() => setIndex(i)}
-                  aria-label={`Go to banner ${i + 1}`}
-                  className={`h-1.5 rounded-full ${
-                    i === index ? 'w-6 bg-[#811F69]' : 'w-1.5 bg-zinc-300'
-                  }`}
-                />
-              ))}
-            </div>
-          </>
-        ) : null}
+            return (
+              <div key={`${banner._id || 'banner'}-${idx}`} className="w-full h-full shrink-0">
+                {isExternal ? (
+                  <a
+                    href={banner.linkUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block w-full h-full"
+                  >
+                    {imgEl}
+                  </a>
+                ) : (
+                  <Link to={banner.linkUrl || '/shop'} className="block w-full h-full">
+                    {imgEl}
+                  </Link>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
