@@ -43,7 +43,7 @@ function formatCustomerName(name, email) {
 
 export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
   const navigate = useNavigate();
-  const { items: cartItems, totalCount, setIsCartOpen } = useCart();
+  const { totalCount, setIsCartOpen } = useCart();
   const { customer, isLoggedIn, setIsLoginModalOpen, logoutCustomer } = useCustomer();
   const { wishlistCount, setIsWishlistOpen } = useWishlist();
 
@@ -74,12 +74,7 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
     };
   }, [profileMenuOpen]);
 
-  const currency = settings?.currencySymbol || '₹';
   const memberPct = Number(settings?.memberDiscountPercent ?? 10);
-  const cartSubtotal = cartItems.reduce((sum, item) => {
-    if (item.productType === 'customized') return sum;
-    return sum + (Number(item.unitPrice) || 0) * item.quantity;
-  }, 0);
 
   function handleSearchSubmit(e) {
     e.preventDefault();
@@ -227,21 +222,20 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
               </button>
             )}
 
-            {/* Cart Pill */}
+            {/* Cart Button */}
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
               aria-label="Open cart"
-              className="h-9 sm:h-10 px-3 sm:px-3.5 rounded-lg bg-[#392063] text-white text-xs font-semibold flex items-center gap-1.5"
+              title="Shopping Cart"
+              className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-zinc-200 bg-white text-[#392063] hover:border-[#A8358F] flex items-center justify-center"
             >
-              <ShoppingBag className="w-4 h-4 text-[#FAE51E]" />
-              <span className="hidden md:inline">
-                {currency}
-                {cartSubtotal.toFixed(0)}
-              </span>
-              <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full bg-[#F16526] text-white">
-                {totalCount}
-              </span>
+              <ShoppingBag className={`w-4 h-4 ${totalCount > 0 ? 'text-[#A8358F]' : ''}`} />
+              {totalCount > 0 ? (
+                <span className="absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 text-[10px] font-bold rounded-full bg-[#F16526] text-white flex items-center justify-center">
+                  {totalCount}
+                </span>
+              ) : null}
             </button>
           </div>
         </div>
