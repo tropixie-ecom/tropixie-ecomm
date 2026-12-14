@@ -1,5 +1,6 @@
-import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { optimizeImageUrl } from '../services/api';
 
 export default function BannerCarousel({ banners }) {
@@ -19,23 +20,7 @@ export default function BannerCarousel({ banners }) {
     }
   }, [banners, index]);
 
-  if (!banners || banners.length === 0) {
-    return (
-      <section className="w-full">
-        <div className="bg-white border-b border-zinc-200 px-4 sm:px-8 py-6 sm:py-8">
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-[#811F69] bg-[#FDEA93]/60 px-2.5 py-0.5 rounded">
-            <Sparkles className="w-3.5 h-3.5" /> Curated Gift Store
-          </span>
-          <h1 className="mt-2 text-lg sm:text-2xl font-bold text-zinc-900">
-            Thoughtful Gifts for Every Occasion
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm text-zinc-600">
-            Add gifts to your cart and send an instant verified invoice on WhatsApp.
-          </p>
-        </div>
-      </section>
-    );
-  }
+  if (!banners || banners.length === 0) return null;
 
   const current = banners[index] || banners[0];
 
@@ -47,45 +32,30 @@ export default function BannerCarousel({ banners }) {
     setIndex((prev) => (prev + 1) % banners.length);
   }
 
-  const content = (
-    <div className="relative w-full aspect-[16/8] sm:aspect-[21/7] lg:aspect-[24/7] bg-zinc-200 overflow-hidden border-b border-zinc-200">
+  const imageBox = (
+    <div className="relative w-full aspect-[16/8] sm:aspect-[21/7] lg:aspect-[24/7] bg-zinc-100 overflow-hidden border-b border-zinc-200">
       <img
         src={optimizeImageUrl(current.imageUrl, 1600)}
-        alt={current.title || 'Featured gift banner'}
+        alt={current.title || 'Promotional banner'}
         className="w-full h-full object-cover"
         decoding="async"
       />
-      {(current.title || current.subtitle || current.promoBadge) && (
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-3 sm:p-6 lg:px-10 text-white">
-          {current.promoBadge ? (
-            <span className="inline-block mb-1 px-2.5 py-0.5 text-[10px] sm:text-xs font-bold uppercase tracking-wide bg-[#FCD829] text-[#141628] rounded">
-              {current.promoBadge}
-            </span>
-          ) : null}
-          {current.title ? (
-            <h2 className="text-base sm:text-2xl lg:text-3xl font-bold leading-snug">
-              {current.title}
-            </h2>
-          ) : null}
-          {current.subtitle ? (
-            <p className="text-xs sm:text-sm lg:text-base text-zinc-200 mt-0.5 line-clamp-1">
-              {current.subtitle}
-            </p>
-          ) : null}
-        </div>
-      )}
     </div>
   );
+
+  const isExternal = current.linkUrl && /^https?:\/\//i.test(current.linkUrl);
 
   return (
     <section className="w-full">
       <div className="relative">
-        {current.linkUrl ? (
+        {isExternal ? (
           <a href={current.linkUrl} target="_blank" rel="noreferrer" className="block">
-            {content}
+            {imageBox}
           </a>
         ) : (
-          content
+          <Link to={current.linkUrl || '/shop'} className="block">
+            {imageBox}
+          </Link>
         )}
 
         {banners.length > 1 ? (

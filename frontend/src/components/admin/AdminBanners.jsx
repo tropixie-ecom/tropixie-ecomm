@@ -9,9 +9,6 @@ const PLACEMENT_LABELS = {
 };
 
 export default function AdminBanners({ banners, onReload }) {
-  const [title, setTitle] = useState('');
-  const [subtitle, setSubtitle] = useState('');
-  const [promoBadge, setPromoBadge] = useState('');
   const [placement, setPlacement] = useState('hero');
   const [linkUrl, setLinkUrl] = useState('');
   const [imageUrl, setImageUrl] = useState('');
@@ -30,9 +27,6 @@ export default function AdminBanners({ banners, onReload }) {
     setSaving(true);
     try {
       const fd = new FormData();
-      fd.append('title', title.trim());
-      fd.append('subtitle', subtitle.trim());
-      fd.append('promoBadge', promoBadge.trim());
       fd.append('placement', placement);
       fd.append('linkUrl', linkUrl.trim());
       if (file) fd.append('image', file);
@@ -45,9 +39,6 @@ export default function AdminBanners({ banners, onReload }) {
         body: fd,
       });
 
-      setTitle('');
-      setSubtitle('');
-      setPromoBadge('');
       setPlacement('hero');
       setLinkUrl('');
       setImageUrl('');
@@ -84,9 +75,15 @@ export default function AdminBanners({ banners, onReload }) {
         onSubmit={handleSubmit}
         className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3"
       >
-        <h2 className="text-sm sm:text-base font-bold text-[#141628]">
-          Upload Homepage Banner or Promo Poster (Cloudinary)
-        </h2>
+        <div>
+          <h2 className="text-sm sm:text-base font-bold text-[#141628]">
+            Upload Banner or Promo Poster (Image Only)
+          </h2>
+          <p className="text-xs text-zinc-500 mt-0.5">
+            Banners display pure images with no text overlay and link directly to All Gifts (`/shop`)
+            by default.
+          </p>
+        </div>
 
         {error ? (
           <p className="text-xs font-medium text-[#F26727] bg-[#F26727]/10 border border-[#F26727]/30 rounded-lg p-2.5">
@@ -97,7 +94,7 @@ export default function AdminBanners({ banners, onReload }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Display Section (Where to Show) *
+              Display Section *
             </label>
             <select
               value={placement}
@@ -112,13 +109,13 @@ export default function AdminBanners({ banners, onReload }) {
 
           <div>
             <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Promo Badge (optional)
+              Click Destination (optional — defaults to /shop)
             </label>
             <input
               type="text"
-              value={promoBadge}
-              onChange={(e) => setPromoBadge(e.target.value)}
-              placeholder="e.g. 50% OFF FESTIVE SALE"
+              value={linkUrl}
+              onChange={(e) => setLinkUrl(e.target.value)}
+              placeholder="/shop or /category/gift-hampers"
               className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg"
             />
           </div>
@@ -143,45 +140,6 @@ export default function AdminBanners({ banners, onReload }) {
               type="url"
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://..."
-              className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Heading Title (optional)
-            </label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Diwali Gift Hampers"
-              className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Subtitle (optional)
-            </label>
-            <input
-              type="text"
-              value={subtitle}
-              onChange={(e) => setSubtitle(e.target.value)}
-              placeholder="Short promo line"
-              className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg"
-            />
-          </div>
-
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Click Link URL (optional)
-            </label>
-            <input
-              type="url"
-              value={linkUrl}
-              onChange={(e) => setLinkUrl(e.target.value)}
               placeholder="https://..."
               className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg"
             />
@@ -216,7 +174,7 @@ export default function AdminBanners({ banners, onReload }) {
                 <div className="relative">
                   <img
                     src={optimizeImageUrl(b.imageUrl, 700)}
-                    alt={b.title || 'Banner'}
+                    alt="Banner"
                     className="w-full aspect-[16/9] object-cover bg-zinc-100"
                   />
                   <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#141628]/90 text-[#FCD829] text-[10px] font-bold">
@@ -224,14 +182,9 @@ export default function AdminBanners({ banners, onReload }) {
                   </span>
                 </div>
                 <div className="p-3 flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold text-zinc-900 truncate">
-                      {b.title || 'Banner Slide'}
-                    </p>
-                    {b.promoBadge ? (
-                      <p className="text-xs font-semibold text-[#811F69]">{b.promoBadge}</p>
-                    ) : null}
-                  </div>
+                  <span className="text-xs font-medium text-zinc-500 truncate">
+                    Links to: {b.linkUrl || '/shop'}
+                  </span>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
