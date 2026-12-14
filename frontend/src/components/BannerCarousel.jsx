@@ -46,7 +46,7 @@ export default function BannerCarousel({ banners }) {
   const isExternal = current.linkUrl && /^https?:\/\//i.test(current.linkUrl);
 
   return (
-    <section className="w-full">
+    <section className="w-full pt-2.5 sm:pt-3.5 bg-white">
       <div className="relative">
         {isExternal ? (
           <a href={current.linkUrl} target="_blank" rel="noreferrer" className="block">

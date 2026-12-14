@@ -6,7 +6,7 @@ import {
   User,
   X,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useCustomer } from '../context/CustomerContext';
@@ -21,27 +21,9 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
   const [showSearch, setShowSearch] = useState(false);
   const [localQuery, setLocalQuery] = useState(searchQuery || '');
 
-  const headerRef = useRef(null);
-  const [headerHeight, setHeaderHeight] = useState(0);
-
   useEffect(() => {
     setLocalQuery(searchQuery || '');
   }, [searchQuery]);
-
-  useEffect(() => {
-    const el = headerRef.current;
-    if (!el) return undefined;
-    const updateHeight = () => setHeaderHeight(el.offsetHeight);
-    updateHeight();
-
-    if (typeof ResizeObserver !== 'undefined') {
-      const observer = new ResizeObserver(updateHeight);
-      observer.observe(el);
-      return () => observer.disconnect();
-    }
-    window.addEventListener('resize', updateHeight);
-    return () => window.removeEventListener('resize', updateHeight);
-  }, [showSearch]);
 
   const currency = settings?.currencySymbol || '₹';
   const memberPct = Number(settings?.memberDiscountPercent ?? 10);
@@ -61,9 +43,8 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
   }
 
   return (
-    <>
-      <header ref={headerRef} className="fixed top-0 inset-x-0 z-40 bg-white border-b border-zinc-200">
-        {/* Clean, Broad Tropixie Navbar with Large Logo */}
+    <header className="sticky top-0 z-40 w-full bg-white border-b border-zinc-200">
+      {/* Clean, Broad Tropixie Navbar with Large Logo */}
         <div className="w-full px-3 sm:px-6 lg:px-10 h-16 sm:h-20 lg:h-24 flex items-center justify-between gap-4">
           {/* Left: Large Clear Brand Logo */}
           <Link to="/" className="flex items-center shrink-0">
@@ -184,17 +165,5 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
           </div>
         ) : null}
       </header>
-
-      {/* Spacer matching fixed header height (shrink-0 prevents flex-col squishing) */}
-      <div
-        aria-hidden="true"
-        style={
-          headerHeight
-            ? { height: `${headerHeight}px`, minHeight: `${headerHeight}px` }
-            : undefined
-        }
-        className={`shrink-0 ${headerHeight ? '' : 'h-16 sm:h-20 lg:h-24'}`}
-      />
-    </>
   );
 }
