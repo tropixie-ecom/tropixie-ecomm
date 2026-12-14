@@ -1,13 +1,15 @@
 import {
+  ChevronDown,
   Heart,
   LogOut,
   Package,
+  Pencil,
   Search,
   ShoppingBag,
   User,
   X,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useCustomer } from '../context/CustomerContext';
@@ -47,10 +49,30 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
 
   const [showSearch, setShowSearch] = useState(false);
   const [localQuery, setLocalQuery] = useState(searchQuery || '');
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileRef = useRef(null);
 
   useEffect(() => {
     setLocalQuery(searchQuery || '');
   }, [searchQuery]);
+
+  useEffect(() => {
+    if (!profileMenuOpen) return undefined;
+    function handleOutside(e) {
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setProfileMenuOpen(false);
+      }
+    }
+    function handleKey(e) {
+      if (e.key === 'Escape') setProfileMenuOpen(false);
+    }
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [profileMenuOpen]);
 
   const currency = settings?.currencySymbol || '₹';
   const memberPct = Number(settings?.memberDiscountPercent ?? 10);
@@ -115,47 +137,82 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
               ) : null}
             </button>
 
-            {/* Login / Member Pill + Past Orders Link */}
+            {/* Login / Customer Profile Dropdown */}
             {isLoggedIn ? (
               (() => {
                 const display = formatCustomerName(customer?.name, customer?.email);
                 return (
-                  <div className="flex items-center gap-1.5 sm:gap-2">
-                    <Link
-                      to="/orders"
-                      aria-label="My Past Orders"
-                      title="My Past Orders"
-                      className="h-9 sm:h-10 px-2.5 sm:px-3 rounded-lg border border-zinc-200 hover:border-[#A8358F] bg-white text-[#392063] text-xs font-semibold flex items-center gap-1.5"
+                  <div ref={profileRef} className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setProfileMenuOpen((prev) => !prev)}
+                      aria-expanded={profileMenuOpen}
+                      aria-label="Customer account menu"
+                      className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-2 sm:px-3 rounded-lg bg-[#FBEB59]/45 border border-[#FAE51E] hover:border-[#A8358F] text-[#392063] text-xs font-semibold"
                     >
-                      <Package className="w-4 h-4 text-[#A8358F] shrink-0" />
-                      <span className="hidden md:inline">Orders</span>
-                    </Link>
+                      <span className="w-6 h-6 rounded-full bg-[#392063] text-[#FAE51E] text-[10px] font-extrabold flex items-center justify-center shrink-0 sm:hidden">
+                        {display.mobileInitials}
+                      </span>
+                      <User className="hidden sm:block w-3.5 h-3.5 text-[#A8358F] shrink-0" />
+                      <span className="hidden sm:inline max-w-[130px] truncate font-bold">
+                        {display.desktopLabel}
+                      </span>
+                      <ChevronDown className="w-3.5 h-3.5 text-[#392063]/70 shrink-0" />
+                    </button>
 
-                    <div className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-2 sm:px-3 rounded-lg bg-[#FBEB59]/45 border border-[#FAE51E] text-[#392063] text-xs font-semibold">
-                      <button
-                        type="button"
-                        onClick={() => setIsLoginModalOpen(true)}
-                        title="Edit profile details"
-                        className="inline-flex items-center gap-1.5 min-w-0 hover:text-[#A8358F]"
-                      >
-                        <span className="w-6 h-6 rounded-full bg-[#392063] text-[#FAE51E] text-[10px] font-extrabold flex items-center justify-center shrink-0 sm:hidden">
-                          {display.mobileInitials}
-                        </span>
-                        <User className="hidden sm:block w-3.5 h-3.5 text-[#A8358F] shrink-0" />
-                        <span className="hidden sm:inline max-w-[130px] truncate font-bold">
-                          {display.desktopLabel}
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={logoutCustomer}
-                        title="Logout"
-                        aria-label="Logout"
-                        className="text-zinc-500 hover:text-[#F16526] shrink-0"
-                      >
-                        <LogOut className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                    {profileMenuOpen ? (
+                      <div className="absolute right-0 mt-2 w-64 bg-white border border-zinc-200 rounded-xl shadow-xl overflow-hidden z-50">
+                        <div className="px-3.5 py-3 bg-[#faf8f5] border-b border-zinc-200 space-y-0.5">
+                          <p className="text-xs font-extrabold text-[#392063] truncate">
+                            {customer?.name || display.desktopLabel}
+                          </p>
+                          <p className="text-[11px] text-zinc-500 truncate">{customer?.email}</p>
+                          {customer?.phone ? (
+                            <p className="text-[11px] text-zinc-600">{customer.phone}</p>
+                          ) : null}
+                          <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#A8358F]/10 text-[#A8358F] text-[10px] font-bold">
+                            {memberPct}% Member Discount Active
+                          </span>
+                        </div>
+
+                        <div className="py-1.5">
+                          <Link
+                            to="/orders"
+                            onClick={() => setProfileMenuOpen(false)}
+                            className="w-full px-3.5 py-2.5 text-xs font-semibold text-[#392063] hover:bg-zinc-50 flex items-center gap-2.5"
+                          >
+                            <Package className="w-4 h-4 text-[#A8358F]" />
+                            <span>My Orders</span>
+                          </Link>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfileMenuOpen(false);
+                              setIsLoginModalOpen(true);
+                            }}
+                            className="w-full px-3.5 py-2.5 text-left text-xs font-semibold text-[#392063] hover:bg-zinc-50 flex items-center gap-2.5"
+                          >
+                            <Pencil className="w-4 h-4 text-[#354B9F]" />
+                            <span>Change Name, Number &amp; Address</span>
+                          </button>
+
+                          <div className="my-1 border-t border-zinc-100" />
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfileMenuOpen(false);
+                              logoutCustomer();
+                            }}
+                            className="w-full px-3.5 py-2.5 text-left text-xs font-bold text-[#AC1F23] hover:bg-[#ED1C25]/5 flex items-center gap-2.5"
+                          >
+                            <LogOut className="w-4 h-4" />
+                            <span>Logout</span>
+                          </button>
+                        </div>
+                      </div>
+                    ) : null}
                   </div>
                 );
               })()

@@ -167,7 +167,11 @@ export default function CustomerLoginModal({ memberDiscountPercent = 10 }) {
               <Sparkles className="w-3 h-3" /> Extra {memberDiscountPercent}% Member Discount
             </span>
             <h2 className="text-lg font-bold text-[#392063]">
-              {step === 'profile' ? 'Save Your Details' : 'Sign in with Email OTP'}
+              {step === 'profile'
+                ? isLoggedIn
+                  ? 'Change Name, Number & Address'
+                  : 'Save Your Details'
+                : 'Sign in with Email OTP'}
             </h2>
             <p className="text-xs text-zinc-500">
               {step === 'profile'
