@@ -22,6 +22,11 @@ const settingsSchema = new mongoose.Schema(
       trim: true,
       default: 'https://instagram.com',
     },
+    youtubeUrl: {
+      type: String,
+      trim: true,
+      default: 'https://youtube.com',
+    },
     announcementText: {
       type: String,
       trim: true,

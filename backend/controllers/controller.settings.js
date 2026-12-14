@@ -33,6 +33,7 @@ export async function updateSettings(req, res, next) {
       'whatsappNumber',
       'contactEmail',
       'instagramUrl',
+      'youtubeUrl',
       'announcementText',
       'shopAddress',
       'footerNote',

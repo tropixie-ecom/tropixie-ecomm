@@ -8,6 +8,7 @@ export default function AdminSettings({ settings, onReload }) {
     whatsappNumber: '',
     contactEmail: '',
     instagramUrl: '',
+    youtubeUrl: '',
     announcementText: '',
     isAnnouncementActive: false,
     shopAddress: '',
@@ -35,6 +36,7 @@ export default function AdminSettings({ settings, onReload }) {
         whatsappNumber: settings.whatsappNumber || '',
         contactEmail: settings.contactEmail || '',
         instagramUrl: settings.instagramUrl || '',
+        youtubeUrl: settings.youtubeUrl || '',
         announcementText: settings.announcementText || '',
         isAnnouncementActive: Boolean(settings.isAnnouncementActive),
         shopAddress: settings.shopAddress || '',
@@ -66,6 +68,7 @@ export default function AdminSettings({ settings, onReload }) {
       fd.append('whatsappNumber', form.whatsappNumber);
       fd.append('contactEmail', form.contactEmail);
       fd.append('instagramUrl', form.instagramUrl);
+      fd.append('youtubeUrl', form.youtubeUrl);
       fd.append('announcementText', form.announcementText);
       fd.append('isAnnouncementActive', String(form.isAnnouncementActive));
       fd.append('shopAddress', form.shopAddress);
@@ -183,6 +186,19 @@ export default function AdminSettings({ settings, onReload }) {
             type="url"
             value={form.instagramUrl}
             onChange={(e) => setForm({ ...form, instagramUrl: e.target.value })}
+            className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-zinc-700 mb-1">
+            YouTube Channel URL
+          </label>
+          <input
+            type="url"
+            value={form.youtubeUrl}
+            onChange={(e) => setForm({ ...form, youtubeUrl: e.target.value })}
+            placeholder="https://youtube.com"
             className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg"
           />
         </div>
