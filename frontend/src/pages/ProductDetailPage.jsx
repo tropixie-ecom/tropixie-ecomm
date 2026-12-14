@@ -619,7 +619,10 @@ export default function ProductDetailPage() {
 
                 <button
                   type="button"
-                  onClick={() => buyNow(product, selectedSize)}
+                  onClick={() => {
+                    const directItem = buyNow(product, selectedSize, qtyToAdd);
+                    navigate('/checkout?mode=buy-now', { state: { directItem } });
+                  }}
                   className="h-11 px-6 rounded-lg bg-[#141628] hover:bg-[#1f223d] text-[#FCD829] font-extrabold text-xs uppercase tracking-wider"
                 >
                   Buy Now

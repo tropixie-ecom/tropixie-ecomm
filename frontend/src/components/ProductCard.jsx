@@ -1,10 +1,11 @@
 import { Heart, Minus, Plus, Search } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { optimizeImageUrl } from '../services/api';
 
 export default function ProductCard({ product, currency = '₹' }) {
+  const navigate = useNavigate();
   const { items, addToCart, buyNow, updateQuantity } = useCart();
   const { toggleWishlist, isWishlisted } = useWishlist();
 
@@ -167,7 +168,10 @@ export default function ProductCard({ product, currency = '₹' }) {
 
           <button
             type="button"
-            onClick={() => buyNow(product, defaultSize)}
+            onClick={() => {
+              const directItem = buyNow(product, defaultSize);
+              navigate('/checkout?mode=buy-now', { state: { directItem } });
+            }}
             className="w-full sm:flex-1 h-9 px-2 rounded text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-center bg-[#141628] hover:bg-[#1f223d] text-[#FCD829] whitespace-nowrap"
           >
             Buy Now

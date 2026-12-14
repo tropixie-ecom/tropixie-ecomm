@@ -246,7 +246,7 @@ export default function HomePage() {
         <div className="fixed bottom-3 inset-x-3 z-30 md:hidden">
           <button
             type="button"
-            onClick={() => setIsCartOpen(true)}
+            onClick={() => navigate('/checkout?mode=cart')}
             className="w-full min-h-[46px] px-4 rounded-xl bg-emerald-600 text-white font-bold text-sm shadow-lg flex items-center justify-between"
           >
             <span className="flex items-center gap-2">
