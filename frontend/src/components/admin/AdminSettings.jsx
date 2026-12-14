@@ -9,6 +9,8 @@ export default function AdminSettings({ settings, onReload }) {
     contactEmail: '',
     instagramUrl: '',
     youtubeUrl: '',
+    announcementText: '',
+    isAnnouncementActive: true,
     shopAddress: '',
     footerNote: '',
     memberDiscountPercent: '10',
@@ -35,6 +37,8 @@ export default function AdminSettings({ settings, onReload }) {
         contactEmail: settings.contactEmail || '',
         instagramUrl: settings.instagramUrl || '',
         youtubeUrl: settings.youtubeUrl || '',
+        announcementText: settings.announcementText || '',
+        isAnnouncementActive: Boolean(settings.isAnnouncementActive),
         shopAddress: settings.shopAddress || '',
         footerNote: settings.footerNote || '',
         memberDiscountPercent: String(settings.memberDiscountPercent ?? 10),
@@ -65,7 +69,8 @@ export default function AdminSettings({ settings, onReload }) {
       fd.append('contactEmail', form.contactEmail);
       fd.append('instagramUrl', form.instagramUrl);
       fd.append('youtubeUrl', form.youtubeUrl);
-      fd.append('isAnnouncementActive', 'false');
+      fd.append('announcementText', form.announcementText);
+      fd.append('isAnnouncementActive', String(form.isAnnouncementActive));
       fd.append('shopAddress', form.shopAddress);
       fd.append('footerNote', form.footerNote);
       fd.append('memberDiscountPercent', String(Number(form.memberDiscountPercent) || 0));
@@ -207,6 +212,27 @@ export default function AdminSettings({ settings, onReload }) {
             className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg"
           />
         </div>
+      </div>
+
+      {/* Golden Top Information Bar Settings */}
+      <div className="p-3.5 rounded-xl bg-[#FBEB59]/35 border border-[#FAE51E] space-y-2">
+        <label className="inline-flex items-center gap-2 text-xs font-bold text-[#392063] cursor-pointer">
+          <input
+            type="checkbox"
+            checked={form.isAnnouncementActive}
+            onChange={(e) => setForm({ ...form, isAnnouncementActive: e.target.checked })}
+            className="w-4 h-4 accent-[#A8358F]"
+          />
+          <span>Show Golden Information Bar Above Navbar (with Insta &amp; WhatsApp icons)</span>
+        </label>
+
+        <input
+          type="text"
+          value={form.announcementText}
+          onChange={(e) => setForm({ ...form, announcementText: e.target.value })}
+          placeholder="e.g. Festive Sale Live! Login with Email OTP for extra 10% OFF"
+          className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 rounded-lg"
+        />
       </div>
 
       {/* Special Offer Popup & Floating Gift Button Settings */}
