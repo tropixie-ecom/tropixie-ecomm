@@ -33,7 +33,7 @@ export default function BannerCarousel({ banners }) {
   }
 
   const imageBox = (
-    <div className="relative w-full aspect-[16/8] sm:aspect-[21/7] lg:aspect-[24/7] bg-zinc-100 overflow-hidden border-b border-zinc-200">
+    <div className="relative w-full aspect-[16/10] sm:aspect-[16/7] lg:aspect-[21/8] min-h-[220px] sm:min-h-[340px] lg:min-h-[480px] xl:min-h-[540px] bg-zinc-100 overflow-hidden border-b border-zinc-200">
       <img
         src={optimizeImageUrl(current.imageUrl, 1600)}
         alt={current.title || 'Promotional banner'}
