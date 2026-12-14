@@ -134,15 +134,15 @@ export default function ProductCard({ product, currency = '₹' }) {
           </div>
         </div>
 
-        {/* Add to Cart + Buy Now (stacked flex-col on mobile, side-by-side on desktop) */}
-        <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-2 shrink-0">
+        {/* Add to Cart + Buy Now / Customize Now (always stacked column: Add to Cart first, then Buy Now / Customize Now) */}
+        <div className="flex flex-col gap-1.5 shrink-0">
           {inCart ? (
-            <div className="w-full sm:flex-1 h-9 rounded bg-emerald-600 text-white flex items-center justify-between overflow-hidden">
+            <div className="w-full h-9 rounded bg-emerald-600 text-white flex items-center justify-between overflow-hidden">
               <button
                 type="button"
                 onClick={() => updateQuantity(inCart.cartKey || inCart._id, -1)}
                 aria-label="Decrease quantity"
-                className="w-8 h-9 flex items-center justify-center hover:bg-emerald-700 shrink-0"
+                className="w-9 h-9 flex items-center justify-center hover:bg-emerald-700 shrink-0"
               >
                 <Minus className="w-3.5 h-3.5" />
               </button>
@@ -153,7 +153,7 @@ export default function ProductCard({ product, currency = '₹' }) {
                 type="button"
                 onClick={() => updateQuantity(inCart.cartKey || inCart._id, 1)}
                 aria-label="Increase quantity"
-                className="w-8 h-9 flex items-center justify-center hover:bg-emerald-700 shrink-0"
+                className="w-9 h-9 flex items-center justify-center hover:bg-emerald-700 shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
@@ -162,7 +162,7 @@ export default function ProductCard({ product, currency = '₹' }) {
             <button
               type="button"
               onClick={() => addToCart(product, defaultSize)}
-              className="w-full sm:flex-1 h-9 px-2 rounded text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-center bg-[#FAE51E] hover:bg-[#F79535] text-[#392063] whitespace-nowrap"
+              className="w-full h-9 px-2 rounded text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-center bg-[#FAE51E] hover:bg-[#F79535] text-[#392063] transition-colors duration-200 whitespace-nowrap"
             >
               Add to Cart
             </button>
@@ -174,9 +174,13 @@ export default function ProductCard({ product, currency = '₹' }) {
               const directItem = buyNow(product, defaultSize);
               navigate('/checkout?mode=buy-now', { state: { directItem } });
             }}
-            className="w-full sm:flex-1 h-9 px-2 rounded text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-center bg-[#392063] hover:bg-[#2c184d] text-[#FAE51E] whitespace-nowrap"
+            className={`w-full h-9 px-2 rounded text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-center transition-colors duration-200 whitespace-nowrap ${
+              isCustom
+                ? 'bg-gradient-to-r from-[#F79535] via-[#FAE51E] to-[#F79535] text-[#392063] border border-[#F79535] hover:from-[#A8358F] hover:via-[#F16526] hover:to-[#ED1C25] hover:text-white hover:border-[#A8358F]'
+                : 'bg-[#392063] hover:bg-[#A8358F] text-[#FAE51E] hover:text-white'
+            }`}
           >
-            Buy Now
+            {isCustom ? 'Customize Now' : 'Buy Now'}
           </button>
         </div>
       </div>

@@ -623,9 +623,13 @@ export default function ProductDetailPage() {
                     const directItem = buyNow(product, selectedSize, qtyToAdd);
                     navigate('/checkout?mode=buy-now', { state: { directItem } });
                   }}
-                  className="h-11 px-6 rounded-lg bg-[#392063] hover:bg-[#2c184d] text-[#FAE51E] font-extrabold text-xs uppercase tracking-wider"
+                  className={`h-11 px-6 rounded-lg font-extrabold text-xs uppercase tracking-wider transition-colors duration-200 ${
+                    isCustom
+                      ? 'bg-gradient-to-r from-[#F79535] via-[#FAE51E] to-[#F79535] text-[#392063] border border-[#F79535] hover:from-[#A8358F] hover:via-[#F16526] hover:to-[#ED1C25] hover:text-white hover:border-[#A8358F]'
+                      : 'bg-[#392063] hover:bg-[#A8358F] text-[#FAE51E] hover:text-white'
+                  }`}
                 >
-                  Buy Now
+                  {isCustom ? 'Customize Now' : 'Buy Now'}
                 </button>
               </div>
 
