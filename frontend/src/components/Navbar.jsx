@@ -2,7 +2,6 @@ import {
   Heart,
   Instagram,
   LogOut,
-  Menu,
   MessageCircle,
   Search,
   ShoppingBag,
@@ -14,14 +13,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useCustomer } from '../context/CustomerContext';
 import { useWishlist } from '../context/WishlistContext';
-import { getStorefrontCache } from '../services/cache';
 
-export default function Navbar({
-  settings,
-  categories: propCategories,
-  searchQuery = '',
-  onSearchChange,
-}) {
+export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
   const navigate = useNavigate();
   const { items: cartItems, totalCount, setIsCartOpen } = useCart();
   const { customer, isLoggedIn, setIsLoginModalOpen, logoutCustomer } = useCustomer();
@@ -29,14 +22,9 @@ export default function Navbar({
 
   const [showSearch, setShowSearch] = useState(false);
   const [localQuery, setLocalQuery] = useState(searchQuery || '');
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const headerRef = useRef(null);
   const [headerHeight, setHeaderHeight] = useState(0);
-
-  const cachedCategories = getStorefrontCache()?.data?.categories || [];
-  const categories =
-    Array.isArray(propCategories) && propCategories.length > 0 ? propCategories : cachedCategories;
 
   useEffect(() => {
     setLocalQuery(searchQuery || '');
@@ -55,7 +43,7 @@ export default function Navbar({
     }
     window.addEventListener('resize', updateHeight);
     return () => window.removeEventListener('resize', updateHeight);
-  }, [showSearch, mobileMenuOpen, settings?.isAnnouncementActive, settings?.announcementText]);
+  }, [showSearch, settings?.isAnnouncementActive, settings?.announcementText]);
 
   const currency = settings?.currencySymbol || '₹';
   const memberPct = Number(settings?.memberDiscountPercent ?? 10);
@@ -112,53 +100,26 @@ export default function Navbar({
           </div>
         ) : null}
 
-        {/* Clean White Main Tropixie Navbar */}
-        <div className="w-full px-3 sm:px-6 lg:px-10 h-14 sm:h-16 flex items-center justify-between gap-3">
-          {/* Left: Mobile Menu + Brand Logo */}
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              aria-label="Toggle categories menu"
-              className="lg:hidden w-9 h-9 rounded-lg border border-zinc-200 flex items-center justify-center text-[#141628]"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-
-            <Link to="/" className="flex items-center shrink-0">
-              <img
-                src="/logo.png"
-                alt={settings?.shopName || 'Tropixie Gifts'}
-                className="h-9 sm:h-10 w-auto object-contain"
-              />
-            </Link>
-          </div>
-
-          {/* Center: Clean Category Links */}
-          <nav className="hidden lg:flex items-center gap-5 xl:gap-7 text-xs font-semibold text-zinc-700 overflow-x-auto no-scrollbar">
-            {categories.slice(0, 5).map((cat) => (
-              <Link
-                key={cat._id}
-                to={`/category/${cat.slug}`}
-                className="whitespace-nowrap hover:text-[#811F69] py-1"
-              >
-                {cat.name}
-              </Link>
-            ))}
-            <Link to="/shop" className="whitespace-nowrap text-[#811F69] font-bold hover:underline py-1">
-              All Gifts
-            </Link>
-          </nav>
+        {/* Clean, Broad Tropixie Navbar with Large Logo */}
+        <div className="w-full px-3 sm:px-6 lg:px-10 h-16 sm:h-20 lg:h-24 flex items-center justify-between gap-4">
+          {/* Left: Large Clear Brand Logo */}
+          <Link to="/" className="flex items-center shrink-0">
+            <img
+              src="/logo.png"
+              alt={settings?.shopName || 'Tropixie Gifts'}
+              className="h-12 sm:h-16 lg:h-20 w-auto object-contain"
+            />
+          </Link>
 
           {/* Right: Search Icon, Wishlist, Login, Cart */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Search Icon (click to reveal search area) */}
             <button
               type="button"
               onClick={() => setShowSearch((prev) => !prev)}
               aria-label="Search store"
               title="Search"
-              className={`w-9 h-9 rounded-lg border flex items-center justify-center ${
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg border flex items-center justify-center ${
                 showSearch
                   ? 'bg-[#811F69] border-[#811F69] text-white'
                   : 'bg-white border-zinc-200 text-[#141628] hover:border-[#811F69]'
@@ -173,7 +134,7 @@ export default function Navbar({
               onClick={() => setIsWishlistOpen(true)}
               aria-label="Open wishlist"
               title="Wishlist"
-              className="relative w-9 h-9 rounded-lg border border-zinc-200 bg-white text-[#141628] hover:border-[#811F69] flex items-center justify-center"
+              className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-zinc-200 bg-white text-[#141628] hover:border-[#811F69] flex items-center justify-center"
             >
               <Heart className={`w-4 h-4 ${wishlistCount > 0 ? 'fill-[#811F69] text-[#811F69]' : ''}`} />
               {wishlistCount > 0 ? (
@@ -185,9 +146,9 @@ export default function Navbar({
 
             {/* Login / Member Pill */}
             {isLoggedIn ? (
-              <div className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg bg-[#FDEA93]/45 border border-[#FBBB33] text-[#141628] text-xs font-semibold">
+              <div className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-2.5 sm:px-3 rounded-lg bg-[#FDEA93]/45 border border-[#FBBB33] text-[#141628] text-xs font-semibold">
                 <User className="w-3.5 h-3.5 text-[#811F69] shrink-0" />
-                <span className="hidden sm:inline max-w-[100px] truncate">{customer.email}</span>
+                <span className="hidden sm:inline max-w-[110px] truncate">{customer.email}</span>
                 <span className="sm:hidden">{memberPct}% Off</span>
                 <button
                   type="button"
@@ -203,7 +164,7 @@ export default function Navbar({
               <button
                 type="button"
                 onClick={() => setIsLoginModalOpen(true)}
-                className="h-9 px-2.5 sm:px-3 rounded-lg border border-zinc-200 hover:border-[#811F69] bg-white text-[#141628] text-xs font-semibold flex items-center gap-1.5"
+                className="h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-lg border border-zinc-200 hover:border-[#811F69] bg-white text-[#141628] text-xs font-semibold flex items-center gap-1.5"
               >
                 <User className="w-3.5 h-3.5 text-[#811F69] shrink-0" />
                 <span className="hidden sm:inline">Sign in ({memberPct}% Off)</span>
@@ -215,7 +176,7 @@ export default function Navbar({
               type="button"
               onClick={() => setIsCartOpen(true)}
               aria-label="Open cart"
-              className="h-9 px-2.5 sm:px-3 rounded-lg bg-[#141628] text-white text-xs font-semibold flex items-center gap-1.5"
+              className="h-9 sm:h-10 px-3 sm:px-3.5 rounded-lg bg-[#141628] text-white text-xs font-semibold flex items-center gap-1.5"
             >
               <ShoppingBag className="w-4 h-4 text-[#FCD829]" />
               <span className="hidden md:inline">
@@ -259,36 +220,13 @@ export default function Navbar({
             </form>
           </div>
         ) : null}
-
-        {/* Mobile Category Navigation Drawer */}
-        {mobileMenuOpen ? (
-          <div className="lg:hidden bg-white border-t border-zinc-200 px-4 py-3 space-y-1 text-xs font-semibold text-[#141628]">
-            {categories.map((cat) => (
-              <Link
-                key={cat._id}
-                to={`/category/${cat.slug}`}
-                onClick={() => setMobileMenuOpen(false)}
-                className="block py-2 border-b border-zinc-100 hover:text-[#811F69]"
-              >
-                {cat.name}
-              </Link>
-            ))}
-            <Link
-              to="/shop"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-2 text-[#811F69] font-bold"
-            >
-              Browse All Gifts &rarr;
-            </Link>
-          </div>
-        ) : null}
       </header>
 
       {/* Spacer matching fixed header height */}
       <div
         aria-hidden="true"
         style={headerHeight ? { height: `${headerHeight}px` } : undefined}
-        className={headerHeight ? '' : 'h-[84px] sm:h-[92px]'}
+        className={headerHeight ? '' : 'h-[92px] sm:h-[108px] lg:h-[124px]'}
       />
     </>
   );
