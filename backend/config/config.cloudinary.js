@@ -55,38 +55,13 @@ export function uploadBufferToCloudinary(buffer, folder = 'tropixie') {
   });
 }
 
-export function uploadVideoToCloudinary(buffer, folder = 'tropixie/reels') {
-  if (!isCloudinaryConfigured()) {
-    throw new Error(
-      'Cloudinary is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET.'
-    );
-  }
-
-  return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream(
-      {
-        folder,
-        resource_type: 'video',
-      },
-      (error, result) => {
-        if (error) return reject(error);
-        resolve({
-          url: result.secure_url,
-          publicId: result.public_id,
-        });
-      }
-    );
-    stream.end(buffer);
-  });
-}
-
 /**
- * Delete an asset from Cloudinary by its public_id.
+ * Delete an image from Cloudinary by its public_id.
  */
-export async function deleteFromCloudinary(publicId, resourceType = 'image') {
+export async function deleteFromCloudinary(publicId) {
   if (!publicId || !isCloudinaryConfigured()) return;
   try {
-    await cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
+    await cloudinary.uploader.destroy(publicId);
   } catch (err) {
     console.error('Cloudinary delete error:', err.message);
   }

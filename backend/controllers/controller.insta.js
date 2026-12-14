@@ -1,29 +1,10 @@
 import { InstaPost } from '../models/model.insta.js';
-import {
-  deleteFromCloudinary,
-  uploadBufferToCloudinary,
-  uploadVideoToCloudinary,
-} from '../config/config.cloudinary.js';
 
 function extractYouTubeId(url) {
   const match = String(url || '').match(
     /(?:youtube\.com\/(?:shorts\/|embed\/|watch\?(?:.*&)?v=)|youtu\.be\/)([a-zA-Z0-9_-]{6,15})/i
   );
   return match ? match[1] : '';
-}
-
-function detectPlatform(url, videoUrl, explicit) {
-  if (explicit && ['instagram', 'youtube', 'video'].includes(explicit)) {
-    // Prefer 'youtube' if url clearly points to YouTube
-    const s = String(url || '').toLowerCase();
-    if (s.includes('youtube.com') || s.includes('youtu.be')) return 'youtube';
-    if (videoUrl && !s.includes('instagram.com')) return 'video';
-    return explicit;
-  }
-  const s = String(url || '').toLowerCase();
-  if (s.includes('youtube.com') || s.includes('youtu.be')) return 'youtube';
-  if (videoUrl || /\.(mp4|webm|mov)(\?|$)/i.test(s) || s.includes('/video/upload/')) return 'video';
-  return 'instagram';
 }
 
 export async function getInstaPosts(req, res, next) {
@@ -38,45 +19,21 @@ export async function getInstaPosts(req, res, next) {
 
 export async function createInstaPost(req, res, next) {
   try {
-    const { postUrl, videoUrl, caption, platform, imageUrl } = req.body;
+    const { postUrl, caption } = req.body;
+    const cleanUrl = String(postUrl || '').trim();
+    const ytId = extractYouTubeId(cleanUrl);
 
-    const imageFile = req.files?.image?.[0] || req.file;
-    const videoFile = req.files?.video?.[0];
-
-    let resolvedVideo = { url: (videoUrl || '').trim(), publicId: '' };
-    if (videoFile?.buffer) {
-      resolvedVideo = await uploadVideoToCloudinary(videoFile.buffer, 'tropixie/reels');
-    }
-
-    const cleanPostUrl = (postUrl || '').trim() || resolvedVideo.url;
-    if (!cleanPostUrl) {
+    if (!cleanUrl || !ytId) {
       return res.status(400).json({
-        message: 'Please provide an Instagram Reel / YouTube Shorts URL or upload a video.',
+        message: 'Please enter a valid YouTube Shorts or YouTube video URL.',
       });
     }
 
-    const detectedPlatform = detectPlatform(cleanPostUrl, resolvedVideo.url, platform);
-
-    let resolvedThumb = { url: (imageUrl || '').trim(), publicId: '' };
-    if (imageFile?.buffer) {
-      resolvedThumb = await uploadBufferToCloudinary(imageFile.buffer, 'tropixie/insta');
-    }
-
-    if (!resolvedThumb.url && detectedPlatform === 'youtube') {
-      const ytId = extractYouTubeId(cleanPostUrl);
-      if (ytId) {
-        resolvedThumb.url = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
-      }
-    }
-
     const post = await InstaPost.create({
-      postUrl: cleanPostUrl,
-      videoUrl: resolvedVideo.url,
-      videoPublicId: resolvedVideo.publicId,
-      platform: detectedPlatform,
-      caption: (caption || '').trim(),
-      thumbnailUrl: resolvedThumb.url,
-      thumbnailPublicId: resolvedThumb.publicId,
+      postUrl: cleanUrl,
+      platform: 'youtube',
+      caption: String(caption || '').trim(),
+      thumbnailUrl: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
     });
 
     res.status(201).json(post);
@@ -89,18 +46,11 @@ export async function deleteInstaPost(req, res, next) {
   try {
     const post = await InstaPost.findById(req.params.id);
     if (!post) {
-      return res.status(404).json({ message: 'Reel post not found.' });
-    }
-
-    if (post.thumbnailPublicId) {
-      await deleteFromCloudinary(post.thumbnailPublicId, 'image');
-    }
-    if (post.videoPublicId) {
-      await deleteFromCloudinary(post.videoPublicId, 'video');
+      return res.status(404).json({ message: 'Short not found.' });
     }
 
     await post.deleteOne();
-    res.json({ message: 'Reel deleted.' });
+    res.json({ message: 'Short deleted.' });
   } catch (err) {
     next(err);
   }

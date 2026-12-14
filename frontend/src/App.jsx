@@ -22,7 +22,8 @@ export default function App() {
               <Route path="/shop" element={<CategoryPage />} />
               <Route path="/category/:slug" element={<CategoryPage />} />
               <Route path="/product/:id" element={<ProductDetailPage />} />
-              <Route path="/reels" element={<ReelsPage />} />
+              <Route path="/shorts" element={<ReelsPage />} />
+              <Route path="/reels" element={<Navigate to="/shorts" replace />} />
               <Route path="/reviews" element={<ReviewsPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/invoice/:invoiceNumber" element={<InvoicePage />} />

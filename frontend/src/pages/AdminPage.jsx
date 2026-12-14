@@ -3,13 +3,13 @@ import {
   Bell,
   FolderKanban,
   Image,
-  Instagram,
   LogOut,
   MessageSquareQuote,
   Package,
   Settings as SettingsIcon,
   Store,
   Tag,
+  Youtube,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -34,7 +34,7 @@ const TABS = [
   { id: 'promos', label: 'Promo Codes', icon: Tag },
   { id: 'categories', label: 'Categories', icon: FolderKanban },
   { id: 'banners', label: 'Banners', icon: Image },
-  { id: 'insta', label: 'Reels & Shorts', icon: Instagram },
+  { id: 'insta', label: 'Shorts', icon: Youtube },
   { id: 'reviews', label: 'Reviews', icon: MessageSquareQuote },
   { id: 'settings', label: 'Settings', icon: SettingsIcon },
 ];

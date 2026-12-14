@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { parseShortMedia } from '../utils/reelMedia';
 import ReelCard from './ReelCard';
 import ReelPlayerModal from './ReelPlayerModal';
 import SectionHeading from './SectionHeading';
@@ -8,18 +9,23 @@ import SectionHeading from './SectionHeading';
 export default function InstaSection({ posts }) {
   const [activePost, setActivePost] = useState(null);
 
-  if (!posts || posts.length === 0) return null;
+  const shortPosts = useMemo(
+    () => (posts || []).filter((post) => parseShortMedia(post).isValid),
+    [posts]
+  );
 
-  const previewPosts = posts.slice(0, 4);
+  if (shortPosts.length === 0) return null;
+
+  const previewPosts = shortPosts.slice(0, 4);
 
   return (
     <section className="w-full bg-white px-2 sm:px-6 lg:px-10 py-6 sm:py-7 border-b border-zinc-100">
       <SectionHeading
-        title="Reels & Shorts"
-        subtitle="Watch gift unboxings & YouTube Shorts — tap any video to play"
+        title="Gift Shorts"
+        subtitle="Watch unboxings & gift ideas — tap any Short to watch with sound"
         action={
           <Link
-            to="/reels"
+            to="/shorts"
             className="text-xs font-semibold text-[#811F69] hover:text-[#BF5898] inline-flex items-center gap-1"
           >
             <span>View More</span>
@@ -37,10 +43,10 @@ export default function InstaSection({ posts }) {
 
       <div className="mt-5 text-center">
         <Link
-          to="/reels"
+          to="/shorts"
           className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg border border-zinc-300 bg-zinc-50 hover:border-[#811F69] hover:text-[#811F69] text-xs font-bold text-[#141628]"
         >
-          <span>View More Reels &amp; Shorts ({posts.length})</span>
+          <span>View More Shorts ({shortPosts.length})</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
