@@ -34,7 +34,7 @@ const TABS = [
   { id: 'promos', label: 'Promo Codes', icon: Tag },
   { id: 'categories', label: 'Categories', icon: FolderKanban },
   { id: 'banners', label: 'Banners', icon: Image },
-  { id: 'insta', label: 'Insta Links', icon: Instagram },
+  { id: 'insta', label: 'Reels & Shorts', icon: Instagram },
   { id: 'reviews', label: 'Reviews', icon: MessageSquareQuote },
   { id: 'settings', label: 'Settings', icon: SettingsIcon },
 ];

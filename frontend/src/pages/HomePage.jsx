@@ -137,7 +137,7 @@ export default function HomePage() {
   const currency = settings?.currencySymbol || '₹';
 
   const featuredProductsSection = (
-    <section className="w-full bg-white px-4 sm:px-8 lg:px-10 py-7 border-b border-zinc-100">
+    <section className="w-full bg-white px-2 sm:px-6 lg:px-10 py-6 sm:py-7 border-b border-zinc-100">
       <SectionHeading
         title="Featured Products"
         subtitle={
@@ -165,7 +165,7 @@ export default function HomePage() {
           No products added yet.
         </div>
       ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 auto-rows-fr">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 auto-rows-fr">
           {featuredProducts.map((product) => (
             <ProductCard key={product._id} product={product} currency={currency} />
           ))}

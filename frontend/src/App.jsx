@@ -8,6 +8,8 @@ import CheckoutPage from './pages/CheckoutPage';
 import HomePage from './pages/HomePage';
 import InvoicePage from './pages/InvoicePage';
 import ProductDetailPage from './pages/ProductDetailPage';
+import ReelsPage from './pages/ReelsPage';
+import ReviewsPage from './pages/ReviewsPage';
 
 export default function App() {
   return (
@@ -20,6 +22,8 @@ export default function App() {
               <Route path="/shop" element={<CategoryPage />} />
               <Route path="/category/:slug" element={<CategoryPage />} />
               <Route path="/product/:id" element={<ProductDetailPage />} />
+              <Route path="/reels" element={<ReelsPage />} />
+              <Route path="/reviews" element={<ReviewsPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/invoice/:invoiceNumber" element={<InvoicePage />} />
               <Route path="/admin" element={<AdminPage />} />

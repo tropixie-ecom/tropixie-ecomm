@@ -1,5 +1,6 @@
-import { X } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { optimizeImageUrl } from '../services/api';
 import SectionHeading from './SectionHeading';
 
@@ -8,20 +9,32 @@ export default function ReviewsSection({ reviews }) {
 
   if (!reviews || reviews.length === 0) return null;
 
+  const previewReviews = reviews.slice(0, 4);
+
   return (
-    <section className="w-full bg-white px-4 sm:px-8 lg:px-10 py-7">
+    <section className="w-full bg-white px-2 sm:px-6 lg:px-10 py-6 sm:py-7">
       <SectionHeading
         title="Customer Reviews"
         subtitle="Verified WhatsApp feedback — tap any screenshot to zoom"
+        action={
+          <Link
+            to="/reviews"
+            className="text-xs font-semibold text-[#811F69] hover:text-[#BF5898] inline-flex items-center gap-1"
+          >
+            <span>View More</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        }
       />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 auto-rows-fr">
-        {reviews.map((review) => (
+      {/* 2x2 on mobile, 4 sideways on desktop */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 auto-rows-fr">
+        {previewReviews.map((review) => (
           <button
             key={review._id}
             type="button"
             onClick={() => setActiveReview(review)}
-            className="h-full bg-white rounded-md border border-zinc-200 overflow-hidden text-left flex flex-col"
+            className="h-full bg-white rounded-lg border border-zinc-200 overflow-hidden text-left flex flex-col"
           >
             <div className="aspect-[3/4] bg-zinc-100 w-full">
               <img
@@ -33,7 +46,7 @@ export default function ReviewsSection({ reviews }) {
               />
             </div>
             {(review.customerName || review.note) && (
-              <div className="p-2.5 flex-1">
+              <div className="p-2 sm:p-2.5 flex-1">
                 {review.customerName ? (
                   <p className="text-xs font-semibold text-zinc-900 truncate">
                     {review.customerName}
@@ -46,6 +59,16 @@ export default function ReviewsSection({ reviews }) {
             )}
           </button>
         ))}
+      </div>
+
+      <div className="mt-5 text-center">
+        <Link
+          to="/reviews"
+          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg border border-zinc-300 bg-zinc-50 hover:border-[#811F69] hover:text-[#811F69] text-xs font-bold text-[#141628]"
+        >
+          <span>View More Reviews ({reviews.length})</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
       </div>
 
       {/* Tap-to-zoom screenshot lightbox */}

@@ -76,29 +76,31 @@ export default function ProductCard({ product, currency = '₹' }) {
         </div>
 
         {/* Top-right Stacked Action Icons (View + Wishlist like reference) */}
-        <div className="absolute top-2.5 right-2.5 flex flex-col gap-1.5">
+        <div className="absolute top-2 right-2 flex flex-col gap-1.5">
           <Link
             to={`/product/${product._id}`}
             aria-label={`View ${product.title}`}
-            className="w-8 h-8 rounded bg-white/95 border border-zinc-200 flex items-center justify-center text-zinc-700 hover:text-[#141628] shadow-xs"
+            className="w-9 h-9 sm:w-8 sm:h-8 rounded bg-white/95 border border-zinc-200 flex items-center justify-center text-zinc-700 hover:text-[#141628] shadow-xs"
           >
-            <Search className="w-3.5 h-3.5" />
+            <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
           </Link>
           <button
             type="button"
             onClick={() => toggleWishlist(product)}
             aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-            className="w-8 h-8 rounded bg-white/95 border border-zinc-200 flex items-center justify-center text-zinc-700 hover:text-[#811F69] shadow-xs"
+            className="w-9 h-9 sm:w-8 sm:h-8 rounded bg-white/95 border border-zinc-200 flex items-center justify-center text-zinc-700 hover:text-[#811F69] shadow-xs"
           >
             <Heart
-              className={`w-3.5 h-3.5 ${wishlisted ? 'fill-[#811F69] text-[#811F69]' : ''}`}
+              className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${
+                wishlisted ? 'fill-[#811F69] text-[#811F69]' : ''
+              }`}
             />
           </button>
         </div>
       </div>
 
       {/* Equal-Height Card Body */}
-      <div className="p-3 flex-1 flex flex-col justify-between gap-2">
+      <div className="p-2 sm:p-3 flex-1 flex flex-col justify-between gap-2">
         <div className="space-y-1.5">
           <Link to={`/product/${product._id}`} className="block">
             <h3 className="text-xs sm:text-sm font-semibold text-[#141628] line-clamp-2 min-h-[2.5rem] leading-snug hover:text-[#811F69]">

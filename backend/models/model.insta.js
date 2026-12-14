@@ -7,6 +7,11 @@ const instaSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    platform: {
+      type: String,
+      enum: ['instagram', 'youtube', 'video'],
+      default: 'instagram',
+    },
     caption: {
       type: String,
       trim: true,

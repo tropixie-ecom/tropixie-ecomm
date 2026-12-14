@@ -442,10 +442,10 @@ export default function CategoryPage() {
 
   const gridClass =
     gridCols === 2
-      ? 'grid grid-cols-2 gap-3 sm:gap-4'
+      ? 'grid grid-cols-2 gap-2 sm:gap-4'
       : gridCols === 4
-      ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4'
-      : 'grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4';
+      ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4'
+      : 'grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-4';
 
   return (
     <div className="min-h-screen flex flex-col bg-[#faf8f5] overflow-x-clip">
@@ -459,7 +459,7 @@ export default function CategoryPage() {
         }}
       />
 
-      <main className="flex-1 w-full px-3 sm:px-6 lg:px-8 py-5">
+      <main className="flex-1 w-full px-2 sm:px-6 lg:px-8 py-4 sm:py-5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Desktop Left Sidebar */}
           <aside className="hidden lg:block lg:col-span-3 sticky top-28">{sidebarContent}</aside>
