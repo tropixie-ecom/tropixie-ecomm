@@ -40,8 +40,8 @@ export function PosterStripGrid({ posters }) {
 
   return (
     <section className="w-full bg-[#FFFBF5] px-3 sm:px-6 lg:px-10 py-6 sm:py-8 border-b border-[#f0e6f3]">
-      {/* 2 equal boxes horizontally (same height & width, taller impact) */}
-      <div className="flex flex-row gap-2 sm:gap-4 h-[200px] sm:h-[360px] lg:h-[520px] xl:h-[580px]">
+      {/* 2 equal boxes horizontally (same height & width, tall showcase) */}
+      <div className="flex flex-row gap-2 sm:gap-4 h-[260px] sm:h-[460px] lg:h-[660px] xl:h-[740px]">
         {stripPosters.map((poster) => (
           <div key={poster._id} className="flex-1 h-full min-w-0">
             <PosterCard poster={poster} />

@@ -14,19 +14,19 @@ const STRIP_SLOTS = [
   {
     order: 1,
     label: 'Slot 1 — Left Banner',
-    ratioText: '5:4',
-    sizeHint: '1250 × 1000 px',
-    aspectRatio: 5 / 4,
-    targetWidth: 1250,
+    ratioText: '1:1',
+    sizeHint: '1000 × 1000 px',
+    aspectRatio: 1,
+    targetWidth: 1000,
     gridClass: 'flex-1 h-full min-w-0',
   },
   {
     order: 2,
     label: 'Slot 2 — Right Banner',
-    ratioText: '5:4',
-    sizeHint: '1250 × 1000 px',
-    aspectRatio: 5 / 4,
-    targetWidth: 1250,
+    ratioText: '1:1',
+    sizeHint: '1000 × 1000 px',
+    aspectRatio: 1,
+    targetWidth: 1000,
     gridClass: 'flex-1 h-full min-w-0',
   },
 ];
@@ -511,11 +511,11 @@ export default function AdminBanners({ banners, onReload }) {
           </h2>
           <p className="text-xs text-zinc-500">
             Both boxes have the exact same width &amp; height. Recommended proportion:{' '}
-            <strong className="text-[#392063]">5:4 (1250 × 1000 px)</strong> per banner.
+            <strong className="text-[#392063]">1:1 (1000 × 1000 px)</strong> per banner.
           </p>
         </div>
 
-        <div className="flex flex-row gap-2 sm:gap-4 h-[180px] sm:h-[260px] lg:h-[320px]">
+        <div className="flex flex-row gap-2 sm:gap-4 h-[210px] sm:h-[300px] lg:h-[380px]">
           {stripResolved.resolved.map((slot) => (
             <BentoSlotCard
               key={slot.order}
