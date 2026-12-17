@@ -40,10 +40,10 @@ export function PosterStripGrid({ posters }) {
 
   return (
     <section className="w-full bg-[#FFFBF5] px-3 sm:px-6 lg:px-10 py-6 sm:py-8 border-b border-[#f0e6f3]">
-      {/* 2 equal boxes horizontally (same height & width) */}
-      <div className="flex flex-row gap-2 sm:gap-4">
+      {/* 2 equal boxes horizontally (same height & width, taller impact) */}
+      <div className="flex flex-row gap-2 sm:gap-4 h-[200px] sm:h-[360px] lg:h-[520px] xl:h-[580px]">
         {stripPosters.map((poster) => (
-          <div key={poster._id} className="flex-1 min-w-0 aspect-[4/3] sm:aspect-[16/10]">
+          <div key={poster._id} className="flex-1 h-full min-w-0">
             <PosterCard poster={poster} />
           </div>
         ))}
@@ -60,7 +60,7 @@ export function PosterBentoGrid({ posters }) {
   return (
     <section className="w-full bg-[#FFFBF5] px-3 sm:px-6 lg:px-10 py-6 sm:py-8 border-b border-[#f0e6f3]">
       {/* 2 boxes horizontally: one wider on the left, one narrower on the right */}
-      <div className="flex flex-row gap-2 sm:gap-4 h-[190px] sm:h-[320px] lg:h-[500px] xl:h-[560px]">
+      <div className="flex flex-row gap-2 sm:gap-4 h-[240px] sm:h-[400px] lg:h-[620px] xl:h-[680px]">
         <div className={`${side ? 'flex-[2]' : 'flex-1'} h-full min-w-0`}>
           <PosterCard poster={lead} />
         </div>
