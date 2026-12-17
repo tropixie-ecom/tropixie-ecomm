@@ -14,59 +14,41 @@ const STRIP_SLOTS = [
   {
     order: 1,
     label: 'Slot 1 — Left Banner',
-    ratioText: '5:4',
-    sizeHint: '1000 × 800 px',
-    aspectRatio: 5 / 4,
-    targetWidth: 1000,
-    gridClass: 'aspect-square sm:aspect-[5/4]',
+    ratioText: '16:10',
+    sizeHint: '1280 × 800 px',
+    aspectRatio: 16 / 10,
+    targetWidth: 1280,
+    gridClass: 'flex-1 min-w-0 aspect-[4/3] sm:aspect-[16/10]',
   },
   {
     order: 2,
-    label: 'Slot 2 — Middle Banner',
-    ratioText: '5:4',
-    sizeHint: '1000 × 800 px',
-    aspectRatio: 5 / 4,
-    targetWidth: 1000,
-    gridClass: 'aspect-square sm:aspect-[5/4]',
-  },
-  {
-    order: 3,
-    label: 'Slot 3 — Right Banner',
-    ratioText: '5:4',
-    sizeHint: '1000 × 800 px',
-    aspectRatio: 5 / 4,
-    targetWidth: 1000,
-    gridClass: 'aspect-square sm:aspect-[5/4]',
+    label: 'Slot 2 — Right Banner',
+    ratioText: '16:10',
+    sizeHint: '1280 × 800 px',
+    aspectRatio: 16 / 10,
+    targetWidth: 1280,
+    gridClass: 'flex-1 min-w-0 aspect-[4/3] sm:aspect-[16/10]',
   },
 ];
 
 const BENTO_SLOTS = [
   {
     order: 1,
-    label: 'Slot 1 — Big Hero Left',
-    ratioText: '16:10',
-    sizeHint: '1280 × 800 px',
-    aspectRatio: 16 / 10,
-    targetWidth: 1280,
-    gridClass: 'lg:col-span-8 lg:row-span-2 aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto h-full',
+    label: 'Slot 1 — Wider Left',
+    ratioText: '5:3',
+    sizeHint: '1500 × 900 px',
+    aspectRatio: 5 / 3,
+    targetWidth: 1500,
+    gridClass: 'flex-[2] h-full min-w-0',
   },
   {
     order: 2,
-    label: 'Slot 2 — Top Right',
-    ratioText: '16:10',
-    sizeHint: '960 × 600 px',
-    aspectRatio: 16 / 10,
-    targetWidth: 960,
-    gridClass: 'aspect-[4/3] lg:aspect-auto h-full',
-  },
-  {
-    order: 3,
-    label: 'Slot 3 — Bottom Right',
-    ratioText: '16:10',
-    sizeHint: '960 × 600 px',
-    aspectRatio: 16 / 10,
-    targetWidth: 960,
-    gridClass: 'aspect-[4/3] lg:aspect-auto h-full',
+    label: 'Slot 2 — Smaller Right',
+    ratioText: '4:5',
+    sizeHint: '800 × 1000 px',
+    aspectRatio: 4 / 5,
+    targetWidth: 800,
+    gridClass: 'flex-1 h-full min-w-0',
   },
 ];
 
@@ -521,18 +503,19 @@ export default function AdminBanners({ banners, onReload }) {
         </div>
       </section>
 
-      {/* 2. Exact Live Preview: 3 Equal Side-by-Side Banners (Above Best Sellers) */}
+      {/* 2. Exact Live Preview: 2 Equal Side-by-Side Banners (Above Best Sellers) */}
       <section className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3">
         <div>
           <h2 className="text-sm sm:text-base font-bold text-[#392063]">
-            2. Above Best Sellers — 3 Equal Banners Side by Side
+            2. Above Best Sellers — 2 Equal Horizontal Banners
           </h2>
           <p className="text-xs text-zinc-500">
-            Recommended proportion: <strong className="text-[#392063]">5:4 (1000 × 800 px)</strong> per card. Click any box below to choose an image &amp; crop.
+            Both boxes have the exact same width &amp; height. Recommended proportion:{' '}
+            <strong className="text-[#392063]">16:10 (1280 × 800 px)</strong> per banner.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
+        <div className="flex flex-row gap-2 sm:gap-4">
           {stripResolved.resolved.map((slot) => (
             <BentoSlotCard
               key={slot.order}
@@ -556,61 +539,39 @@ export default function AdminBanners({ banners, onReload }) {
         </div>
       </section>
 
-      {/* 3. Exact Live Bento Preview: Poster Bento Collage (Below Best Sellers) */}
+      {/* 3. Exact Live Preview: 2 Horizontal Banners — Wider Left + Smaller Right (Above Featured Gifts) */}
       <section className="bg-white border border-zinc-200 rounded-xl p-4 space-y-3">
         <div>
           <h2 className="text-sm sm:text-base font-bold text-[#392063]">
-            3. Below Best Sellers — 3-Box Bento Collage
+            3. Above Featured Gifts — 2 Horizontal Banners (Wider Left + Smaller Right)
           </h2>
           <p className="text-xs text-zinc-500">
-            Recommended proportions: <strong className="text-[#392063]">16:10 (1280 × 800 px)</strong> left &bull; <strong className="text-[#392063]">16:10 (960 × 600 px)</strong> right stack.
+            Recommended proportions: <strong className="text-[#392063]">5:3 (1500 × 900 px)</strong> left &bull;{' '}
+            <strong className="text-[#392063]">4:5 (800 × 1000 px)</strong> right.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-2 gap-2.5 sm:gap-4 lg:h-[360px]">
-          <BentoSlotCard
-            slot={bentoResolved.resolved[0]}
-            busy={saving}
-            onPickFile={() =>
-              triggerFilePicker({
-                placement: 'poster_bento',
-                order: 1,
-                label: `${bentoResolved.resolved[0].label} (${bentoResolved.resolved[0].ratioText} • ${bentoResolved.resolved[0].sizeHint})`,
-                aspectRatio: bentoResolved.resolved[0].aspectRatio,
-                targetWidth: bentoResolved.resolved[0].targetWidth,
-                existingBanner: bentoResolved.resolved[0].banner,
-              })
-            }
-            onToggleActive={toggleActive}
-            onDelete={handleDelete}
-            onEditLink={() =>
-              bentoResolved.resolved[0].banner &&
-              handleEditLink(bentoResolved.resolved[0].banner)
-            }
-          />
-
-          <div className="lg:col-span-4 lg:row-span-2 grid grid-cols-2 lg:grid-cols-1 lg:grid-rows-2 gap-2.5 sm:gap-4 h-full">
-            {bentoResolved.resolved.slice(1, 3).map((slot) => (
-              <BentoSlotCard
-                key={slot.order}
-                slot={slot}
-                busy={saving}
-                onPickFile={() =>
-                  triggerFilePicker({
-                    placement: 'poster_bento',
-                    order: slot.order,
-                    label: `${slot.label} (${slot.ratioText} • ${slot.sizeHint})`,
-                    aspectRatio: slot.aspectRatio,
-                    targetWidth: slot.targetWidth,
-                    existingBanner: slot.banner,
-                  })
-                }
-                onToggleActive={toggleActive}
-                onDelete={handleDelete}
-                onEditLink={() => slot.banner && handleEditLink(slot.banner)}
-              />
-            ))}
-          </div>
+        <div className="flex flex-row gap-2 sm:gap-4 h-[180px] sm:h-[280px] lg:h-[340px]">
+          {bentoResolved.resolved.map((slot) => (
+            <BentoSlotCard
+              key={slot.order}
+              slot={slot}
+              busy={saving}
+              onPickFile={() =>
+                triggerFilePicker({
+                  placement: 'poster_bento',
+                  order: slot.order,
+                  label: `${slot.label} (${slot.ratioText} • ${slot.sizeHint})`,
+                  aspectRatio: slot.aspectRatio,
+                  targetWidth: slot.targetWidth,
+                  existingBanner: slot.banner,
+                })
+              }
+              onToggleActive={toggleActive}
+              onDelete={handleDelete}
+              onEditLink={() => slot.banner && handleEditLink(slot.banner)}
+            />
+          ))}
         </div>
       </section>
 
