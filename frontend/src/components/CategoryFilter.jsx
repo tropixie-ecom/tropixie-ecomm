@@ -1,6 +1,7 @@
 import { LayoutGrid } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { optimizeImageUrl } from '../services/api';
+import SectionHeading from './SectionHeading';
 
 export default function CategoryFilter({ categories, products = [] }) {
   return (
@@ -44,6 +45,73 @@ export default function CategoryFilter({ categories, products = [] }) {
                 </span>
                 <span className="block text-[11px] text-zinc-500">
                   {count} {count === 1 ? 'gift' : 'gifts'}
+                </span>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+export function CategoryCardsSection({ categories, products = [] }) {
+  const topFive = (categories || []).slice(0, 5);
+  if (topFive.length === 0) return null;
+
+  return (
+    <section className="w-full bg-[#FFFBF5] border-b border-[#f0e6f3] px-3 sm:px-6 lg:px-10 py-7 sm:py-9">
+      <SectionHeading
+        title="Shop by Category"
+        action={
+          <Link
+            to="/shop"
+            className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-[#e7d6ec] text-xs font-bold text-[#A8358F] hover:bg-[#A8358F] hover:text-white transition-colors duration-200"
+          >
+            See all &rarr;
+          </Link>
+        }
+      />
+
+      {/* Only 5 categories styled with the exact same cute card look as ProductCard */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4 auto-rows-fr">
+        {topFive.map((cat) => {
+          const count = products.filter(
+            (p) => (p.category?._id || p.category) === cat._id
+          ).length;
+
+          return (
+            <Link
+              key={cat._id}
+              to={`/category/${cat.slug}`}
+              className="group h-full bg-white rounded-2xl border border-[#f0e6f3] overflow-hidden flex flex-col shadow-[0_2px_10px_rgba(57,32,99,0.05)] hover:border-[#A8358F]/35 transition-colors duration-200"
+            >
+              <div className="relative aspect-square bg-[#fdf8f3] w-full shrink-0 overflow-hidden flex items-center justify-center">
+                {cat.imageUrl ? (
+                  <img
+                    src={optimizeImageUrl(cat.imageUrl, 600)}
+                    alt={cat.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <LayoutGrid className="w-12 h-12 text-[#A3529F]/40" />
+                )}
+              </div>
+
+              <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+                <div className="space-y-1">
+                  <h3 className="text-xs sm:text-sm font-bold text-[#392063] line-clamp-2 leading-snug group-hover:text-[#A8358F]">
+                    {cat.name}
+                  </h3>
+                  <p className="text-[11px] text-zinc-500">
+                    {count} {count === 1 ? 'gift' : 'gifts'}
+                  </p>
+                </div>
+
+                <span className="w-full h-9 px-2 rounded-xl text-xs font-bold flex items-center justify-center bg-[#FAE51E] group-hover:bg-[#F79535] text-[#392063] transition-colors duration-200 whitespace-nowrap">
+                  Explore
                 </span>
               </div>
             </Link>

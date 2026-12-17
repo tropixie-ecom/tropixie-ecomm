@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import BannerCarousel from '../components/BannerCarousel';
 import CartDrawer from '../components/CartDrawer';
-import CategoryFilter from '../components/CategoryFilter';
+import CategoryFilter, { CategoryCardsSection } from '../components/CategoryFilter';
 import CustomerLoginModal from '../components/CustomerLoginModal';
 import Footer from '../components/Footer';
 import InstaSection from '../components/InstaSection';
@@ -157,11 +157,27 @@ export default function HomePage() {
           No gifts added yet.
         </div>
       ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5 auto-rows-fr">
-          {featuredProducts.map((product) => (
-            <ProductCard key={product._id} product={product} currency={currency} />
-          ))}
-        </div>
+        <>
+          {/* Max 3 rows: 2 cols x 3 rows (6) on mobile, 4 cols x 3 rows (12) on desktop */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5 auto-rows-fr">
+            {featuredProducts.slice(0, 12).map((product, idx) => (
+              <div key={product._id} className={idx >= 6 ? 'hidden lg:block h-full' : 'h-full'}>
+                <ProductCard product={product} currency={currency} />
+              </div>
+            ))}
+          </div>
+
+          {featuredProducts.length > 6 ? (
+            <div className={`mt-6 text-center ${featuredProducts.length <= 12 ? 'lg:hidden' : ''}`}>
+              <Link
+                to="/shop"
+                className="inline-flex items-center px-6 py-2.5 rounded-full bg-[#FFFBF5] border border-[#e7d6ec] text-xs font-bold text-[#392063] hover:border-[#A8358F] hover:text-[#A8358F] shadow-xs"
+              >
+                View All Gifts &rarr;
+              </Link>
+            </div>
+          ) : null}
+        </>
       )}
     </section>
   );
@@ -185,12 +201,16 @@ export default function HomePage() {
             {/* 2. Shop by Category */}
             <CategoryFilter categories={categories} products={products} />
 
-            {/* 3. Trending Gifts */}
+            {/* 3. Trending Gifts (max 3 rows) */}
             <TrendingSection
               products={trendingProducts}
               currency={currency}
               title="Trending Gifts"
               bgClass="bg-white"
+              limit={12}
+              mobileLimit={6}
+              moreLink="/shop?trending=true"
+              moreLabel="View All Trending"
               action={
                 <Link
                   to="/shop?trending=true"
@@ -204,12 +224,16 @@ export default function HomePage() {
             {/* 4. Styled Poster Grid #1 */}
             <PosterStripGrid posters={stripPosters} />
 
-            {/* 5. Best Sellers */}
+            {/* 5. Best Sellers (max 3 rows) */}
             <TrendingSection
               products={bestSellerProducts}
               currency={currency}
               title="Best Sellers"
               bgClass="bg-white"
+              limit={12}
+              mobileLimit={6}
+              moreLink="/shop?bestSeller=true"
+              moreLabel="View All Best Sellers"
               action={
                 <Link
                   to="/shop?bestSeller=true"
@@ -223,10 +247,13 @@ export default function HomePage() {
             {/* 6. Styled Poster Bento Grid #2 */}
             <PosterBentoGrid posters={bentoPosters} />
 
-            {/* 7. Featured Gifts */}
+            {/* 7. Featured Gifts (max 3 rows) */}
             {featuredProductsSection}
 
-            {/* 8. Shorts & Happy Customers */}
+            {/* 8. Lower Shop by Category (5 cards matching ProductCard style) */}
+            <CategoryCardsSection categories={categories} products={products} />
+
+            {/* 9. Shorts & Happy Customers */}
             <InstaSection posts={instaPosts} shopInstaUrl={settings?.instagramUrl} />
             <ReviewsSection reviews={reviews} />
           </>
