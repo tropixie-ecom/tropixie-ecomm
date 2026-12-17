@@ -1,4 +1,4 @@
-import { ArrowLeft, Heart, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Heart, SlidersHorizontal, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import CartDrawer from '../components/CartDrawer';
@@ -12,7 +12,7 @@ import { apiRequest, getEffectiveUnitPrice } from '../services/api';
 import { getStorefrontCache } from '../services/cache';
 import { searchProductsFuzzy } from '../utils/fuzzySearch';
 
-const INITIAL_VISIBLE = 16;
+const ITEMS_PER_PAGE = 28;
 
 function buildPricePresets(minPrice, maxPrice, currency) {
   if (!Number.isFinite(maxPrice) || maxPrice <= 0) return [];
@@ -64,7 +64,7 @@ export default function CategoryPage() {
   const [selectedPreset, setSelectedPreset] = useState('all');
   const [sliderMax, setSliderMax] = useState(null);
   const [priceOpen, setPriceOpen] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const filterRef = useRef(null);
 
@@ -88,7 +88,7 @@ export default function CategoryPage() {
 
   useEffect(() => {
     setSearchQuery(searchParams.get('q') || '');
-    setVisibleCount(INITIAL_VISIBLE);
+    setCurrentPage(1);
   }, [searchParams, slug]);
 
   useEffect(() => {
@@ -143,7 +143,7 @@ export default function CategoryPage() {
   useEffect(() => {
     setSelectedPreset('all');
     setSliderMax(null);
-    setVisibleCount(INITIAL_VISIBLE);
+    setCurrentPage(1);
   }, [slug]);
 
   const activePresetObj = useMemo(
@@ -215,8 +215,10 @@ export default function CategoryPage() {
     searchQuery,
   ]);
 
-  const displayedProducts = filteredProducts.slice(0, visibleCount);
-  const hasMore = filteredProducts.length > visibleCount;
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * ITEMS_PER_PAGE;
+  const displayedProducts = filteredProducts.slice(startIndex, startIndex + ITEMS_PER_PAGE);
   const hasCollectionQuery =
     initialSale || initialTrending || initialBestSeller || initialFeatured;
 
@@ -234,23 +236,29 @@ export default function CategoryPage() {
     ? 'Featured Gifts'
     : 'All Gifts';
 
+  function goToPage(pageNum) {
+    const clamped = Math.max(1, Math.min(totalPages, pageNum));
+    setCurrentPage(clamped);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function handleClearPrice() {
     setSelectedPreset('all');
     setSliderMax(null);
-    setVisibleCount(INITIAL_VISIBLE);
+    setCurrentPage(1);
   }
 
   function handlePresetClick(presetId) {
     setSelectedPreset(presetId);
     setSliderMax(null);
-    setVisibleCount(INITIAL_VISIBLE);
+    setCurrentPage(1);
   }
 
   function handleSliderChange(val) {
     const num = Number(val);
     setSelectedPreset('all');
     setSliderMax(num >= priceBounds.max ? null : num);
-    setVisibleCount(INITIAL_VISIBLE);
+    setCurrentPage(1);
   }
 
   return (
@@ -261,7 +269,7 @@ export default function CategoryPage() {
         searchQuery={searchQuery}
         onSearchChange={(val) => {
           setSearchQuery(val);
-          setVisibleCount(INITIAL_VISIBLE);
+          setCurrentPage(1);
         }}
       />
 
@@ -457,15 +465,58 @@ export default function CategoryPage() {
               ))}
             </div>
 
-            {hasMore ? (
-              <div className="text-center pt-2">
-                <button
-                  type="button"
-                  onClick={() => setVisibleCount((prev) => prev + INITIAL_VISIBLE)}
-                  className="px-7 py-2.5 rounded-full bg-white border border-[#e7d6ec] hover:border-[#A8358F] hover:text-[#A8358F] text-xs font-bold text-[#392063] shadow-xs"
+            {totalPages > 1 ? (
+              <div className="pt-4 space-y-2.5 text-center">
+                <nav
+                  aria-label="Product pages"
+                  className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2"
                 >
-                  Show More Gifts ({filteredProducts.length - visibleCount} left)
-                </button>
+                  <button
+                    type="button"
+                    disabled={safePage <= 1}
+                    onClick={() => goToPage(safePage - 1)}
+                    className="h-10 px-3.5 rounded-full bg-white border border-[#e7d6ec] text-xs font-bold text-[#392063] hover:border-[#A8358F] hover:text-[#A8358F] inline-flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none shadow-xs"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    <span>Prev</span>
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, idx) => {
+                    const pageNum = idx + 1;
+                    const active = pageNum === safePage;
+                    return (
+                      <button
+                        key={pageNum}
+                        type="button"
+                        onClick={() => goToPage(pageNum)}
+                        aria-current={active ? 'page' : undefined}
+                        className={`w-10 h-10 rounded-full text-xs font-extrabold border transition-colors shadow-xs ${
+                          active
+                            ? 'bg-[#392063] text-[#FAE51E] border-[#392063]'
+                            : 'bg-white text-[#392063] border-[#e7d6ec] hover:border-[#A8358F] hover:text-[#A8358F]'
+                        }`}
+                      >
+                        {pageNum}
+                      </button>
+                    );
+                  })}
+
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages}
+                    onClick={() => goToPage(safePage + 1)}
+                    className="h-10 px-3.5 rounded-full bg-white border border-[#e7d6ec] text-xs font-bold text-[#392063] hover:border-[#A8358F] hover:text-[#A8358F] inline-flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none shadow-xs"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </nav>
+
+                <p className="text-xs text-zinc-500">
+                  Showing {startIndex + 1}&ndash;
+                  {Math.min(startIndex + ITEMS_PER_PAGE, filteredProducts.length)} of{' '}
+                  {filteredProducts.length} gifts &bull; Page {safePage} of {totalPages}
+                </p>
               </div>
             ) : null}
           </>
