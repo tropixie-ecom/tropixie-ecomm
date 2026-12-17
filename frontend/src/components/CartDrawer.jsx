@@ -7,6 +7,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useCustomer } from '../context/CustomerContext';
@@ -25,7 +26,53 @@ export default function CartDrawer({ settings }) {
   } = useCart();
   const { isLoggedIn, setIsLoginModalOpen } = useCustomer();
 
-  if (!isCartOpen) return null;
+  const [mounted, setMounted] = useState(isCartOpen);
+  const [visible, setVisible] = useState(false);
+
+  // Smooth open & close slide/fade animation (pure GPU transform + opacity)
+  useEffect(() => {
+    let rafId = null;
+    let rafId2 = null;
+    let closeTimer = null;
+
+    if (isCartOpen) {
+      setMounted(true);
+      rafId = requestAnimationFrame(() => {
+        rafId2 = requestAnimationFrame(() => {
+          setVisible(true);
+        });
+      });
+    } else {
+      setVisible(false);
+      closeTimer = setTimeout(() => {
+        setMounted(false);
+      }, 300);
+    }
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (rafId2) cancelAnimationFrame(rafId2);
+      if (closeTimer) clearTimeout(closeTimer);
+    };
+  }, [isCartOpen]);
+
+  // Close with Escape key & lock background scroll while cart is open
+  useEffect(() => {
+    if (!isCartOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    function handleKey(e) {
+      if (e.key === 'Escape') setIsCartOpen(false);
+    }
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [isCartOpen, setIsCartOpen]);
+
+  if (!mounted) return null;
 
   const currency = settings?.currencySymbol || '₹';
   const memberPct = isLoggedIn ? Number(settings?.memberDiscountPercent ?? 10) : 0;
@@ -46,14 +93,24 @@ export default function CartDrawer({ settings }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/60 flex justify-end"
+      aria-hidden={!isCartOpen}
+      className={`fixed inset-0 z-50 flex justify-end transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+        visible
+          ? 'bg-black/55 backdrop-blur-[2px] opacity-100 pointer-events-auto'
+          : 'bg-black/0 opacity-0 pointer-events-none'
+      }`}
       onClick={() => setIsCartOpen(false)}
     >
       <aside
-        className="w-full max-w-md bg-white h-full flex flex-col"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Shopping cart"
+        className={`w-full max-w-md bg-white h-full flex flex-col sm:rounded-l-3xl shadow-2xl transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none will-change-transform ${
+          visible ? 'translate-x-0' : 'translate-x-full'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-4 h-14 border-b border-zinc-200 flex items-center justify-between shrink-0">
+        <div className="px-4 h-15 border-b border-[#f0e6f3] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <ShoppingBag className="w-5 h-5 text-[#A8358F]" />
             <h2 className="font-bold text-base text-[#392063]">
@@ -64,9 +121,9 @@ export default function CartDrawer({ settings }) {
             type="button"
             onClick={() => setIsCartOpen(false)}
             aria-label="Close bag"
-            className="w-9 h-9 rounded-lg border border-zinc-200 flex items-center justify-center text-zinc-700"
+            className="w-9 h-9 rounded-full border border-[#f0e6f3] bg-[#FFFBF5] hover:border-[#A8358F] flex items-center justify-center text-[#392063] transition-colors"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
