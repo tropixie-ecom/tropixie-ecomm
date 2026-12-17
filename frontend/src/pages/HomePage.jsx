@@ -250,7 +250,7 @@ export default function HomePage() {
             {/* 7. Featured Gifts (max 3 rows) */}
             {featuredProductsSection}
 
-            {/* 8. Lower Shop by Category (5 cards matching ProductCard style) */}
+            {/* 8. Lower Shop by Category (6 cards matching ProductCard style) */}
             <CategoryCardsSection categories={categories} products={products} />
 
             {/* 9. Shorts & Happy Customers */}

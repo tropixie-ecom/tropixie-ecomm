@@ -2,7 +2,7 @@ import { Pencil, Plus, Star, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { apiRequest, optimizeImageUrl } from '../../services/api';
 
-const MAX_LOWER_SHOWCASE = 5;
+const MAX_LOWER_SHOWCASE = 6;
 
 export default function AdminCategories({ categories, onReload }) {
   const [name, setName] = useState('');
@@ -191,7 +191,7 @@ export default function AdminCategories({ categories, onReload }) {
               Store Categories ({categories.length})
             </h3>
             <p className="text-xs text-zinc-500">
-              Tap <strong>Lower 5</strong> on up to 5 categories to choose which cards appear in
+              Tap <strong>Lower 6</strong> on up to 6 categories to choose which cards appear in
               the lower &ldquo;Shop by Category&rdquo; section on the homepage.
             </p>
           </div>
@@ -236,7 +236,7 @@ export default function AdminCategories({ categories, onReload }) {
                   <Star
                     className={`w-3 h-3 ${cat.showInLowerShowcase ? 'fill-[#FAE51E]' : ''}`}
                   />
-                  <span>{cat.showInLowerShowcase ? 'Lower 5 ✓' : 'Lower 5'}</span>
+                  <span>{cat.showInLowerShowcase ? 'Lower 6 ✓' : 'Lower 6'}</span>
                 </button>
                 <button
                   type="button"

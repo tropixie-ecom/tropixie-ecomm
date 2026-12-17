@@ -66,7 +66,7 @@ export default function Footer({ settings, categories }) {
   }, [categories]);
 
   return (
-    <footer className="mt-10 bg-[#111111] text-zinc-300 border-t-4 border-[#FAE51E] pb-16 md:pb-0">
+    <footer className="mt-10 bg-[#111111] text-zinc-300 border-t-4 border-[#FAE51E]">
       <div className="w-full px-4 sm:px-6 lg:px-10 py-9 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Brand Column: Centered on mobile, Left-aligned on desktop */}
         <div className="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left space-y-3">
@@ -129,14 +129,22 @@ export default function Footer({ settings, categories }) {
           </div>
         </div>
 
-        {/* Navigation & Policy Columns: Clean 2-col Grid on Mobile, 3-col on Tablet/Desktop */}
-        <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-6 sm:gap-8">
-          {/* Major Categories */}
-          <div className="space-y-2.5">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#FAE51E]">
-              Major Categories
-            </h3>
-            <ul className="space-y-1.5 text-xs">
+        {/* Navigation & Policy Columns: Perfectly balanced grid on mobile & desktop */}
+        <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-6 sm:gap-8">
+          {/* Major Categories: Full-width 2x3 grid on mobile, single column on tablet/desktop */}
+          <div className="col-span-2 sm:col-span-1 space-y-2.5 pb-5 border-b border-white/10 sm:pb-0 sm:border-b-0">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#FAE51E]">
+                Major Categories
+              </h3>
+              <Link
+                to="/shop"
+                className="sm:hidden text-[11px] font-semibold text-[#F79535] hover:text-[#FAE51E]"
+              >
+                All &rarr;
+              </Link>
+            </div>
+            <ul className="grid grid-cols-2 sm:grid-cols-1 gap-x-4 gap-y-1.5 text-xs">
               {majorCategories.map((cat) => (
                 <li key={cat._id || cat.slug}>
                   <Link
@@ -147,23 +155,20 @@ export default function Footer({ settings, categories }) {
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link
-                  to="/shop"
-                  className="text-[#F79535] hover:text-[#FAE51E] font-semibold inline-block py-0.5"
-                >
-                  All Gifts &rarr;
-                </Link>
-              </li>
             </ul>
           </div>
 
-          {/* Explore & Account */}
+          {/* Explore Store (4 balanced items matching Policies height) */}
           <div className="space-y-2.5">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#FAE51E]">
               Explore Store
             </h3>
             <ul className="space-y-1.5 text-xs">
+              <li>
+                <Link to="/" className="text-zinc-400 hover:text-[#FAE51E] inline-block py-0.5">
+                  Home
+                </Link>
+              </li>
               <li>
                 <Link to="/shop" className="text-zinc-400 hover:text-[#FAE51E] inline-block py-0.5">
                   Shop All Gifts
@@ -188,12 +193,12 @@ export default function Footer({ settings, categories }) {
             </ul>
           </div>
 
-          {/* Store Policies (Spans 2 cols in mobile grid with internal 2-col grid for clean balance) */}
-          <div className="col-span-2 sm:col-span-1 space-y-2.5 pt-2 border-t border-white/10 sm:pt-0 sm:border-t-0">
+          {/* Store Policies (4 balanced items aligned cleanly beside Explore Store) */}
+          <div className="space-y-2.5">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#FAE51E]">
               Policies &amp; Help
             </h3>
-            <ul className="grid grid-cols-2 sm:grid-cols-1 gap-x-4 gap-y-1.5 text-xs">
+            <ul className="space-y-1.5 text-xs">
               <li>
                 <Link
                   to="/privacy-policy"

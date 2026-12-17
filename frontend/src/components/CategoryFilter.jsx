@@ -57,7 +57,7 @@ export default function CategoryFilter({ categories, products = [] }) {
 
 export function CategoryCardsSection({ categories, products = [] }) {
   const picked = (categories || []).filter((c) => Boolean(c.showInLowerShowcase));
-  const displayCats = (picked.length > 0 ? picked : categories || []).slice(0, 5);
+  const displayCats = (picked.length > 0 ? picked : categories || []).slice(0, 6);
   if (displayCats.length === 0) return null;
 
   return (
@@ -74,8 +74,8 @@ export function CategoryCardsSection({ categories, products = [] }) {
         }
       />
 
-      {/* Up to 5 admin-selected categories styled with the exact same cute card look as ProductCard */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4 auto-rows-fr">
+      {/* Up to 6 admin-selected categories styled with the exact same cute card look as ProductCard */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-4 auto-rows-fr">
         {displayCats.map((cat) => {
           const count = products.filter(
             (p) => (p.category?._id || p.category) === cat._id
