@@ -32,3 +32,30 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Smooth repeating horizontal ticker for top golden announcement bar */
+@keyframes tropixie-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.tropixie-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: tropixie-marquee 26s linear infinite;
+}
+
+.tropixie-marquee-wrap:hover .tropixie-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tropixie-marquee-track {
+    animation: none;
+  }
+}

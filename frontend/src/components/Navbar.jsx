@@ -15,32 +15,7 @@ import { useCart } from '../context/CartContext';
 import { useCustomer } from '../context/CustomerContext';
 import { useWishlist } from '../context/WishlistContext';
 
-function WhatsAppIcon({ className = 'w-3.5 h-3.5' }) {
-  return (
-    <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" className={className}>
-      <path d="M16.004 2.667C8.64 2.667 2.667 8.64 2.667 16c0 2.348.613 4.642 1.778 6.663L2.55 29.59l7.106-1.863A13.28 13.28 0 0 0 16.004 29.333C23.368 29.333 29.333 23.36 29.333 16S23.368 2.667 16.004 2.667Zm0 24.426a11.05 11.05 0 0 1-5.636-1.545l-.404-.24-4.217 1.106 1.125-4.11-.263-.42A11.05 11.05 0 0 1 4.91 16c0-6.118 4.977-11.094 11.094-11.094 6.118 0 11.094 4.976 11.094 11.094 0 6.117-4.976 11.093-11.094 11.093Zm6.086-8.308c-.334-.167-1.974-.974-2.28-1.086-.306-.111-.528-.167-.751.167-.223.334-.862 1.086-1.057 1.309-.195.222-.39.25-.723.083-.334-.167-1.409-.519-2.683-1.655-.992-.885-1.662-1.978-1.856-2.312-.195-.334-.021-.514.146-.68.15-.15.334-.39.501-.584.167-.195.223-.334.334-.557.111-.223.056-.418-.028-.584-.083-.167-.751-1.81-1.03-2.478-.271-.651-.546-.563-.751-.573l-.64-.011c-.223 0-.584.083-.89.417-.306.334-1.169 1.142-1.169 2.784 0 1.643 1.197 3.23 1.364 3.452.167.223 2.355 3.596 5.706 5.043.797.344 1.42.55 1.905.704.8.254 1.529.218 2.104.132.642-.096 1.974-.807 2.252-1.587.279-.78.279-1.448.195-1.587-.083-.139-.306-.222-.64-.389Z" />
-    </svg>
-  );
-}
-
-function InstagramIcon({ className = 'w-3.5 h-3.5' }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.1"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-    </svg>
-  );
-}
+const MARQUEE_DOT_COLORS = ['#A8358F', '#F16526', '#354B9F', '#179BBF'];
 
 function formatCustomerName(name, email) {
   const cleanName = String(name || '').trim();
@@ -102,7 +77,6 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
   }, [profileMenuOpen]);
 
   const memberPct = Number(settings?.memberDiscountPercent ?? 10);
-  const waNum = String(settings?.whatsappNumber || '918436601135').replace(/[^\d]/g, '');
 
   function handleSearchSubmit(e) {
     e.preventDefault();
@@ -116,37 +90,29 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
 
   return (
     <header className="sticky top-0 z-40 w-full bg-[#111111] border-b border-zinc-800 shadow-sm">
-      {/* Golden Top Information Bar (Admin Announcement + Insta & WhatsApp logos) */}
+      {/* Golden Rolling Announcement Marquee Bar */}
       {settings?.isAnnouncementActive && settings?.announcementText ? (
-        <div className="bg-gradient-to-r from-[#F79535] via-[#FAE51E] to-[#F79535] text-[#111111]">
-          <div className="w-full px-3 sm:px-6 lg:px-10 h-7 sm:h-8 flex items-center justify-between gap-3 text-[11px] sm:text-xs font-bold">
-            <span className="truncate">{settings.announcementText}</span>
-            <div className="flex items-center gap-2.5 shrink-0">
-              {settings?.instagramUrl ? (
-                <a
-                  href={settings.instagramUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Instagram"
-                  title="Instagram"
-                  className="text-[#111111] hover:opacity-75 flex items-center"
-                >
-                  <InstagramIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                </a>
-              ) : null}
-              {waNum ? (
-                <a
-                  href={`https://wa.me/${waNum}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="WhatsApp"
-                  title="WhatsApp"
-                  className="text-[#111111] hover:opacity-75 flex items-center"
-                >
-                  <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                </a>
-              ) : null}
-            </div>
+        <div className="tropixie-marquee-wrap bg-gradient-to-r from-[#FBEB59] via-[#FAE51E] to-[#F79535] border-b border-[#F16526]/25 overflow-hidden h-7 sm:h-8 flex items-center">
+          <div className="tropixie-marquee-track text-[11px] sm:text-xs font-extrabold tracking-wide text-[#392063]">
+            {[0, 1].map((dupIdx) => (
+              <div
+                key={dupIdx}
+                aria-hidden={dupIdx === 1 ? 'true' : undefined}
+                className="flex items-center shrink-0"
+              >
+                {[0, 1, 2, 3].map((i) => (
+                  <span key={i} className="inline-flex items-center whitespace-nowrap">
+                    <span className="px-4 sm:px-6">{settings.announcementText}</span>
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{
+                        backgroundColor: MARQUEE_DOT_COLORS[i % MARQUEE_DOT_COLORS.length],
+                      }}
+                    />
+                  </span>
+                ))}
+              </div>
+            ))}
           </div>
         </div>
       ) : null}
@@ -208,16 +174,16 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
                     onClick={() => setProfileMenuOpen((prev) => !prev)}
                     aria-expanded={profileMenuOpen}
                     aria-label="Customer account menu"
-                    className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-2 sm:px-3.5 rounded-full bg-white/10 border border-[#FAE51E]/60 hover:border-[#FAE51E] text-white text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 h-10 sm:h-11 px-2.5 sm:px-4 rounded-full bg-gradient-to-r from-[#FBEB59] via-[#FAE51E] to-[#F79535] border border-[#FAE51E] text-[#392063] text-xs font-extrabold shadow-[0_2px_10px_rgba(250,229,30,0.28)] hover:brightness-105"
                   >
-                    <span className="w-6 h-6 rounded-full bg-[#FAE51E] text-[#111111] text-[10px] font-extrabold flex items-center justify-center shrink-0 sm:hidden">
+                    <span className="w-6 h-6 rounded-full bg-[#392063] text-[#FAE51E] text-[10px] font-extrabold flex items-center justify-center shrink-0 sm:hidden">
                       {display.mobileInitials}
                     </span>
-                    <User className="hidden sm:block w-3.5 h-3.5 text-[#FAE51E] shrink-0" />
-                    <span className="hidden sm:inline max-w-[130px] truncate font-bold">
+                    <User className="hidden sm:block w-3.5 h-3.5 text-[#392063] shrink-0" />
+                    <span className="hidden sm:inline max-w-[130px] truncate">
                       {display.desktopLabel}
                     </span>
-                    <ChevronDown className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
+                    <ChevronDown className="w-3.5 h-3.5 text-[#392063] shrink-0" />
                   </button>
 
                   {profileMenuOpen ? (
@@ -282,9 +248,9 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
             <button
               type="button"
               onClick={() => setIsLoginModalOpen(true)}
-              className="h-9 sm:h-10 px-2.5 sm:px-4 rounded-full border border-white/20 hover:border-[#FAE51E] bg-white/10 text-white text-xs font-semibold flex items-center gap-1.5"
+              className="h-10 sm:h-11 px-3 sm:px-4 rounded-full border border-[#FAE51E] bg-gradient-to-r from-[#FBEB59] via-[#FAE51E] to-[#F79535] text-[#392063] text-xs font-extrabold shadow-[0_2px_10px_rgba(250,229,30,0.28)] hover:brightness-105 flex items-center gap-1.5"
             >
-              <User className="w-3.5 h-3.5 text-[#FAE51E] shrink-0" />
+              <User className="w-3.5 h-3.5 text-[#392063] shrink-0" />
               <span className="hidden sm:inline">
                 {memberPct > 0 ? `Sign in (${memberPct}% Off)` : 'Sign in'}
               </span>
