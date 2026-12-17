@@ -9,11 +9,14 @@ import {
   User,
   X,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useCustomer } from '../context/CustomerContext';
 import { useWishlist } from '../context/WishlistContext';
+import { apiRequest, optimizeImageUrl } from '../services/api';
+import { getStorefrontCache } from '../services/cache';
+import { searchProductsFuzzy } from '../utils/fuzzySearch';
 
 const MARQUEE_DOT_COLORS = ['#A8358F', '#F16526', '#354B9F', '#179BBF'];
 
@@ -51,12 +54,60 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
 
   const [showSearch, setShowSearch] = useState(false);
   const [localQuery, setLocalQuery] = useState(searchQuery || '');
+  const [catalogProducts, setCatalogProducts] = useState(
+    () => getStorefrontCache()?.data?.products || []
+  );
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileRef = useRef(null);
+  const searchAreaRef = useRef(null);
 
   useEffect(() => {
     setLocalQuery(searchQuery || '');
   }, [searchQuery]);
+
+  // Lazily ensure catalog products are available for instant search popup suggestions
+  useEffect(() => {
+    if (!showSearch) return;
+    const cached = getStorefrontCache()?.data?.products;
+    if (Array.isArray(cached) && cached.length > 0) {
+      setCatalogProducts(cached);
+      return;
+    }
+    if (catalogProducts.length > 0) return;
+    let active = true;
+    apiRequest('/products')
+      .then((data) => {
+        if (active && Array.isArray(data)) setCatalogProducts(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [showSearch, catalogProducts.length]);
+
+  // Close search bar & popup when clicking outside or pressing Escape
+  useEffect(() => {
+    if (!showSearch) return undefined;
+    function handleOutside(e) {
+      if (searchAreaRef.current && !searchAreaRef.current.contains(e.target)) {
+        setShowSearch(false);
+      }
+    }
+    function handleKey(e) {
+      if (e.key === 'Escape') setShowSearch(false);
+    }
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [showSearch]);
+
+  const liveSuggestions = useMemo(() => {
+    if (!localQuery.trim()) return [];
+    return searchProductsFuzzy(catalogProducts, localQuery, { limit: 3 });
+  }, [catalogProducts, localQuery]);
 
   useEffect(() => {
     if (!profileMenuOpen) return undefined;
@@ -275,30 +326,73 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
         </div>
       </div>
 
-      {/* Click-to-Reveal Search Bar */}
+      {/* Click-to-Reveal Search Bar with Live Top-3 Typo-Tolerant Popup */}
       {showSearch ? (
-        <div className="bg-[#1a1a1a] border-t border-zinc-800 px-3 sm:px-6 lg:px-10 py-3">
-          <form onSubmit={handleSearchSubmit} className="max-w-3xl mx-auto flex items-center gap-2">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
-                autoFocus
-                value={localQuery}
-                onChange={(e) => {
-                  setLocalQuery(e.target.value);
-                  if (onSearchChange) onSearchChange(e.target.value);
-                }}
-                placeholder="Search gifts, hampers, mugs, LED frames, or item ID..."
-                className="w-full pl-10 pr-4 py-2 text-sm bg-white border border-zinc-300 rounded-lg text-[#392063] focus:outline-none focus:border-[#FAE51E]"
-              />
+        <div
+          ref={searchAreaRef}
+          className="bg-[#1a1a1a] border-t border-zinc-800 px-3 sm:px-6 lg:px-10 py-3"
+        >
+          <form onSubmit={handleSearchSubmit} className="max-w-3xl mx-auto relative">
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  autoFocus
+                  value={localQuery}
+                  onChange={(e) => {
+                    setLocalQuery(e.target.value);
+                    if (onSearchChange) onSearchChange(e.target.value);
+                  }}
+                  placeholder="Search gifts, hampers, mugs, candles, or item ID..."
+                  className="w-full pl-10 pr-4 py-2 text-sm bg-white border border-zinc-300 rounded-xl text-[#392063] focus:outline-none focus:border-[#FAE51E]"
+                />
+              </div>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-xl bg-[#FAE51E] hover:bg-[#F79535] text-[#111111] text-xs sm:text-sm font-extrabold shrink-0"
+              >
+                Search
+              </button>
             </div>
-            <button
-              type="submit"
-              className="px-4 py-2 rounded-lg bg-[#FAE51E] hover:bg-[#F79535] text-[#111111] text-xs sm:text-sm font-extrabold"
-            >
-              Search
-            </button>
+
+            {/* Live Search Popup — Only 3 Closest Matching Items (Image + Name) */}
+            {localQuery.trim().length > 0 ? (
+              <div className="absolute left-0 right-0 top-full mt-2 bg-white border border-[#f0e6f3] rounded-2xl shadow-2xl overflow-hidden z-50">
+                {liveSuggestions.length === 0 ? (
+                  <p className="px-4 py-4 text-xs sm:text-sm text-zinc-500 text-center">
+                    No matching gifts found for &ldquo;{localQuery.trim()}&rdquo;
+                  </p>
+                ) : (
+                  <div className="divide-y divide-[#f5edf8]">
+                    {liveSuggestions.map((prod) => (
+                      <Link
+                        key={prod._id}
+                        to={`/product/${prod._id}`}
+                        onClick={() => setShowSearch(false)}
+                        className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-[#FFFBF5] transition-colors"
+                      >
+                        <img
+                          src={optimizeImageUrl(prod.imageUrl, 120)}
+                          alt={prod.title}
+                          className="w-12 h-12 rounded-xl object-cover bg-[#fdf6ee] border border-[#f0e6f3] shrink-0"
+                        />
+                        <span className="text-sm font-bold text-[#392063] line-clamp-1">
+                          {prod.title}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  className="w-full px-4 py-2.5 bg-[#FFFBF5] border-t border-[#f0e6f3] text-xs font-bold text-[#A8358F] hover:text-[#392063] text-center"
+                >
+                  See all results for &ldquo;{localQuery.trim()}&rdquo; &rarr;
+                </button>
+              </div>
+            ) : null}
           </form>
         </div>
       ) : null}

@@ -10,6 +10,7 @@ import { ProductGridSkeleton } from '../components/StoreSkeletons';
 import WishlistDrawer from '../components/WishlistDrawer';
 import { apiRequest, getEffectiveUnitPrice } from '../services/api';
 import { getStorefrontCache } from '../services/cache';
+import { searchProductsFuzzy } from '../utils/fuzzySearch';
 
 const INITIAL_VISIBLE = 16;
 
@@ -169,8 +170,7 @@ export default function CategoryPage() {
     : 'top-[72px] sm:top-[88px] lg:top-[104px]';
 
   const filteredProducts = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return products.filter((p) => {
+    const baseList = products.filter((p) => {
       if (slug && activeCategory) {
         const catId = p.category?._id || p.category;
         if (catId !== activeCategory._id) return false;
@@ -195,15 +195,11 @@ export default function CategoryPage() {
         }
       }
 
-      if (q) {
-        const hay = `${p.title} ${p.itemCode || ''} ${p.description} ${p.size} ${(
-          p.sizes || []
-        ).join(' ')}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-
       return true;
     });
+
+    if (!searchQuery.trim()) return baseList;
+    return searchProductsFuzzy(baseList, searchQuery);
   }, [
     products,
     slug,
