@@ -60,7 +60,7 @@ export default function BannerCarousel({ banners }) {
   }
 
   return (
-    <section className="w-full pt-2.5 sm:pt-3.5 bg-white">
+    <section className="w-full">
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
