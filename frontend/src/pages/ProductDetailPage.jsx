@@ -221,7 +221,7 @@ export default function ProductDetailPage() {
     return (
       <div className="min-h-screen bg-[#FFFBF5] flex flex-col">
         <Navbar settings={settings} searchQuery="" onSearchChange={() => {}} />
-        <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-6">
+        <main className="flex-1 w-full px-3 sm:px-6 lg:px-10 py-6">
           <ProductDetailSkeleton />
         </main>
         <Footer settings={settings} />
@@ -336,7 +336,7 @@ export default function ProductDetailPage() {
     <div className="min-h-screen bg-[#FFFBF5] flex flex-col overflow-x-clip">
       <Navbar settings={settings} searchQuery="" onSearchChange={() => {}} />
 
-      <main className="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-8">
+      <main className="flex-1 w-full px-3 sm:px-6 lg:px-10 py-5 sm:py-8 space-y-7">
         {/* Simple Cute Back Row */}
         <div className="flex items-center justify-between gap-3">
           <Link
@@ -364,10 +364,10 @@ export default function ProductDetailPage() {
 
         {/* Main Cute Gift Showcase Card */}
         <div className="bg-white border border-[#f0e6f3] rounded-[28px] p-4 sm:p-7 lg:p-9 shadow-[0_8px_30px_rgba(57,32,99,0.06)]">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-9 items-start">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-10 items-start">
             {/* Soft Centered Photo Showcase (Thumbnails sit gently underneath) */}
-            <div className="md:col-span-6 space-y-3">
-              <div className="relative aspect-square w-full bg-[#fdf6ee] rounded-[24px] overflow-hidden border border-[#f0e6f3]">
+            <div className="md:col-span-5 space-y-3">
+              <div className="relative aspect-square max-h-[520px] w-full mx-auto bg-[#fdf6ee] rounded-[24px] overflow-hidden border border-[#f0e6f3]">
                 <img
                   src={optimizeImageUrl(activeImage || product.imageUrl, 1000)}
                   alt={product.title}
@@ -429,7 +429,7 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Warm, Simple Gift Story & Buttons */}
-            <div className="md:col-span-6 flex flex-col gap-4">
+            <div className="md:col-span-7 flex flex-col gap-4">
               {product.category?.name ? (
                 <Link
                   to={`/category/${product.category.slug}`}
