@@ -1,6 +1,5 @@
-import { ArrowRight, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { optimizeImageUrl } from '../services/api';
 import SectionHeading from './SectionHeading';
 
@@ -9,7 +8,7 @@ export default function ReviewsSection({ reviews }) {
 
   if (!reviews || reviews.length === 0) return null;
 
-  const previewReviews = reviews.slice(0, 4);
+  const previewReviews = reviews.slice(0, 8);
 
   return (
     <section className="w-full bg-white px-3 sm:px-6 lg:px-10 py-7 sm:py-9">
@@ -18,7 +17,7 @@ export default function ReviewsSection({ reviews }) {
         subtitle="Real WhatsApp reviews — tap any photo to zoom"
       />
 
-      {/* 2x2 on mobile, 4 sideways on desktop */}
+      {/* Up to 8 customer reviews (2x4 on mobile, 4x2 on desktop) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5 auto-rows-fr">
         {previewReviews.map((review) => (
           <button
@@ -50,16 +49,6 @@ export default function ReviewsSection({ reviews }) {
             )}
           </button>
         ))}
-      </div>
-
-      <div className="mt-6 text-center">
-        <Link
-          to="/reviews"
-          className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full border border-[#e7d6ec] bg-[#FFFBF5] hover:border-[#A8358F] hover:text-[#A8358F] text-xs font-bold text-[#392063] shadow-xs"
-        >
-          <span>See More Reviews</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
       </div>
 
       {/* Tap-to-zoom screenshot lightbox */}

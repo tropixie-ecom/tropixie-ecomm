@@ -171,22 +171,6 @@ export default function Footer({ settings, categories }) {
               </li>
               <li>
                 <Link
-                  to="/shorts"
-                  className="text-zinc-400 hover:text-[#FAE51E] inline-block py-0.5"
-                >
-                  Gift Shorts
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/reviews"
-                  className="text-zinc-400 hover:text-[#FAE51E] inline-block py-0.5"
-                >
-                  Customer Reviews
-                </Link>
-              </li>
-              <li>
-                <Link
                   to="/orders"
                   className="text-zinc-400 hover:text-[#FAE51E] inline-block py-0.5"
                 >

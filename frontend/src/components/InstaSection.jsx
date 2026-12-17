@@ -1,6 +1,4 @@
-import { ArrowRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { parseShortMedia } from '../utils/reelMedia';
 import ReelCard from './ReelCard';
 import ReelPlayerModal from './ReelPlayerModal';
@@ -25,21 +23,11 @@ export default function InstaSection({ posts }) {
         subtitle="Tap any video to watch with sound"
       />
 
-      {/* 2x2 on mobile, 4 sideways on desktop */}
+      {/* Only 4 Shorts shown (2x2 on mobile, 4 in a row on desktop) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5 auto-rows-fr">
         {previewPosts.map((post) => (
           <ReelCard key={post._id} post={post} onPlay={setActivePost} />
         ))}
-      </div>
-
-      <div className="mt-6 text-center">
-        <Link
-          to="/shorts"
-          className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full border border-[#e7d6ec] bg-white hover:border-[#A8358F] hover:text-[#A8358F] text-xs font-bold text-[#392063] shadow-xs"
-        >
-          <span>See All Shorts</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
       </div>
 
       <ReelPlayerModal post={activePost} onClose={() => setActivePost(null)} />

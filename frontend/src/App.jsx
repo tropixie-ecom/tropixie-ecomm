@@ -11,8 +11,6 @@ import InvoicePage from './pages/InvoicePage';
 import MyOrdersPage from './pages/MyOrdersPage';
 import PolicyPage from './pages/PolicyPage';
 import ProductDetailPage from './pages/ProductDetailPage';
-import ReelsPage from './pages/ReelsPage';
-import ReviewsPage from './pages/ReviewsPage';
 
 export default function App() {
   return (
@@ -25,9 +23,6 @@ export default function App() {
               <Route path="/shop" element={<CategoryPage />} />
               <Route path="/category/:slug" element={<CategoryPage />} />
               <Route path="/product/:id" element={<ProductDetailPage />} />
-              <Route path="/shorts" element={<ReelsPage />} />
-              <Route path="/reels" element={<Navigate to="/shorts" replace />} />
-              <Route path="/reviews" element={<ReviewsPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/orders" element={<MyOrdersPage />} />
               <Route path="/privacy-policy" element={<PolicyPage type="privacy" />} />
