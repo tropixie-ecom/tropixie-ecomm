@@ -26,17 +26,17 @@ export default function ReviewsSection({ reviews }) {
             onClick={() => setActiveReview(review)}
             className="h-full bg-white rounded-2xl border border-[#f0e6f3] overflow-hidden text-left flex flex-col shadow-[0_2px_10px_rgba(57,32,99,0.05)] hover:border-[#A8358F]/35"
           >
-            <div className="aspect-[3/4] bg-[#fdf8f3] w-full">
+            <div className="relative aspect-[3/4] bg-[#fdf8f3] w-full shrink-0 overflow-hidden">
               <img
                 src={optimizeImageUrl(review.imageUrl, 600)}
                 alt={review.customerName ? `Review from ${review.customerName}` : 'WhatsApp review'}
                 loading="lazy"
                 decoding="async"
-                className="w-full h-full object-cover"
+                className="absolute inset-0 w-full h-full object-cover"
               />
             </div>
             {(review.customerName || review.note) && (
-              <div className="p-2.5 sm:p-3 flex-1">
+              <div className="p-2.5 sm:p-3 flex-1 min-h-[64px]">
                 {review.customerName ? (
                   <p className="text-xs font-bold text-[#392063] truncate">
                     {review.customerName}
