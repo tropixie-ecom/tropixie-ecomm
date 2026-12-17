@@ -170,7 +170,7 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
             onClick={() => setShowSearch((prev) => !prev)}
             aria-label="Search store"
             title="Search"
-            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg border flex items-center justify-center ${
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center ${
               showSearch
                 ? 'bg-[#FAE51E] border-[#FAE51E] text-[#111111]'
                 : 'bg-white/10 border-white/15 text-white hover:border-[#FAE51E] hover:text-[#FAE51E]'
@@ -185,7 +185,7 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
             onClick={() => setIsWishlistOpen(true)}
             aria-label="Open wishlist"
             title="Wishlist"
-            className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-white/15 bg-white/10 text-white hover:border-[#FAE51E] flex items-center justify-center"
+            className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-white/15 bg-white/10 text-white hover:border-[#FAE51E] flex items-center justify-center"
           >
             <Heart
               className={`w-4 h-4 ${wishlistCount > 0 ? 'fill-[#FAE51E] text-[#FAE51E]' : ''}`}
@@ -208,7 +208,7 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
                     onClick={() => setProfileMenuOpen((prev) => !prev)}
                     aria-expanded={profileMenuOpen}
                     aria-label="Customer account menu"
-                    className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-2 sm:px-3 rounded-lg bg-white/10 border border-[#FAE51E]/60 hover:border-[#FAE51E] text-white text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-2 sm:px-3.5 rounded-full bg-white/10 border border-[#FAE51E]/60 hover:border-[#FAE51E] text-white text-xs font-semibold"
                   >
                     <span className="w-6 h-6 rounded-full bg-[#FAE51E] text-[#111111] text-[10px] font-extrabold flex items-center justify-center shrink-0 sm:hidden">
                       {display.mobileInitials}
@@ -282,7 +282,7 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
             <button
               type="button"
               onClick={() => setIsLoginModalOpen(true)}
-              className="h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-lg border border-white/20 hover:border-[#FAE51E] bg-white/10 text-white text-xs font-semibold flex items-center gap-1.5"
+              className="h-9 sm:h-10 px-2.5 sm:px-4 rounded-full border border-white/20 hover:border-[#FAE51E] bg-white/10 text-white text-xs font-semibold flex items-center gap-1.5"
             >
               <User className="w-3.5 h-3.5 text-[#FAE51E] shrink-0" />
               <span className="hidden sm:inline">
@@ -297,7 +297,7 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
             onClick={() => setIsCartOpen(true)}
             aria-label="Open cart"
             title="Shopping Cart"
-            className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-white/15 bg-white/10 text-white hover:border-[#FAE51E] flex items-center justify-center"
+            className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-white/15 bg-white/10 text-white hover:border-[#FAE51E] flex items-center justify-center"
           >
             <ShoppingBag className={`w-4 h-4 ${totalCount > 0 ? 'text-[#FAE51E]' : ''}`} />
             {totalCount > 0 ? (

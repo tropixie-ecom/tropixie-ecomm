@@ -1,6 +1,5 @@
 import {
   ArrowLeft,
-  ArrowLeftRight,
   Check,
   Copy,
   Heart,
@@ -20,7 +19,6 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import CartDrawer from '../components/CartDrawer';
-import CompareModal from '../components/CompareModal';
 import CustomerLoginModal from '../components/CustomerLoginModal';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
@@ -57,7 +55,7 @@ export default function ProductDetailPage() {
   const navigate = useNavigate();
   const { items, addToCart, buyNow, updateQuantity } = useCart();
   const { customer, isLoggedIn, setIsLoginModalOpen } = useCustomer();
-  const { toggleWishlist, isWishlisted, toggleCompare, isCompared } = useWishlist();
+  const { toggleWishlist, isWishlisted } = useWishlist();
 
   const [product, setProduct] = useState(() => getProductCache(id)?.product || null);
   const [relatedProducts, setRelatedProducts] = useState(
@@ -265,7 +263,6 @@ export default function ProductDetailPage() {
   );
 
   const wishlisted = isWishlisted(product._id);
-  const compared = isCompared(product._id);
 
   function handleAddQtyToCart() {
     for (let i = 0; i < qtyToAdd; i += 1) {
@@ -333,7 +330,7 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#faf8f5] flex flex-col overflow-x-clip">
+    <div className="min-h-screen bg-[#FFFBF5] flex flex-col overflow-x-clip">
       <Navbar settings={settings} searchQuery="" onSearchChange={() => {}} />
 
       <main className="flex-1 w-full px-3 sm:px-6 lg:px-10 py-5 space-y-6">
@@ -363,8 +360,8 @@ export default function ProductDetailPage() {
           </span>
         </nav>
 
-        {/* Balanced 2-Column Product Section (Compact Image + Natural Top-to-Bottom Info) */}
-        <div className="bg-white border border-zinc-200 rounded-2xl p-4 sm:p-6 lg:p-8">
+        {/* Balanced 2-Column Product Section */}
+        <div className="bg-white border border-[#f0e6f3] rounded-3xl p-4 sm:p-6 lg:p-8 shadow-[0_2px_12px_rgba(57,32,99,0.04)]">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
             {/* Left Gallery (5 cols, capped height so it never stretches awkwardly) */}
             <div className="lg:col-span-5 flex flex-col-reverse sm:grid sm:grid-cols-[72px_1fr] gap-3">
@@ -433,11 +430,11 @@ export default function ProductDetailPage() {
                   </Link>
                 ) : null}
                 {product.itemCode ? (
-                  <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-zinc-100 text-[#392063] border border-zinc-200">
-                    ID: {product.itemCode}
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FFFBF5] text-zinc-500 border border-[#f0e6f3]">
+                    Code: {product.itemCode}
                   </span>
                 ) : null}
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-600">
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FFFBF5] text-zinc-600">
                   {isCustom ? 'Customized Gift' : 'Ready to Ship'}
                 </span>
               </div>
@@ -610,7 +607,7 @@ export default function ProductDetailPage() {
                     <button
                       type="button"
                       onClick={handleAddQtyToCart}
-                      className="h-11 px-6 rounded-lg bg-[#FAE51E] hover:bg-[#F79535] text-[#392063] font-extrabold text-xs uppercase tracking-wider"
+                      className="h-11 px-6 rounded-full bg-[#FAE51E] hover:bg-[#F79535] text-[#392063] font-bold text-sm transition-colors"
                     >
                       Add to Cart
                     </button>
@@ -623,7 +620,7 @@ export default function ProductDetailPage() {
                     const directItem = buyNow(product, selectedSize, qtyToAdd);
                     navigate('/checkout?mode=buy-now', { state: { directItem } });
                   }}
-                  className={`h-11 px-6 rounded-lg font-extrabold text-xs uppercase tracking-wider transition-colors duration-200 ${
+                  className={`h-11 px-6 rounded-full font-bold text-sm transition-colors duration-200 ${
                     isCustom
                       ? 'bg-gradient-to-r from-[#F79535] via-[#FAE51E] to-[#F79535] text-[#392063] border border-[#F79535] hover:from-[#A8358F] hover:via-[#F16526] hover:to-[#ED1C25] hover:text-white hover:border-[#A8358F]'
                       : 'bg-[#392063] hover:bg-[#A8358F] text-[#FAE51E] hover:text-white'
@@ -633,31 +630,18 @@ export default function ProductDetailPage() {
                 </button>
               </div>
 
-              {/* Wishlist, Compare & Share Row (right below buttons, no gap) */}
-              <div className="pt-3 border-t border-zinc-200 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-zinc-600">
-                <div className="flex flex-wrap items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() => toggleWishlist(product)}
-                    className={`inline-flex items-center gap-1.5 hover:text-[#A8358F] ${
-                      wishlisted ? 'text-[#A8358F]' : ''
-                    }`}
-                  >
-                    <Heart className={`w-4 h-4 ${wishlisted ? 'fill-[#A8358F]' : ''}`} />
-                    <span>{wishlisted ? 'Saved' : 'Wishlist'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => toggleCompare(product)}
-                    className={`inline-flex items-center gap-1.5 hover:text-[#A8358F] ${
-                      compared ? 'text-[#A8358F]' : ''
-                    }`}
-                  >
-                    <ArrowLeftRight className="w-4 h-4" />
-                    <span>{compared ? 'Comparing' : 'Compare'}</span>
-                  </button>
-                </div>
+              {/* Wishlist & Share Row */}
+              <div className="pt-3 border-t border-[#f0e6f3] flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-zinc-600">
+                <button
+                  type="button"
+                  onClick={() => toggleWishlist(product)}
+                  className={`inline-flex items-center gap-1.5 hover:text-[#A8358F] ${
+                    wishlisted ? 'text-[#A8358F]' : ''
+                  }`}
+                >
+                  <Heart className={`w-4 h-4 ${wishlisted ? 'fill-[#A8358F]' : ''}`} />
+                  <span>{wishlisted ? 'Saved to Wishlist' : 'Save to Wishlist'}</span>
+                </button>
 
                 <div className="flex items-center gap-2">
                   <a
@@ -713,23 +697,23 @@ export default function ProductDetailPage() {
         </div>
 
         {/* Simple Description & Per-Product Reviews Tabs */}
-        <section ref={tabsRef} className="bg-white border border-zinc-200 rounded-2xl p-4 sm:p-6">
-          <div className="flex items-center justify-center gap-8 border-b border-zinc-200 mb-6">
+        <section ref={tabsRef} className="bg-white border border-[#f0e6f3] rounded-3xl p-4 sm:p-6 shadow-[0_2px_12px_rgba(57,32,99,0.04)]">
+          <div className="flex items-center justify-center gap-8 border-b border-[#f0e6f3] mb-6">
             <button
               type="button"
               onClick={() => setActiveTab('description')}
-              className={`pb-3 text-xs sm:text-sm font-extrabold uppercase tracking-wider border-b-2 ${
+              className={`pb-3 text-sm font-bold border-b-2 ${
                 activeTab === 'description'
                   ? 'border-[#A8358F] text-[#392063]'
                   : 'border-transparent text-zinc-500 hover:text-zinc-800'
               }`}
             >
-              Description
+              About this Gift
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('reviews')}
-              className={`pb-3 text-xs sm:text-sm font-extrabold uppercase tracking-wider border-b-2 ${
+              className={`pb-3 text-sm font-bold border-b-2 ${
                 activeTab === 'reviews'
                   ? 'border-[#A8358F] text-[#392063]'
                   : 'border-transparent text-zinc-500 hover:text-zinc-800'
@@ -1007,7 +991,6 @@ export default function ProductDetailPage() {
       <Footer settings={settings} />
       <CartDrawer settings={settings} />
       <WishlistDrawer settings={settings} />
-      <CompareModal settings={settings} />
       <CustomerLoginModal memberDiscountPercent={memberPct} />
       <OfferFloatingWidget settings={settings} onGetDeal={() => navigate('/shop?sale=true')} />
     </div>

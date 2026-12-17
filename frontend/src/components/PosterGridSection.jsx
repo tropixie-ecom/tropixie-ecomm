@@ -4,7 +4,7 @@ import { optimizeImageUrl } from '../services/api';
 function PosterCard({ poster, className = '' }) {
   const imageBox = (
     <div
-      className={`relative rounded-xl sm:rounded-2xl overflow-hidden border border-zinc-200 hover:border-[#A8358F]/50 bg-zinc-100 h-full w-full shadow-xs ${className}`}
+      className={`relative rounded-2xl sm:rounded-3xl overflow-hidden border border-[#f0e6f3] hover:border-[#A8358F]/50 bg-[#fdf7f2] h-full w-full shadow-[0_2px_10px_rgba(57,32,99,0.05)] ${className}`}
     >
       <img
         src={optimizeImageUrl(poster.imageUrl, 1100)}
@@ -45,7 +45,7 @@ export function PosterStripGrid({ posters }) {
       : 'grid grid-cols-3 gap-1.5 sm:gap-4';
 
   return (
-    <section className="w-full bg-white px-2 sm:px-6 lg:px-10 py-5 sm:py-7 border-b border-zinc-100">
+    <section className="w-full bg-[#FFFBF5] px-3 sm:px-6 lg:px-10 py-6 sm:py-8 border-b border-[#f0e6f3]">
       <div className={gridColsClass}>
         {stripPosters.map((poster) => (
           <div key={poster._id} className="aspect-square sm:aspect-[5/4]">
@@ -64,8 +64,8 @@ export function PosterBentoGrid({ posters }) {
   const sidePosters = rest.slice(0, 2);
 
   return (
-    <section className="w-full bg-white px-2 sm:px-6 lg:px-10 py-5 sm:py-7 border-b border-zinc-100">
-      <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-2 gap-2.5 sm:gap-4 lg:h-[560px] xl:h-[620px]">
+    <section className="w-full bg-[#FFFBF5] px-3 sm:px-6 lg:px-10 py-6 sm:py-8 border-b border-[#f0e6f3]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-2 gap-3 sm:gap-4 lg:h-[560px] xl:h-[620px]">
         {/* Large Left Hero Poster */}
         <div
           className={`${

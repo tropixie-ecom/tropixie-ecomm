@@ -4,7 +4,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import BannerCarousel from '../components/BannerCarousel';
 import CartDrawer from '../components/CartDrawer';
 import CategoryFilter from '../components/CategoryFilter';
-import CompareModal from '../components/CompareModal';
 import CustomerLoginModal from '../components/CustomerLoginModal';
 import Footer from '../components/Footer';
 import InstaSection from '../components/InstaSection';
@@ -38,7 +37,6 @@ export default function HomePage() {
   const [reviews, setReviews] = useState(() => initialCache?.data?.reviews || []);
 
   const [loading, setLoading] = useState(() => !initialCache?.data);
-  const [isSyncing, setIsSyncing] = useState(true);
   const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
@@ -49,7 +47,6 @@ export default function HomePage() {
       if (!hasInitialCache) {
         setLoading(true);
       }
-      setIsSyncing(true);
       setLoadError('');
 
       try {
@@ -93,7 +90,6 @@ export default function HomePage() {
       } finally {
         if (active) {
           setLoading(false);
-          setIsSyncing(false);
         }
       }
     }
@@ -137,19 +133,16 @@ export default function HomePage() {
   const currency = settings?.currencySymbol || '₹';
 
   const featuredProductsSection = (
-    <section className="w-full bg-white px-2 sm:px-6 lg:px-10 py-6 sm:py-7 border-b border-zinc-100">
+    <section className="w-full bg-white px-3 sm:px-6 lg:px-10 py-7 sm:py-9 border-b border-[#f0e6f3]">
       <SectionHeading
-        title="Featured Products"
-        subtitle={
-          loading
-            ? 'Loading gift catalog...'
-            : `${featuredProducts.length} gift${featuredProducts.length === 1 ? '' : 's'} featured${
-                isSyncing ? ' • Checking latest updates...' : ''
-              }`
-        }
+        title="Featured Gifts"
+        subtitle={loading ? 'Loading gifts...' : ''}
         action={
-          <Link to="/shop" className="text-xs font-semibold text-[#A8358F] hover:text-[#A3529F]">
-            Browse All &rarr;
+          <Link
+            to="/shop"
+            className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#FFFBF5] border border-[#e7d6ec] text-xs font-bold text-[#A8358F] hover:bg-[#A8358F] hover:text-white transition-colors duration-200"
+          >
+            See all &rarr;
           </Link>
         }
       />
@@ -157,15 +150,15 @@ export default function HomePage() {
       {loading ? (
         <ProductGridSkeleton count={8} />
       ) : loadError ? (
-        <div className="border border-rose-200 bg-rose-50 rounded-lg p-5 text-center text-sm text-rose-700">
+        <div className="border border-rose-200 bg-rose-50 rounded-2xl p-5 text-center text-sm text-rose-700">
           {loadError}
         </div>
       ) : featuredProducts.length === 0 ? (
-        <div className="border border-zinc-200 rounded-lg p-6 text-center text-sm text-zinc-600">
-          No products added yet.
+        <div className="border border-[#f0e6f3] rounded-2xl p-6 text-center text-sm text-zinc-600">
+          No gifts added yet.
         </div>
       ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 auto-rows-fr">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5 auto-rows-fr">
           {featuredProducts.map((product) => (
             <ProductCard key={product._id} product={product} currency={currency} />
           ))}
@@ -175,7 +168,7 @@ export default function HomePage() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-white overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#FFFBF5] overflow-x-clip">
       <Navbar settings={settings} categories={categories} />
 
       <main className="flex-1 pb-4">
@@ -190,20 +183,21 @@ export default function HomePage() {
             {/* 1. Hero Advertise Banner */}
             <BannerCarousel banners={heroBanners} />
 
-            {/* 2. Shop by Category (Bigger Cards linking to /category/:slug) */}
+            {/* 2. Shop by Category */}
             <CategoryFilter categories={categories} products={products} />
 
-            {/* 3. Trending */}
+            {/* 3. Trending Gifts */}
             <TrendingSection
               products={trendingProducts}
               currency={currency}
               title="Trending Gifts"
+              bgClass="bg-white"
               action={
                 <Link
                   to="/shop?trending=true"
-                  className="text-xs font-semibold text-[#A8358F] hover:text-[#A3529F]"
+                  className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#FFFBF5] border border-[#e7d6ec] text-xs font-bold text-[#A8358F] hover:bg-[#A8358F] hover:text-white transition-colors duration-200"
                 >
-                  View All &rarr;
+                  See all &rarr;
                 </Link>
               }
             />
@@ -211,17 +205,18 @@ export default function HomePage() {
             {/* 4. Styled Poster Grid #1 */}
             <PosterStripGrid posters={stripPosters} />
 
-            {/* 5. Exclusive Best Sellers */}
+            {/* 5. Best Sellers */}
             <TrendingSection
               products={bestSellerProducts}
               currency={currency}
-              title="Exclusive Best Sellers"
+              title="Best Sellers"
+              bgClass="bg-white"
               action={
                 <Link
                   to="/shop?bestSeller=true"
-                  className="text-xs font-semibold text-[#A8358F] hover:text-[#A3529F]"
+                  className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#FFFBF5] border border-[#e7d6ec] text-xs font-bold text-[#A8358F] hover:bg-[#A8358F] hover:text-white transition-colors duration-200"
                 >
-                  View All &rarr;
+                  See all &rarr;
                 </Link>
               }
             />
@@ -229,10 +224,10 @@ export default function HomePage() {
             {/* 6. Styled Poster Bento Grid #2 */}
             <PosterBentoGrid posters={bentoPosters} />
 
-            {/* 7. Featured Products */}
+            {/* 7. Featured Gifts */}
             {featuredProductsSection}
 
-            {/* 8. Social Proof: Instagram + WhatsApp Reviews */}
+            {/* 8. Shorts & Happy Customers */}
             <InstaSection posts={instaPosts} shopInstaUrl={settings?.instagramUrl} />
             <ReviewsSection reviews={reviews} />
           </>
@@ -241,28 +236,27 @@ export default function HomePage() {
 
       <Footer settings={settings} categories={categories} />
 
-      {/* Mobile sticky WhatsApp checkout bar when items are in cart */}
+      {/* Mobile sticky checkout button when items are in cart */}
       {totalCount > 0 ? (
         <div className="fixed bottom-3 inset-x-3 z-30 md:hidden">
           <button
             type="button"
             onClick={() => navigate('/checkout?mode=cart')}
-            className="w-full min-h-[46px] px-4 rounded-xl bg-emerald-600 text-white font-bold text-sm shadow-lg flex items-center justify-between"
+            className="w-full min-h-[48px] px-5 rounded-full bg-emerald-600 text-white font-bold text-sm shadow-lg flex items-center justify-between"
           >
             <span className="flex items-center gap-2">
               <ShoppingCart className="w-4 h-4" />
               <span>
-                {totalCount} item{totalCount === 1 ? '' : 's'} in Cart
+                {totalCount} {totalCount === 1 ? 'gift' : 'gifts'} in cart
               </span>
             </span>
-            <span>Checkout &amp; Invoice &rarr;</span>
+            <span>Checkout &rarr;</span>
           </button>
         </div>
       ) : null}
 
       <CartDrawer settings={settings} />
       <WishlistDrawer settings={settings} />
-      <CompareModal settings={settings} />
       <CustomerLoginModal memberDiscountPercent={settings?.memberDiscountPercent ?? 10} />
       <OfferFloatingWidget settings={settings} onGetDeal={() => navigate('/shop?sale=true')} />
     </div>

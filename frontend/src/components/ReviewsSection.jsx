@@ -12,31 +12,22 @@ export default function ReviewsSection({ reviews }) {
   const previewReviews = reviews.slice(0, 4);
 
   return (
-    <section className="w-full bg-white px-2 sm:px-6 lg:px-10 py-6 sm:py-7">
+    <section className="w-full bg-white px-3 sm:px-6 lg:px-10 py-7 sm:py-9">
       <SectionHeading
-        title="Customer Reviews"
-        subtitle="Verified WhatsApp feedback — tap any screenshot to zoom"
-        action={
-          <Link
-            to="/reviews"
-            className="text-xs font-semibold text-[#A8358F] hover:text-[#A3529F] inline-flex items-center gap-1"
-          >
-            <span>View More</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        }
+        title="Happy Customers"
+        subtitle="Real WhatsApp reviews — tap any photo to zoom"
       />
 
       {/* 2x2 on mobile, 4 sideways on desktop */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 auto-rows-fr">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5 auto-rows-fr">
         {previewReviews.map((review) => (
           <button
             key={review._id}
             type="button"
             onClick={() => setActiveReview(review)}
-            className="h-full bg-white rounded-lg border border-zinc-200 overflow-hidden text-left flex flex-col"
+            className="h-full bg-white rounded-2xl border border-[#f0e6f3] overflow-hidden text-left flex flex-col shadow-[0_2px_10px_rgba(57,32,99,0.05)] hover:border-[#A8358F]/35"
           >
-            <div className="aspect-[3/4] bg-zinc-100 w-full">
+            <div className="aspect-[3/4] bg-[#fdf8f3] w-full">
               <img
                 src={optimizeImageUrl(review.imageUrl, 600)}
                 alt={review.customerName ? `Review from ${review.customerName}` : 'WhatsApp review'}
@@ -46,9 +37,9 @@ export default function ReviewsSection({ reviews }) {
               />
             </div>
             {(review.customerName || review.note) && (
-              <div className="p-2 sm:p-2.5 flex-1">
+              <div className="p-2.5 sm:p-3 flex-1">
                 {review.customerName ? (
-                  <p className="text-xs font-semibold text-zinc-900 truncate">
+                  <p className="text-xs font-bold text-[#392063] truncate">
                     {review.customerName}
                   </p>
                 ) : null}
@@ -61,12 +52,12 @@ export default function ReviewsSection({ reviews }) {
         ))}
       </div>
 
-      <div className="mt-5 text-center">
+      <div className="mt-6 text-center">
         <Link
           to="/reviews"
-          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg border border-zinc-300 bg-zinc-50 hover:border-[#A8358F] hover:text-[#A8358F] text-xs font-bold text-[#392063]"
+          className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full border border-[#e7d6ec] bg-[#FFFBF5] hover:border-[#A8358F] hover:text-[#A8358F] text-xs font-bold text-[#392063] shadow-xs"
         >
-          <span>View More Reviews ({reviews.length})</span>
+          <span>See More Reviews</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>

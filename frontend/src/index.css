@@ -15,9 +15,11 @@
   --tropixie-crimson: #ac1f23;
 }
 
-/* Zero-animation, instant-response mobile-first styling */
+/* Lightweight, cozy mobile-first styling */
 html,
 body {
+  font-family: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: #fffbf5;
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
