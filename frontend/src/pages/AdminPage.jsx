@@ -7,6 +7,7 @@ import {
   MessageSquareQuote,
   Package,
   Settings as SettingsIcon,
+  Sparkles,
   Store,
   Tag,
   Youtube,
@@ -15,6 +16,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AdminBanners from '../components/admin/AdminBanners';
 import AdminCategories from '../components/admin/AdminCategories';
+import AdminCustomProducts from '../components/admin/AdminCustomProducts';
 import AdminInquiries from '../components/admin/AdminInquiries';
 import AdminInsta from '../components/admin/AdminInsta';
 import AdminLogin from '../components/admin/AdminLogin';
@@ -31,6 +33,7 @@ const TABS = [
   { id: 'overview', label: 'Overview', icon: BarChart3 },
   { id: 'inquiries', label: 'Orders & History', icon: Bell },
   { id: 'products', label: 'Products', icon: Package },
+  { id: 'custom', label: 'Custom Gifts', icon: Sparkles },
   { id: 'promos', label: 'Discounts & Promos', icon: Tag },
   { id: 'categories', label: 'Categories', icon: FolderKanban },
   { id: 'banners', label: 'Banners', icon: Image },
@@ -136,6 +139,12 @@ export default function AdminPage() {
   }
 
   const pendingCount = inquiries.filter((i) => i.status === 'Pending').length;
+  const customPendingCount = inquiries.filter(
+    (i) =>
+      i.status === 'Pending' &&
+      (Boolean(i.hasCustomItems) ||
+        (i.items || []).some((it) => it.productType === 'customized'))
+  ).length;
   const currency = settings?.currencySymbol || '₹';
 
   return (
@@ -195,6 +204,11 @@ export default function AdminPage() {
                       {pendingCount}
                     </span>
                   ) : null}
+                  {tab.id === 'custom' && customPendingCount > 0 ? (
+                    <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[#F16526] text-white">
+                      {customPendingCount}
+                    </span>
+                  ) : null}
                 </button>
               );
             })}
@@ -234,6 +248,17 @@ export default function AdminPage() {
             products={products}
             categories={categories}
             onReload={loadAllAdminData}
+          />
+        ) : null}
+
+        {activeTab === 'custom' ? (
+          <AdminCustomProducts
+            products={products}
+            inquiries={inquiries}
+            shopName={settings?.shopName}
+            currency={currency}
+            onReload={loadAllAdminData}
+            onNavigateTab={setActiveTab}
           />
         ) : null}
 
