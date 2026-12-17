@@ -551,10 +551,10 @@ export default function ProductDetailPage() {
                 </div>
               ) : null}
 
-              {/* Big Friendly Buttons */}
-              <div className="pt-2 space-y-2.5">
+              {/* Big Friendly Buttons — one clean line on desktop, stacked on mobile */}
+              <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-2.5">
                 {inCartForSelection ? (
-                  <div className="w-full h-12 rounded-full bg-emerald-600 text-white flex items-center justify-between overflow-hidden shadow-xs">
+                  <div className="w-full sm:flex-1 h-12 rounded-full bg-emerald-600 text-white flex items-center justify-between overflow-hidden shadow-xs">
                     <button
                       type="button"
                       onClick={() =>
@@ -564,12 +564,12 @@ export default function ProductDetailPage() {
                         )
                       }
                       aria-label="Decrease cart quantity"
-                      className="w-14 h-full flex items-center justify-center hover:bg-emerald-700"
+                      className="w-12 h-full flex items-center justify-center hover:bg-emerald-700 shrink-0"
                     >
                       <Minus className="w-4 h-4" />
                     </button>
-                    <span className="text-sm font-bold">
-                      {inCartForSelection.quantity} in your cart
+                    <span className="text-sm font-bold whitespace-nowrap px-2">
+                      {inCartForSelection.quantity} in cart
                     </span>
                     <button
                       type="button"
@@ -580,19 +580,19 @@ export default function ProductDetailPage() {
                         )
                       }
                       aria-label="Increase cart quantity"
-                      className="w-14 h-full flex items-center justify-center hover:bg-emerald-700"
+                      className="w-12 h-full flex items-center justify-center hover:bg-emerald-700 shrink-0"
                     >
                       <Plus className="w-4 h-4" />
                     </button>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2.5 sm:contents">
                     <div className="h-12 rounded-full border border-[#e7d6ec] bg-[#FFFBF5] flex items-center shrink-0">
                       <button
                         type="button"
                         onClick={() => setQtyToAdd((q) => Math.max(1, q - 1))}
                         aria-label="Decrease quantity"
-                        className="w-10 h-full flex items-center justify-center text-[#392063] hover:bg-[#f5ebf7] rounded-l-full"
+                        className="w-9 h-full flex items-center justify-center text-[#392063] hover:bg-[#f5ebf7] rounded-l-full"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
@@ -603,7 +603,7 @@ export default function ProductDetailPage() {
                         type="button"
                         onClick={() => setQtyToAdd((q) => q + 1)}
                         aria-label="Increase quantity"
-                        className="w-10 h-full flex items-center justify-center text-[#392063] hover:bg-[#f5ebf7] rounded-r-full"
+                        className="w-9 h-full flex items-center justify-center text-[#392063] hover:bg-[#f5ebf7] rounded-r-full"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -612,7 +612,7 @@ export default function ProductDetailPage() {
                     <button
                       type="button"
                       onClick={handleAddQtyToCart}
-                      className="flex-1 h-12 px-6 rounded-full bg-[#FAE51E] hover:bg-[#F79535] text-[#392063] font-extrabold text-sm transition-colors shadow-xs"
+                      className="flex-1 h-12 px-4 rounded-full bg-[#FAE51E] hover:bg-[#F79535] text-[#392063] font-extrabold text-sm transition-colors shadow-xs whitespace-nowrap"
                     >
                       Add to Cart
                     </button>
@@ -625,7 +625,7 @@ export default function ProductDetailPage() {
                     const directItem = buyNow(product, selectedSize, qtyToAdd);
                     navigate('/checkout?mode=buy-now', { state: { directItem } });
                   }}
-                  className={`w-full h-12 px-6 rounded-full font-extrabold text-sm transition-colors duration-200 shadow-xs ${
+                  className={`w-full sm:flex-1 h-12 px-4 rounded-full font-extrabold text-sm transition-colors duration-200 shadow-xs whitespace-nowrap ${
                     isCustom
                       ? 'bg-gradient-to-r from-[#F79535] via-[#FAE51E] to-[#F79535] text-[#392063] border border-[#F79535] hover:from-[#A8358F] hover:via-[#F16526] hover:to-[#ED1C25] hover:text-white hover:border-[#A8358F]'
                       : 'bg-[#392063] hover:bg-[#A8358F] text-[#FAE51E] hover:text-white'
