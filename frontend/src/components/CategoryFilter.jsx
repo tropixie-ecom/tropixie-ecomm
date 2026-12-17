@@ -56,8 +56,9 @@ export default function CategoryFilter({ categories, products = [] }) {
 }
 
 export function CategoryCardsSection({ categories, products = [] }) {
-  const topFive = (categories || []).slice(0, 5);
-  if (topFive.length === 0) return null;
+  const picked = (categories || []).filter((c) => Boolean(c.showInLowerShowcase));
+  const displayCats = (picked.length > 0 ? picked : categories || []).slice(0, 5);
+  if (displayCats.length === 0) return null;
 
   return (
     <section className="w-full bg-[#FFFBF5] border-b border-[#f0e6f3] px-3 sm:px-6 lg:px-10 py-7 sm:py-9">
@@ -73,9 +74,9 @@ export function CategoryCardsSection({ categories, products = [] }) {
         }
       />
 
-      {/* Only 5 categories styled with the exact same cute card look as ProductCard */}
+      {/* Up to 5 admin-selected categories styled with the exact same cute card look as ProductCard */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4 auto-rows-fr">
-        {topFive.map((cat) => {
+        {displayCats.map((cat) => {
           const count = products.filter(
             (p) => (p.category?._id || p.category) === cat._id
           ).length;

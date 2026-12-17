@@ -15,7 +15,7 @@ export async function getCategories(req, res, next) {
 
 export async function createCategory(req, res, next) {
   try {
-    const { name, order, isActive } = req.body;
+    const { name, order, isActive, showInLowerShowcase } = req.body;
     if (!name || !name.trim()) {
       return res.status(400).json({ message: 'Category name is required.' });
     }
@@ -32,6 +32,10 @@ export async function createCategory(req, res, next) {
       slug,
       order: Number(order) || 0,
       isActive: isActive !== undefined ? isActive === 'true' || isActive === true : true,
+      showInLowerShowcase:
+        showInLowerShowcase !== undefined
+          ? showInLowerShowcase === 'true' || showInLowerShowcase === true
+          : false,
       imageUrl: image?.url || '',
       imagePublicId: image?.publicId || '',
     });
@@ -49,7 +53,7 @@ export async function updateCategory(req, res, next) {
       return res.status(404).json({ message: 'Category not found.' });
     }
 
-    const { name, order, isActive } = req.body;
+    const { name, order, isActive, showInLowerShowcase } = req.body;
     if (name && name.trim()) {
       category.name = name.trim();
       category.slug = toSlug(name);
@@ -59,6 +63,10 @@ export async function updateCategory(req, res, next) {
     }
     if (isActive !== undefined) {
       category.isActive = isActive === 'true' || isActive === true;
+    }
+    if (showInLowerShowcase !== undefined) {
+      category.showInLowerShowcase =
+        showInLowerShowcase === 'true' || showInLowerShowcase === true;
     }
 
     const image = await resolveImageInput(req, 'tropixie/categories', category.imagePublicId);

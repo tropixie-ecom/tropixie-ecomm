@@ -303,38 +303,6 @@ export default function CategoryPage() {
           </p>
         </div>
 
-        {/* Simple Category Pills (scrollable on mobile, centered on desktop) */}
-        {categories.length > 0 ? (
-          <div className="flex items-center sm:justify-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            <Link
-              to="/shop"
-              className={`shrink-0 px-4 py-2 rounded-full text-xs font-bold border transition-colors ${
-                !slug && !hasCollectionQuery
-                  ? 'bg-[#392063] text-[#FAE51E] border-[#392063]'
-                  : 'bg-white text-[#392063] border-[#e7d6ec] hover:border-[#A8358F]'
-              }`}
-            >
-              All Gifts
-            </Link>
-            {categories.map((cat) => {
-              const active = slug === cat.slug || slug === cat._id;
-              return (
-                <Link
-                  key={cat._id}
-                  to={`/category/${cat.slug}`}
-                  className={`shrink-0 px-4 py-2 rounded-full text-xs font-bold border transition-colors ${
-                    active
-                      ? 'bg-[#392063] text-[#FAE51E] border-[#392063]'
-                      : 'bg-white text-[#392063] border-[#e7d6ec] hover:border-[#A8358F]'
-                  }`}
-                >
-                  {cat.name}
-                </Link>
-              );
-            })}
-          </div>
-        ) : null}
-
         {/* Floating Top Price Filter Pill (appears on click) */}
         {priceBounds.max > 0 ? (
           <div className={`sticky ${stickyTopClass} z-20 flex justify-center pointer-events-none`}>

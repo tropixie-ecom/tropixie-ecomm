@@ -1,23 +1,37 @@
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Star, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { apiRequest, optimizeImageUrl } from '../../services/api';
+
+const MAX_LOWER_SHOWCASE = 5;
 
 export default function AdminCategories({ categories, onReload }) {
   const [name, setName] = useState('');
   const [order, setOrder] = useState('0');
+  const [showInLower, setShowInLower] = useState(false);
   const [file, setFile] = useState(null);
   const [editingId, setEditingId] = useState('');
   const [saving, setSaving] = useState(false);
+  const [togglingId, setTogglingId] = useState('');
   const [error, setError] = useState('');
+
+  const lowerCount = categories.filter((c) => Boolean(c.showInLowerShowcase)).length;
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
+
+    const editingCat = editingId ? categories.find((c) => c._id === editingId) : null;
+    if (showInLower && !editingCat?.showInLowerShowcase && lowerCount >= MAX_LOWER_SHOWCASE) {
+      setError(`Maximum ${MAX_LOWER_SHOWCASE} categories can be shown in the lower Shop by Category section. Uncheck one first.`);
+      return;
+    }
+
     setSaving(true);
     try {
       const fd = new FormData();
       fd.append('name', name.trim());
       fd.append('order', order);
+      fd.append('showInLowerShowcase', String(showInLower));
       if (file) fd.append('image', file);
 
       await apiRequest(editingId ? `/categories/${editingId}` : '/categories', {
@@ -29,6 +43,7 @@ export default function AdminCategories({ categories, onReload }) {
 
       setName('');
       setOrder('0');
+      setShowInLower(false);
       setFile(null);
       setEditingId('');
       await onReload();
@@ -36,6 +51,29 @@ export default function AdminCategories({ categories, onReload }) {
       setError(err.message || 'Could not save category.');
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function toggleLowerShowcase(cat) {
+    setError('');
+    const nextVal = !cat.showInLowerShowcase;
+    if (nextVal && lowerCount >= MAX_LOWER_SHOWCASE) {
+      setError(`You already selected ${MAX_LOWER_SHOWCASE} categories for the lower section. Tap one active button to turn it off first.`);
+      return;
+    }
+
+    setTogglingId(cat._id);
+    try {
+      await apiRequest(`/categories/${cat._id}`, {
+        method: 'PUT',
+        auth: true,
+        body: { showInLowerShowcase: nextVal },
+      });
+      await onReload();
+    } catch (err) {
+      setError(err.message || 'Could not update category.');
+    } finally {
+      setTogglingId('');
     }
   }
 
@@ -67,6 +105,7 @@ export default function AdminCategories({ categories, onReload }) {
                 setEditingId('');
                 setName('');
                 setOrder('0');
+                setShowInLower(false);
                 setFile(null);
               }}
               className="text-xs font-semibold text-zinc-600 underline"
@@ -122,6 +161,19 @@ export default function AdminCategories({ categories, onReload }) {
           </div>
         </div>
 
+        <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#392063] cursor-pointer">
+          <input
+            type="checkbox"
+            checked={showInLower}
+            onChange={(e) => setShowInLower(e.target.checked)}
+            className="w-4 h-4 accent-[#A8358F]"
+          />
+          <span>
+            Show in Lower Homepage &ldquo;Shop by Category&rdquo; Cards ({lowerCount}/
+            {MAX_LOWER_SHOWCASE} selected)
+          </span>
+        </label>
+
         <button
           type="submit"
           disabled={saving}
@@ -132,22 +184,36 @@ export default function AdminCategories({ categories, onReload }) {
         </button>
       </form>
 
-      <div className="space-y-2">
-        <h3 className="text-sm font-bold text-zinc-900">
-          Store Categories ({categories.length})
-        </h3>
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-bold text-zinc-900">
+              Store Categories ({categories.length})
+            </h3>
+            <p className="text-xs text-zinc-500">
+              Tap <strong>Lower 5</strong> on up to 5 categories to choose which cards appear in
+              the lower &ldquo;Shop by Category&rdquo; section on the homepage.
+            </p>
+          </div>
+          <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#FAE51E] text-[#392063]">
+            Lower Showcase: {lowerCount} / {MAX_LOWER_SHOWCASE}
+          </span>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {categories.map((cat) => (
             <div
               key={cat._id}
-              className="bg-white border border-zinc-200 rounded-xl p-3 flex items-center justify-between gap-3"
+              className={`bg-white border rounded-xl p-3 flex items-center justify-between gap-3 ${
+                cat.showInLowerShowcase ? 'border-[#A8358F]/50 bg-fuchsia-50/20' : 'border-zinc-200'
+              }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 {cat.imageUrl ? (
                   <img
                     src={optimizeImageUrl(cat.imageUrl, 100)}
                     alt=""
-                    className="w-9 h-9 rounded-full object-cover bg-zinc-100"
+                    className="w-9 h-9 rounded-full object-cover bg-zinc-100 shrink-0"
                   />
                 ) : null}
                 <div className="min-w-0">
@@ -159,10 +225,26 @@ export default function AdminCategories({ categories, onReload }) {
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
+                  disabled={togglingId === cat._id}
+                  onClick={() => toggleLowerShowcase(cat)}
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border inline-flex items-center gap-1 ${
+                    cat.showInLowerShowcase
+                      ? 'bg-[#392063] text-[#FAE51E] border-[#392063]'
+                      : 'bg-zinc-50 text-zinc-600 border-zinc-200 hover:border-[#A8358F]'
+                  }`}
+                >
+                  <Star
+                    className={`w-3 h-3 ${cat.showInLowerShowcase ? 'fill-[#FAE51E]' : ''}`}
+                  />
+                  <span>{cat.showInLowerShowcase ? 'Lower 5 ✓' : 'Lower 5'}</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => {
                     setEditingId(cat._id);
                     setName(cat.name);
                     setOrder(String(cat.order || 0));
+                    setShowInLower(Boolean(cat.showInLowerShowcase));
                   }}
                   className="p-2 rounded-lg border border-zinc-200 text-zinc-700"
                 >
