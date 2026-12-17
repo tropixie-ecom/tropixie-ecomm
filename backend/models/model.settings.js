@@ -62,6 +62,26 @@ const settingsSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    isHelpPopupActive: {
+      type: Boolean,
+      default: true,
+    },
+    helpPopupDelayMinutes: {
+      type: Number,
+      default: 2,
+      min: 0,
+      max: 1440,
+    },
+    isSalePopupActive: {
+      type: Boolean,
+      default: false,
+    },
+    offerPopupDelayMinutes: {
+      type: Number,
+      default: 5,
+      min: 0,
+      max: 1440,
+    },
     popupType: {
       type: String,
       enum: ['help', 'sale'],
@@ -75,8 +95,8 @@ const settingsSchema = new mongoose.Schema(
     popupDelaySeconds: {
       type: Number,
       default: 20,
-      min: 3,
-      max: 300,
+      min: 0,
+      max: 86400,
     },
     helpBadge: {
       type: String,

@@ -78,9 +78,37 @@ export async function updateSettings(req, res, next) {
       );
     }
 
+    if (req.body.isHelpPopupActive !== undefined) {
+      settings.isHelpPopupActive = parseBool(
+        req.body.isHelpPopupActive,
+        settings.isHelpPopupActive
+      );
+    }
+
+    if (req.body.isSalePopupActive !== undefined) {
+      settings.isSalePopupActive = parseBool(
+        req.body.isSalePopupActive,
+        settings.isSalePopupActive
+      );
+    }
+
+    if (req.body.helpPopupDelayMinutes !== undefined) {
+      const mins = Number(req.body.helpPopupDelayMinutes);
+      if (Number.isFinite(mins) && mins >= 0 && mins <= 1440) {
+        settings.helpPopupDelayMinutes = mins;
+      }
+    }
+
+    if (req.body.offerPopupDelayMinutes !== undefined) {
+      const mins = Number(req.body.offerPopupDelayMinutes);
+      if (Number.isFinite(mins) && mins >= 0 && mins <= 1440) {
+        settings.offerPopupDelayMinutes = mins;
+      }
+    }
+
     if (req.body.popupDelaySeconds !== undefined) {
       const secs = Number(req.body.popupDelaySeconds);
-      if (Number.isFinite(secs) && secs >= 3 && secs <= 300) {
+      if (Number.isFinite(secs) && secs >= 0 && secs <= 86400) {
         settings.popupDelaySeconds = Math.round(secs);
       }
     }

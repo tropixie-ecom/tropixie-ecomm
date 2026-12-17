@@ -1,10 +1,28 @@
 import { Check, Copy, Gift, Headphones, MessageCircle, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
-import { optimizeImageUrl } from '../services/api';
+import { apiRequest, optimizeImageUrl } from '../services/api';
+import { getStorefrontCache } from '../services/cache';
 
-const POPUP_SESSION_KEY = 'tropixie_timed_popup_seen_v1';
+// Recorded once per browser page load / refresh.
+// SPA route changes never reset this countdown; refreshing the website resets both timers.
+const PAGE_LOAD_MONOTONIC_MS =
+  typeof performance !== 'undefined' && typeof performance.now === 'function'
+    ? performance.now()
+    : 0;
+const PAGE_LOAD_EPOCH_MS = Date.now();
+
 const QUICK_OCCASIONS = ['Birthday', 'Anniversary', 'Couple Gift', 'Corporate', 'Custom Gift'];
+
+function getElapsedSinceLoadMs() {
+  const epochElapsed = Date.now() - PAGE_LOAD_EPOCH_MS;
+  if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
+    const monoElapsed = performance.now() - PAGE_LOAD_MONOTONIC_MS;
+    return Math.max(0, monoElapsed, epochElapsed);
+  }
+  return Math.max(0, epochElapsed);
+}
 
 function getCountdownParts(targetDate) {
   if (!targetDate) return null;
@@ -25,6 +43,51 @@ function getCountdownParts(targetDate) {
   };
 }
 
+function resolvePopupConfig(settings) {
+  if (!settings) {
+    return {
+      helpActive: false,
+      helpDelayMs: 0,
+      saleActive: false,
+      saleDelayMs: 0,
+    };
+  }
+
+  const helpActive =
+    settings.isHelpPopupActive !== undefined
+      ? Boolean(settings.isHelpPopupActive)
+      : Boolean(settings.isOfferPopupActive && settings.popupType !== 'sale');
+
+  const saleActive =
+    settings.isSalePopupActive !== undefined
+      ? Boolean(settings.isSalePopupActive)
+      : Boolean(settings.isOfferPopupActive && settings.popupType === 'sale');
+
+  const rawHelpMins =
+    settings.helpPopupDelayMinutes !== undefined
+      ? Number(settings.helpPopupDelayMinutes)
+      : settings.popupTiming === 'start'
+      ? 0
+      : Math.max(0, Number(settings.popupDelaySeconds ?? 120) / 60);
+
+  const rawSaleMins =
+    settings.offerPopupDelayMinutes !== undefined
+      ? Number(settings.offerPopupDelayMinutes)
+      : settings.popupTiming === 'start'
+      ? 0
+      : Math.max(0, Number(settings.popupDelaySeconds ?? 300) / 60);
+
+  const helpDelayMins = Number.isFinite(rawHelpMins) && rawHelpMins >= 0 ? rawHelpMins : 0;
+  const saleDelayMins = Number.isFinite(rawSaleMins) && rawSaleMins >= 0 ? rawSaleMins : 0;
+
+  return {
+    helpActive,
+    helpDelayMs: Math.round(helpDelayMins * 60 * 1000),
+    saleActive,
+    saleDelayMs: Math.round(saleDelayMins * 60 * 1000),
+  };
+}
+
 function WhatsAppLogo({ className = 'w-7 h-7' }) {
   return (
     <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" className={className}>
@@ -33,19 +96,46 @@ function WhatsAppLogo({ className = 'w-7 h-7' }) {
   );
 }
 
-export default function OfferFloatingWidget({ settings, onGetDeal }) {
+export default function OfferFloatingWidget() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const { totalCount } = useCart();
-  const [isOpen, setIsOpen] = useState(false);
+
+  const [settings, setSettings] = useState(() => getStorefrontCache()?.data?.settings || null);
+  const [settingsReady, setSettingsReady] = useState(false);
+
+  // Queue holds popups whose allocated time has strictly arrived (e.g. ['help'], ['sale'], or ['help', 'sale'])
+  const [popupQueue, setPopupQueue] = useState([]);
   const [copied, setCopied] = useState(false);
   const [hideAtBottom, setHideAtBottom] = useState(false);
   const [selectedOccasion, setSelectedOccasion] = useState('');
-  const [countdown, setCountdown] = useState(() => getCountdownParts(settings?.offerEndsAt));
+  const [countdown, setCountdown] = useState(null);
 
-  const popupEnabled = Boolean(settings?.isOfferPopupActive);
-  const popupType = settings?.popupType === 'sale' ? 'sale' : 'help';
-  const popupTiming = settings?.popupTiming === 'start' ? 'start' : 'delay';
-  const delaySeconds = Math.max(3, Math.min(300, Number(settings?.popupDelaySeconds) || 20));
-  const waNum = String(settings?.whatsappNumber || '918436601135').replace(/[^\d]/g, '');
+  const firedRef = useRef({ help: false, sale: false });
+  const isAdminRoute = location.pathname.startsWith('/admin');
+  const activePopup = popupQueue[0] || null;
+
+  const fetchSettings = useCallback(async () => {
+    try {
+      const fresh = await apiRequest('/settings');
+      if (fresh) {
+        setSettings(fresh);
+      }
+    } catch {
+      // Keep cached settings if backend is temporarily unreachable
+    } finally {
+      setSettingsReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchSettings();
+    function handleSettingsUpdated() {
+      fetchSettings();
+    }
+    window.addEventListener('tropixie:settings-updated', handleSettingsUpdated);
+    return () => window.removeEventListener('tropixie:settings-updated', handleSettingsUpdated);
+  }, [fetchSettings]);
 
   // Hide floating WhatsApp button smoothly when scrolled to the bottom / footer area
   useEffect(() => {
@@ -71,55 +161,83 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
       window.removeEventListener('scroll', checkScrollBottom);
       window.removeEventListener('resize', checkScrollBottom);
     };
-  }, []);
+  }, [location.pathname]);
 
-  // Trigger popup once per browser session based on Admin-selected timing (after delay or on start)
+  // Strict wall-clock scheduler anchored to initial website load time.
+  // Both Support ('help') and Offer ('sale') popups operate independently and can both be enabled.
   useEffect(() => {
-    if (!settings || !popupEnabled) return undefined;
+    if (!settingsReady || !settings || isAdminRoute) return undefined;
 
-    try {
-      if (sessionStorage.getItem(POPUP_SESSION_KEY) === '1') {
-        return undefined;
-      }
-    } catch {
-      // Ignore storage errors
+    const { helpActive, helpDelayMs, saleActive, saleDelayMs } = resolvePopupConfig(settings);
+    const timers = [];
+
+    function enqueue(type) {
+      if (firedRef.current[type]) return;
+      firedRef.current[type] = true;
+      setPopupQueue((prev) => (prev.includes(type) ? prev : [...prev, type]));
     }
 
-    const waitMs = popupTiming === 'start' ? 500 : delaySeconds * 1000;
-    const timer = setTimeout(() => {
-      setIsOpen(true);
-      try {
-        sessionStorage.setItem(POPUP_SESSION_KEY, '1');
-      } catch {
-        // Ignore storage errors
+    function scheduleExact(type, targetMs) {
+      if (firedRef.current[type]) return;
+      const remaining = targetMs - getElapsedSinceLoadMs();
+      if (remaining <= 0) {
+        enqueue(type);
+        return;
       }
-    }, waitMs);
+      const id = setTimeout(() => {
+        // Re-check strictly in case the browser woke up a few ms early
+        const stillLeft = targetMs - getElapsedSinceLoadMs();
+        if (stillLeft > 0) {
+          scheduleExact(type, targetMs);
+        } else {
+          enqueue(type);
+        }
+      }, remaining);
+      timers.push(id);
+    }
 
-    return () => clearTimeout(timer);
-  }, [settings, popupEnabled, popupTiming, delaySeconds]);
+    function checkAllDue() {
+      const elapsed = getElapsedSinceLoadMs();
+      if (helpActive && !firedRef.current.help && elapsed >= helpDelayMs) {
+        enqueue('help');
+      }
+      if (saleActive && !firedRef.current.sale && elapsed >= saleDelayMs) {
+        enqueue('sale');
+      }
+    }
 
-  // Countdown ticker only when Sale popup is open
+    // Order equal-time popups cleanly (help first, then sale queued right after it closes)
+    if (helpActive) scheduleExact('help', helpDelayMs);
+    if (saleActive) scheduleExact('sale', saleDelayMs);
+
+    // Heartbeat guard + visibility/focus catch-up so sleeping/background tabs never fire late
+    const heartbeat = setInterval(checkAllDue, 500);
+    document.addEventListener('visibilitychange', checkAllDue);
+    window.addEventListener('focus', checkAllDue);
+
+    return () => {
+      timers.forEach((id) => clearTimeout(id));
+      clearInterval(heartbeat);
+      document.removeEventListener('visibilitychange', checkAllDue);
+      window.removeEventListener('focus', checkAllDue);
+    };
+  }, [settingsReady, settings, isAdminRoute]);
+
+  // Offer end-date countdown ticker when the Offer popup is open
   useEffect(() => {
-    if (popupType !== 'sale' || !settings?.offerEndsAt) {
+    if (activePopup !== 'sale' || !settings?.offerEndsAt) {
       setCountdown(null);
       return undefined;
     }
     setCountdown(getCountdownParts(settings.offerEndsAt));
-    if (!isOpen) return undefined;
-
     const interval = setInterval(() => {
       setCountdown(getCountdownParts(settings.offerEndsAt));
     }, 1000);
     return () => clearInterval(interval);
-  }, [popupType, settings?.offerEndsAt, isOpen]);
+  }, [activePopup, settings?.offerEndsAt]);
 
   function handleClosePopup() {
-    setIsOpen(false);
-    try {
-      sessionStorage.setItem(POPUP_SESSION_KEY, '1');
-    } catch {
-      // Ignore storage errors
-    }
+    setPopupQueue((prev) => prev.slice(1));
   }
 
   function handleCopyCode() {
@@ -134,17 +252,21 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
       navigator.clipboard?.writeText(settings.offerPromoCode).catch(() => {});
     }
     handleClosePopup();
-    if (onGetDeal) onGetDeal();
+    navigate('/shop?sale=true');
   }
 
-  const bottomOffsetClass = totalCount > 0 ? 'bottom-16 md:bottom-5' : 'bottom-4 md:bottom-5';
+  if (isAdminRoute) return null;
+
+  const waNum = String(settings?.whatsappNumber || '918436601135').replace(/[^\d]/g, '');
+  const bottomOffsetClass =
+    location.pathname === '/' && totalCount > 0 ? 'bottom-16 md:bottom-5' : 'bottom-4 md:bottom-5';
   const helpWaMessage = selectedOccasion
     ? `Hello ${settings?.shopName || 'Tropixie Gifts'}! I need help choosing a ${selectedOccasion} gift. Please assist me.`
     : `Hello ${settings?.shopName || 'Tropixie Gifts'}! I am having trouble finding the right gift — can your team help me choose?`;
 
   return (
     <>
-      {/* Fixed Bottom-Right WhatsApp Button Only (Sale button removed; smoothly hides at scroll bottom) */}
+      {/* Fixed Bottom-Right WhatsApp Button (smoothly hides at scroll bottom) */}
       {waNum ? (
         <div
           aria-hidden={hideAtBottom}
@@ -170,22 +292,22 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
         </div>
       ) : null}
 
-      {/* Timed Gift Help / Sale Popup Modal */}
-      {isOpen && popupEnabled ? (
+      {/* Strict Timed Popup Modal (Support & Offer queue cleanly without overlapping) */}
+      {activePopup ? (
         <div
           className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-3 sm:p-4"
           onClick={handleClosePopup}
         >
-          {popupType === 'sale' ? (
-            /* Sale Offer Popup Mode */
+          {activePopup === 'sale' ? (
+            /* Offer / Sale Popup */
             <div
-              className="relative w-full max-w-2xl rounded-2xl overflow-hidden border border-[#FAE51E]/60 bg-[#392063] text-white shadow-2xl grid grid-cols-1 sm:grid-cols-2"
+              className="relative w-full max-w-2xl rounded-3xl overflow-hidden border border-[#FAE51E]/60 bg-[#392063] text-white shadow-2xl grid grid-cols-1 sm:grid-cols-2"
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 type="button"
                 onClick={handleClosePopup}
-                aria-label="Close popup"
+                aria-label="Close offer popup"
                 className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/50 hover:bg-black/75 text-white border border-white/20 flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
@@ -217,7 +339,7 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
                   ) : null}
 
                   {settings?.offerTitle ? (
-                    <h2 className="text-xl sm:text-2xl font-extrabold italic text-[#FAE51E] leading-tight">
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-[#FAE51E] leading-tight">
                       {settings.offerTitle}
                     </h2>
                   ) : null}
@@ -229,7 +351,7 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
                   ) : null}
 
                   {settings?.offerDescription ? (
-                    <p className="text-xs text-zinc-300 leading-relaxed">
+                    <p className="text-xs text-zinc-200 leading-relaxed">
                       {settings.offerDescription}
                     </p>
                   ) : null}
@@ -239,7 +361,7 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
                       <button
                         type="button"
                         onClick={handleCopyCode}
-                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/10 border border-[#FAE51E]/50 text-xs font-mono font-bold text-[#FBEB59] hover:bg-white/15"
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-[#FAE51E]/50 text-xs font-mono font-bold text-[#FBEB59] hover:bg-white/15"
                       >
                         <span>CODE: {settings.offerPromoCode}</span>
                         {copied ? (
@@ -286,7 +408,7 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
                     {settings?.offerCtaText || 'GET THE DEAL'}
                   </button>
                   {settings?.offerEndsAt ? (
-                    <p className="text-[10px] text-center text-zinc-400 uppercase tracking-wide">
+                    <p className="text-[10px] text-center text-zinc-300">
                       Ends {new Date(settings.offerEndsAt).toLocaleString()}
                     </p>
                   ) : null}
@@ -294,9 +416,9 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
               </div>
             </div>
           ) : (
-            /* Customer Service Gift Concierge Help Popup Mode */
+            /* Customer Support / Gift Help Popup */
             <div
-              className="relative w-full max-w-md rounded-2xl overflow-hidden border-2 border-[#FAE51E] bg-white text-[#392063] shadow-2xl"
+              className="relative w-full max-w-md rounded-3xl overflow-hidden border-2 border-[#FAE51E] bg-white text-[#392063] shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="bg-[#392063] px-5 py-4 border-b-4 border-[#A8358F] flex items-start justify-between gap-3">
@@ -331,7 +453,7 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
                 </p>
 
                 <div className="space-y-1.5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                  <p className="text-[11px] font-bold text-zinc-500">
                     Pick an occasion (optional):
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -342,10 +464,10 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
                         onClick={() =>
                           setSelectedOccasion((prev) => (prev === occ ? '' : occ))
                         }
-                        className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${
+                        className={`px-3 py-1 rounded-full text-xs font-semibold border ${
                           selectedOccasion === occ
                             ? 'bg-[#392063] text-[#FAE51E] border-[#392063]'
-                            : 'bg-zinc-50 text-[#392063] border-zinc-200 hover:border-[#A8358F]'
+                            : 'bg-[#FFFBF5] text-[#392063] border-[#e7d6ec] hover:border-[#A8358F]'
                         }`}
                       >
                         {occ}
@@ -361,7 +483,7 @@ export default function OfferFloatingWidget({ settings, onGetDeal }) {
                       target="_blank"
                       rel="noreferrer"
                       onClick={handleClosePopup}
-                      className="w-full min-h-[46px] rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-zinc-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm"
+                      className="w-full min-h-[46px] rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-zinc-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm"
                     >
                       <MessageCircle className="w-4 h-4" />
                       <span>{settings?.helpCtaText || 'Chat with Customer Service'}</span>

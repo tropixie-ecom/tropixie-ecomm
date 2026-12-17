@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import OfferFloatingWidget from './components/OfferFloatingWidget';
 import { CartProvider } from './context/CartContext';
 import { CustomerProvider } from './context/CustomerContext';
 import { WishlistProvider } from './context/WishlistContext';
@@ -37,6 +38,7 @@ export default function App() {
               <Route path="/admin" element={<AdminPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            <OfferFloatingWidget />
           </BrowserRouter>
         </CartProvider>
       </WishlistProvider>

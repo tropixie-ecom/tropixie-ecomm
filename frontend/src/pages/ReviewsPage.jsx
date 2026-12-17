@@ -5,7 +5,6 @@ import CartDrawer from '../components/CartDrawer';
 import CustomerLoginModal from '../components/CustomerLoginModal';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
-import OfferFloatingWidget from '../components/OfferFloatingWidget';
 import WishlistDrawer from '../components/WishlistDrawer';
 import { apiRequest, optimizeImageUrl } from '../services/api';
 import { getStorefrontCache } from '../services/cache';
@@ -113,7 +112,6 @@ export default function ReviewsPage() {
       <CartDrawer settings={settings} />
       <WishlistDrawer settings={settings} />
       <CustomerLoginModal memberDiscountPercent={settings?.memberDiscountPercent ?? 10} />
-      <OfferFloatingWidget settings={settings} />
 
       {/* Tap-to-zoom lightbox with Prev/Next */}
       {activeReview ? (

@@ -1,6 +1,17 @@
-import { Gift, Save } from 'lucide-react';
+import { Gift, Headphones, Save } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { apiRequest, optimizeImageUrl } from '../../services/api';
+
+function formatMinutesHint(rawVal) {
+  const mins = Number(rawVal);
+  if (!Number.isFinite(mins) || mins < 0) return 'Enter 0 or more minutes';
+  if (mins === 0) return 'Opens immediately when the website loads';
+  const totalSec = Math.round(mins * 60);
+  if (totalSec < 60) return `Opens strictly after ${totalSec} sec`;
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return s > 0 ? `Opens strictly after ${m} min ${s} sec` : `Opens strictly after ${m} min`;
+}
 
 export default function AdminSettings({ settings, onReload }) {
   const [form, setForm] = useState({
@@ -15,10 +26,10 @@ export default function AdminSettings({ settings, onReload }) {
     footerNote: '',
     memberDiscountPercent: '10',
     currencySymbol: '₹',
-    isOfferPopupActive: true,
-    popupType: 'help',
-    popupTiming: 'delay',
-    popupDelaySeconds: '20',
+    isHelpPopupActive: true,
+    helpPopupDelayMinutes: '2',
+    isSalePopupActive: false,
+    offerPopupDelayMinutes: '5',
     helpBadge: 'Need Help Choosing?',
     helpTitle: 'Having trouble finding the right gift?',
     helpMessage:
@@ -51,10 +62,20 @@ export default function AdminSettings({ settings, onReload }) {
         footerNote: settings.footerNote || '',
         memberDiscountPercent: String(settings.memberDiscountPercent ?? 10),
         currencySymbol: settings.currencySymbol || '₹',
-        isOfferPopupActive: Boolean(settings.isOfferPopupActive),
-        popupType: settings.popupType === 'sale' ? 'sale' : 'help',
-        popupTiming: settings.popupTiming === 'start' ? 'start' : 'delay',
-        popupDelaySeconds: String(settings.popupDelaySeconds ?? 20),
+        isHelpPopupActive:
+          settings.isHelpPopupActive !== undefined
+            ? Boolean(settings.isHelpPopupActive)
+            : Boolean(settings.isOfferPopupActive && settings.popupType !== 'sale'),
+        helpPopupDelayMinutes: String(
+          settings.helpPopupDelayMinutes !== undefined ? settings.helpPopupDelayMinutes : 2
+        ),
+        isSalePopupActive:
+          settings.isSalePopupActive !== undefined
+            ? Boolean(settings.isSalePopupActive)
+            : Boolean(settings.isOfferPopupActive && settings.popupType === 'sale'),
+        offerPopupDelayMinutes: String(
+          settings.offerPopupDelayMinutes !== undefined ? settings.offerPopupDelayMinutes : 5
+        ),
         helpBadge: settings.helpBadge || 'Need Help Choosing?',
         helpTitle: settings.helpTitle || 'Having trouble finding the right gift?',
         helpMessage:
@@ -93,10 +114,17 @@ export default function AdminSettings({ settings, onReload }) {
       fd.append('memberDiscountPercent', String(Number(form.memberDiscountPercent) || 0));
       fd.append('currencySymbol', form.currencySymbol);
 
-      fd.append('isOfferPopupActive', String(form.isOfferPopupActive));
-      fd.append('popupType', form.popupType);
-      fd.append('popupTiming', form.popupTiming);
-      fd.append('popupDelaySeconds', String(Math.max(3, Number(form.popupDelaySeconds) || 20)));
+      const parsedHelpMins =
+        form.helpPopupDelayMinutes === '' ? 0 : Math.min(1440, Math.max(0, Number(form.helpPopupDelayMinutes) || 0));
+      const parsedSaleMins =
+        form.offerPopupDelayMinutes === '' ? 0 : Math.min(1440, Math.max(0, Number(form.offerPopupDelayMinutes) || 0));
+
+      fd.append('isHelpPopupActive', String(form.isHelpPopupActive));
+      fd.append('helpPopupDelayMinutes', String(parsedHelpMins));
+      fd.append('isSalePopupActive', String(form.isSalePopupActive));
+      fd.append('offerPopupDelayMinutes', String(parsedSaleMins));
+      fd.append('isOfferPopupActive', String(form.isHelpPopupActive || form.isSalePopupActive));
+      fd.append('popupType', form.isSalePopupActive && !form.isHelpPopupActive ? 'sale' : 'help');
       fd.append('helpBadge', form.helpBadge);
       fd.append('helpTitle', form.helpTitle);
       fd.append('helpMessage', form.helpMessage);
@@ -121,8 +149,9 @@ export default function AdminSettings({ settings, onReload }) {
         body: fd,
       });
       setOfferFile(null);
+      window.dispatchEvent(new Event('tropixie:settings-updated'));
       await onReload();
-      setSavedMsg('Store settings & Offer Popup saved!');
+      setSavedMsg('Store settings & both popup timers saved!');
     } finally {
       setSaving(false);
     }
@@ -251,7 +280,7 @@ export default function AdminSettings({ settings, onReload }) {
             onChange={(e) => setForm({ ...form, isAnnouncementActive: e.target.checked })}
             className="w-4 h-4 accent-[#A8358F]"
           />
-          <span>Show Golden Information Bar Above Navbar (with Insta &amp; WhatsApp icons)</span>
+          <span>Show Rolling Golden Announcement Bar Above Navbar</span>
         </label>
 
         <input
@@ -263,88 +292,65 @@ export default function AdminSettings({ settings, onReload }) {
         />
       </div>
 
-      {/* Store Popup Settings (Customer Gift Help or Sale Offer + Timing Controls) */}
-      <div className="p-4 rounded-xl bg-[#392063]/[0.03] border border-[#A8358F]/30 space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <label className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#A8358F] cursor-pointer">
-            <input
-              type="checkbox"
-              checked={form.isOfferPopupActive}
-              onChange={(e) => setForm({ ...form, isOfferPopupActive: e.target.checked })}
-              className="w-4 h-4 accent-[#A8358F]"
-            />
-            <Gift className="w-4 h-4" />
-            <span>Enable Timed Storefront Popup</span>
-          </label>
+      {/* Dual Independent Popup Settings (Support + Offer can both be active together) */}
+      <div className="space-y-4">
+        <div className="space-y-0.5">
+          <h3 className="text-sm font-bold text-[#392063]">
+            Timed Storefront Popups (Support &amp; Offer)
+          </h3>
+          <p className="text-xs text-zinc-500">
+            Both popups can be turned ON together. Each uses its own strict countdown in{' '}
+            <strong>minutes</strong> from when the website loads (resets on page refresh).
+          </p>
         </div>
 
-        {/* Popup Mode & Timing Controls */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-3 rounded-lg border border-zinc-200">
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Popup Type
+        {/* Popup 1: Support / Gift Help Popup */}
+        <div className="p-4 rounded-xl bg-[#392063]/[0.03] border border-[#A8358F]/30 space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <label className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#392063] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.isHelpPopupActive}
+                onChange={(e) => setForm({ ...form, isHelpPopupActive: e.target.checked })}
+                className="w-4 h-4 accent-[#A8358F]"
+              />
+              <Headphones className="w-4 h-4 text-[#A8358F]" />
+              <span>Enable Support / Gift Help Popup</span>
             </label>
-            <select
-              value={form.popupType}
-              onChange={(e) => setForm({ ...form, popupType: e.target.value })}
-              className="w-full px-3 py-2 text-xs sm:text-sm border border-zinc-300 rounded-lg bg-white font-semibold text-[#392063]"
+
+            <span
+              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                form.isHelpPopupActive
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : 'bg-zinc-200 text-zinc-600'
+              }`}
             >
-              <option value="help">Gift Help / Customer Service</option>
-              <option value="sale">Sale / Promotional Offer</option>
-            </select>
+              {form.isHelpPopupActive ? 'Active' : 'Off'}
+            </span>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              When to Show Popup
+          <div className="bg-white p-3 rounded-lg border border-zinc-200 space-y-1.5 max-w-sm">
+            <label className="block text-xs font-bold text-[#392063]">
+              Show Support Popup After (Minutes)
             </label>
-            <select
-              value={form.popupTiming}
-              onChange={(e) => setForm({ ...form, popupTiming: e.target.value })}
-              className="w-full px-3 py-2 text-xs sm:text-sm border border-zinc-300 rounded-lg bg-white font-semibold text-[#392063]"
-            >
-              <option value="delay">After Browsing Delay</option>
-              <option value="start">On Website Open (Start)</option>
-            </select>
-          </div>
-
-          {form.popupTiming === 'delay' ? (
-            <div>
-              <label className="block text-xs font-semibold text-zinc-700 mb-1">
-                Show After (Seconds)
-              </label>
-              <div className="flex items-center gap-1.5">
-                <input
-                  type="number"
-                  min="3"
-                  max="300"
-                  value={form.popupDelaySeconds}
-                  onChange={(e) => setForm({ ...form, popupDelaySeconds: e.target.value })}
-                  className="w-20 px-2.5 py-2 text-sm border border-zinc-300 rounded-lg"
-                />
-                <div className="flex flex-wrap gap-1">
-                  {[10, 20, 30, 60].map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => setForm({ ...form, popupDelaySeconds: String(s) })}
-                      className={`px-2 py-1 rounded text-[11px] font-bold border ${
-                        Number(form.popupDelaySeconds) === s
-                          ? 'bg-[#392063] text-[#FAE51E] border-[#392063]'
-                          : 'bg-zinc-50 text-zinc-700 border-zinc-200'
-                      }`}
-                    >
-                      {s}s
-                    </button>
-                  ))}
-                </div>
-              </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="number"
+                min="0"
+                max="1440"
+                step="any"
+                value={form.helpPopupDelayMinutes}
+                onChange={(e) => setForm({ ...form, helpPopupDelayMinutes: e.target.value })}
+                placeholder="e.g. 20"
+                className="w-28 px-3 py-2 text-sm font-bold text-[#392063] border border-zinc-300 rounded-lg"
+              />
+              <span className="text-xs font-semibold text-zinc-600">minutes</span>
             </div>
-          ) : null}
-        </div>
+            <p className="text-[11px] text-[#A8358F] font-medium">
+              {formatMinutesHint(form.helpPopupDelayMinutes)}
+            </p>
+          </div>
 
-        {/* Gift Help / Customer Service Popup Fields */}
-        {form.popupType === 'help' ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div>
               <label className="block text-xs font-semibold text-zinc-700 mb-1">
@@ -397,137 +403,185 @@ export default function AdminSettings({ settings, onReload }) {
               />
             </div>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Badge Text
-            </label>
-            <input
-              type="text"
-              value={form.offerBadge}
-              onChange={(e) => setForm({ ...form, offerBadge: e.target.value })}
-              placeholder="Limited-Time Offer"
-              className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 rounded-lg"
-            />
-          </div>
+        </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Offer Heading
-            </label>
-            <input
-              type="text"
-              value={form.offerTitle}
-              onChange={(e) => setForm({ ...form, offerTitle: e.target.value })}
-              placeholder="e.g. Festive Gift Sale"
-              className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 rounded-lg"
-            />
-          </div>
-
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Main Highlight Line
-            </label>
-            <input
-              type="text"
-              value={form.offerHighlight}
-              onChange={(e) => setForm({ ...form, offerHighlight: e.target.value })}
-              placeholder="e.g. Get up to 25% Off + Extra 10% Member Discount"
-              className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 rounded-lg"
-            />
-          </div>
-
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Sub-description
-            </label>
-            <input
-              type="text"
-              value={form.offerDescription}
-              onChange={(e) => setForm({ ...form, offerDescription: e.target.value })}
-              placeholder="e.g. Apply code FLAT100 on orders ₹500+"
-              className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 rounded-lg"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Promo Code to Highlight (optional)
-            </label>
-            <input
-              type="text"
-              value={form.offerPromoCode}
-              onChange={(e) =>
-                setForm({ ...form, offerPromoCode: e.target.value.toUpperCase() })
-              }
-              placeholder="e.g. FLAT100"
-              className="w-full px-3 py-2 text-sm font-mono uppercase bg-white border border-zinc-300 rounded-lg"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Offer Countdown Ends At (optional)
-            </label>
-            <input
-              type="datetime-local"
-              value={form.offerEndsAt}
-              onChange={(e) => setForm({ ...form, offerEndsAt: e.target.value })}
-              className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 rounded-lg"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Offer Image Upload (Cloudinary)
-            </label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => setOfferFile(e.target.files?.[0] || null)}
-              className="w-full text-xs bg-white border border-zinc-300 rounded-lg p-1.5"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Or Offer Image URL
-            </label>
-            <input
-              type="url"
-              value={form.offerImageUrl}
-              onChange={(e) => setForm({ ...form, offerImageUrl: e.target.value })}
-              placeholder="https://..."
-              className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 rounded-lg"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Button Text
-            </label>
-            <input
-              type="text"
-              value={form.offerCtaText}
-              onChange={(e) => setForm({ ...form, offerCtaText: e.target.value })}
-              placeholder="GET THE DEAL"
-              className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 rounded-lg"
-            />
-          </div>
-
-          {form.offerImageUrl ? (
-            <div className="flex items-center gap-2">
-              <img
-                src={optimizeImageUrl(form.offerImageUrl, 160)}
-                alt="Offer preview"
-                className="w-16 h-12 rounded object-cover border border-zinc-200"
+        {/* Popup 2: Offer / Sale Popup */}
+        <div className="p-4 rounded-xl bg-[#FBEB59]/20 border border-[#F79535]/50 space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <label className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#392063] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.isSalePopupActive}
+                onChange={(e) => setForm({ ...form, isSalePopupActive: e.target.checked })}
+                className="w-4 h-4 accent-[#F16526]"
               />
-              <span className="text-[11px] text-zinc-500">Current popup image</span>
-            </div>
-          ) : null}
+              <Gift className="w-4 h-4 text-[#F16526]" />
+              <span>Enable Offer / Sale Popup</span>
+            </label>
+
+            <span
+              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                form.isSalePopupActive
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : 'bg-zinc-200 text-zinc-600'
+              }`}
+            >
+              {form.isSalePopupActive ? 'Active' : 'Off'}
+            </span>
           </div>
-        )}
+
+          <div className="bg-white p-3 rounded-lg border border-zinc-200 space-y-1.5 max-w-sm">
+            <label className="block text-xs font-bold text-[#392063]">
+              Show Offer Popup After (Minutes)
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                type="number"
+                min="0"
+                max="1440"
+                step="any"
+                value={form.offerPopupDelayMinutes}
+                onChange={(e) => setForm({ ...form, offerPopupDelayMinutes: e.target.value })}
+                placeholder="e.g. 20"
+                className="w-28 px-3 py-2 text-sm font-bold text-[#392063] border border-zinc-300 rounded-lg"
+              />
+              <span className="text-xs font-semibold text-zinc-600">minutes</span>
+            </div>
+            <p className="text-[11px] text-[#F16526] font-medium">
+              {formatMinutesHint(form.offerPopupDelayMinutes)}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                Badge Text
+              </label>
+              <input
+                type="text"
+                value={form.offerBadge}
+                onChange={(e) => setForm({ ...form, offerBadge: e.target.value })}
+                placeholder="Limited-Time Offer"
+                className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 rounded-lg"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                Offer Heading
+              </label>
+              <input
+                type="text"
+                value={form.offerTitle}
+                onChange={(e) => setForm({ ...form, offerTitle: e.target.value })}
+                placeholder="e.g. Festive Gift Sale"
+                className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 rounded-lg"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                Main Highlight Line
+              </label>
+              <input
+                type="text"
+                value={form.offerHighlight}
+                onChange={(e) => setForm({ ...form, offerHighlight: e.target.value })}
+                placeholder="e.g. Get up to 25% Off + Extra 10% Member Discount"
+                className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 rounded-lg"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                Sub-description
+              </label>
+              <input
+                type="text"
+                value={form.offerDescription}
+                onChange={(e) => setForm({ ...form, offerDescription: e.target.value })}
+                placeholder="e.g. Apply code FLAT100 on orders ₹500+"
+                className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 rounded-lg"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                Promo Code to Highlight (optional)
+              </label>
+              <input
+                type="text"
+                value={form.offerPromoCode}
+                onChange={(e) =>
+                  setForm({ ...form, offerPromoCode: e.target.value.toUpperCase() })
+                }
+                placeholder="e.g. FLAT100"
+                className="w-full px-3 py-2 text-sm font-mono uppercase bg-white border border-zinc-300 rounded-lg"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                Offer Countdown Ends At (optional)
+              </label>
+              <input
+                type="datetime-local"
+                value={form.offerEndsAt}
+                onChange={(e) => setForm({ ...form, offerEndsAt: e.target.value })}
+                className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 rounded-lg"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                Offer Image Upload (Cloudinary)
+              </label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => setOfferFile(e.target.files?.[0] || null)}
+                className="w-full text-xs bg-white border border-zinc-300 rounded-lg p-1.5"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                Or Offer Image URL
+              </label>
+              <input
+                type="url"
+                value={form.offerImageUrl}
+                onChange={(e) => setForm({ ...form, offerImageUrl: e.target.value })}
+                placeholder="https://..."
+                className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 rounded-lg"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                Button Text
+              </label>
+              <input
+                type="text"
+                value={form.offerCtaText}
+                onChange={(e) => setForm({ ...form, offerCtaText: e.target.value })}
+                placeholder="GET THE DEAL"
+                className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 rounded-lg"
+              />
+            </div>
+
+            {form.offerImageUrl ? (
+              <div className="flex items-center gap-2">
+                <img
+                  src={optimizeImageUrl(form.offerImageUrl, 160)}
+                  alt="Offer preview"
+                  className="w-16 h-12 rounded object-cover border border-zinc-200"
+                />
+                <span className="text-[11px] text-zinc-500">Current popup image</span>
+              </div>
+            ) : null}
+          </div>
+        </div>
       </div>
 
       <div>

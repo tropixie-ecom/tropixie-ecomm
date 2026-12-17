@@ -5,7 +5,6 @@ import CartDrawer from '../components/CartDrawer';
 import CustomerLoginModal from '../components/CustomerLoginModal';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
-import OfferFloatingWidget from '../components/OfferFloatingWidget';
 import ProductCard from '../components/ProductCard';
 import { ProductGridSkeleton } from '../components/StoreSkeletons';
 import WishlistDrawer from '../components/WishlistDrawer';
@@ -513,7 +512,6 @@ export default function CategoryPage() {
       <CartDrawer settings={settings} />
       <WishlistDrawer settings={settings} />
       <CustomerLoginModal memberDiscountPercent={settings?.memberDiscountPercent ?? 10} />
-      <OfferFloatingWidget settings={settings} onGetDeal={() => navigate('/shop?sale=true')} />
     </div>
   );
 }

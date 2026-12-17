@@ -5,7 +5,6 @@ import CartDrawer from '../components/CartDrawer';
 import CustomerLoginModal from '../components/CustomerLoginModal';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
-import OfferFloatingWidget from '../components/OfferFloatingWidget';
 import ReelCard from '../components/ReelCard';
 import ReelPlayerModal from '../components/ReelPlayerModal';
 import WishlistDrawer from '../components/WishlistDrawer';
@@ -90,7 +89,6 @@ export default function ReelsPage() {
       <CartDrawer settings={settings} />
       <WishlistDrawer settings={settings} />
       <CustomerLoginModal memberDiscountPercent={settings?.memberDiscountPercent ?? 10} />
-      <OfferFloatingWidget settings={settings} />
       <ReelPlayerModal post={activePost} onClose={() => setActivePost(null)} />
     </div>
   );
