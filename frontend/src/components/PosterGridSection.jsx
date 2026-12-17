@@ -40,10 +40,13 @@ export function PosterStripGrid({ posters }) {
 
   return (
     <section className="w-full bg-[#FFFBF5] px-3 sm:px-6 lg:px-10 py-6 sm:py-8 border-b border-[#f0e6f3]">
-      {/* 2 equal boxes horizontally (same height & width, tall showcase) */}
-      <div className="flex flex-row gap-2 sm:gap-4 h-[260px] sm:h-[460px] lg:h-[660px] xl:h-[740px]">
+      {/* Mobile: flex-col with equal heights showing each banner clearly; Tablet/PC: 2 equal side-by-side */}
+      <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 sm:h-[460px] lg:h-[660px] xl:h-[740px]">
         {stripPosters.map((poster) => (
-          <div key={poster._id} className="flex-1 h-full min-w-0">
+          <div
+            key={poster._id}
+            className="w-full aspect-[4/3] sm:aspect-auto sm:flex-1 sm:h-full min-w-0"
+          >
             <PosterCard poster={poster} />
           </div>
         ))}
@@ -59,14 +62,18 @@ export function PosterBentoGrid({ posters }) {
 
   return (
     <section className="w-full bg-[#FFFBF5] px-3 sm:px-6 lg:px-10 py-6 sm:py-8 border-b border-[#f0e6f3]">
-      {/* 2 boxes horizontally: one wider on the left, one narrower on the right */}
-      <div className="flex flex-row gap-2 sm:gap-4 h-[240px] sm:h-[400px] lg:h-[620px] xl:h-[680px]">
-        <div className={`${side ? 'flex-[2]' : 'flex-1'} h-full min-w-0`}>
+      {/* Mobile: flex-col with equal heights showing each banner clearly; Tablet/PC: wider left + smaller right */}
+      <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 sm:h-[400px] lg:h-[620px] xl:h-[680px]">
+        <div
+          className={`w-full aspect-[4/3] sm:aspect-auto ${
+            side ? 'sm:flex-[2]' : 'sm:flex-1'
+          } sm:h-full min-w-0`}
+        >
           <PosterCard poster={lead} />
         </div>
 
         {side ? (
-          <div className="flex-1 h-full min-w-0">
+          <div className="w-full aspect-[4/3] sm:aspect-auto sm:flex-1 sm:h-full min-w-0">
             <PosterCard poster={side} />
           </div>
         ) : null}
