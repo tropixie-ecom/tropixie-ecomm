@@ -1,5 +1,5 @@
-import { ArrowLeft, Heart, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, Heart, SlidersHorizontal, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import CartDrawer from '../components/CartDrawer';
 import CustomerLoginModal from '../components/CustomerLoginModal';
@@ -63,7 +63,28 @@ export default function CategoryPage() {
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [selectedPreset, setSelectedPreset] = useState('all');
   const [sliderMax, setSliderMax] = useState(null);
+  const [priceOpen, setPriceOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
+
+  const filterRef = useRef(null);
+
+  useEffect(() => {
+    if (!priceOpen) return;
+    function handleOutside(e) {
+      if (filterRef.current && !filterRef.current.contains(e.target)) {
+        setPriceOpen(false);
+      }
+    }
+    function handleKey(e) {
+      if (e.key === 'Escape') setPriceOpen(false);
+    }
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [priceOpen]);
 
   useEffect(() => {
     setSearchQuery(searchParams.get('q') || '');
@@ -132,6 +153,21 @@ export default function CategoryPage() {
 
   const hasPriceFilter =
     selectedPreset !== 'all' || (sliderMax !== null && sliderMax < priceBounds.max);
+
+  const activePriceLabel = useMemo(() => {
+    if (sliderMax !== null && sliderMax < priceBounds.max) {
+      return `Up to ${currency}${sliderMax}`;
+    }
+    if (selectedPreset !== 'all' && activePresetObj) {
+      return activePresetObj.label;
+    }
+    return '';
+  }, [sliderMax, priceBounds.max, currency, selectedPreset, activePresetObj]);
+
+  const hasAnnouncement = Boolean(settings?.isAnnouncementActive && settings?.announcementText);
+  const stickyTopClass = hasAnnouncement
+    ? 'top-[100px] sm:top-[120px] lg:top-[136px]'
+    : 'top-[72px] sm:top-[88px] lg:top-[104px]';
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -300,66 +336,129 @@ export default function CategoryPage() {
           </div>
         ) : null}
 
-        {/* ONLY Filter: Simple Filter by Price */}
+        {/* Floating Top Price Filter Pill (appears on click) */}
         {priceBounds.max > 0 ? (
-          <div className="max-w-3xl mx-auto bg-white border border-[#f0e6f3] rounded-2xl px-4 py-3.5 shadow-[0_2px_10px_rgba(57,32,99,0.04)] space-y-3">
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <span className="text-xs font-extrabold text-[#392063] mr-1">
-                Filter by Price:
-              </span>
-              {pricePresets.map((preset) => {
-                const isActive = sliderMax === null && selectedPreset === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => handlePresetClick(preset.id)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors ${
-                      isActive
-                        ? 'bg-[#FAE51E] text-[#392063] border-[#F79535]'
-                        : 'bg-[#FFFBF5] text-zinc-700 border-[#e7d6ec] hover:border-[#A8358F]'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                );
-              })}
-
-              {hasPriceFilter ? (
+          <div className={`sticky ${stickyTopClass} z-20 flex justify-center pointer-events-none`}>
+            <div ref={filterRef} className="relative pointer-events-auto">
+              <div className="inline-flex items-center gap-1 bg-white/95 backdrop-blur-sm border border-[#e7d6ec] rounded-full shadow-[0_6px_20px_rgba(57,32,99,0.12)] p-1">
                 <button
                   type="button"
-                  onClick={handleClearPrice}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold text-[#A8358F] hover:bg-[#A8358F]/10"
+                  onClick={() => setPriceOpen((prev) => !prev)}
+                  aria-expanded={priceOpen}
+                  className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                    hasPriceFilter || priceOpen
+                      ? 'bg-[#FAE51E] text-[#392063]'
+                      : 'text-[#392063] hover:bg-[#FFFBF5]'
+                  }`}
                 >
-                  <X className="w-3 h-3" />
-                  <span>Clear</span>
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#A8358F]" />
+                  <span>{activePriceLabel ? `Price: ${activePriceLabel}` : 'Price Filter'}</span>
                 </button>
+
+                {hasPriceFilter ? (
+                  <button
+                    type="button"
+                    onClick={handleClearPrice}
+                    aria-label="Clear price filter"
+                    className="w-7 h-7 rounded-full flex items-center justify-center text-[#A8358F] hover:bg-[#A8358F]/10"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                ) : null}
+              </div>
+
+              {priceOpen ? (
+                <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-[calc(100vw-24px)] max-w-sm bg-white border border-[#f0e6f3] rounded-3xl shadow-[0_14px_40px_rgba(57,32,99,0.16)] p-4 space-y-4 z-30">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-extrabold text-[#392063]">
+                      Filter by Price
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setPriceOpen(false)}
+                      aria-label="Close price filter"
+                      className="w-7 h-7 rounded-full bg-[#FFFBF5] border border-[#f0e6f3] flex items-center justify-center text-zinc-600 hover:text-[#392063]"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {pricePresets.map((preset) => {
+                      const isActive = sliderMax === null && selectedPreset === preset.id;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => handlePresetClick(preset.id)}
+                          className={`px-3.5 py-2 rounded-full text-xs font-bold border transition-colors ${
+                            isActive
+                              ? 'bg-[#FAE51E] text-[#392063] border-[#F79535]'
+                              : 'bg-[#FFFBF5] text-zinc-700 border-[#e7d6ec] hover:border-[#A8358F]'
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {priceBounds.max > priceBounds.min ? (
+                    <div className="space-y-1.5 pt-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-zinc-500 font-semibold">Max price</span>
+                        <span className="font-extrabold text-[#392063]">
+                          {sliderMax !== null && sliderMax < priceBounds.max
+                            ? `Up to ${currency}${sliderMax}`
+                            : 'Any Price'}
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={priceBounds.min}
+                        max={priceBounds.max}
+                        step="10"
+                        value={sliderMax ?? priceBounds.max}
+                        onChange={(e) => handleSliderChange(e.target.value)}
+                        aria-label="Maximum price"
+                        className="w-full accent-[#A8358F] cursor-pointer"
+                      />
+                      <div className="flex justify-between text-[11px] text-zinc-400">
+                        <span>
+                          {currency}
+                          {priceBounds.min}
+                        </span>
+                        <span>
+                          {currency}
+                          {priceBounds.max}
+                        </span>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    {hasPriceFilter ? (
+                      <button
+                        type="button"
+                        onClick={handleClearPrice}
+                        className="px-4 py-2 rounded-full text-xs font-bold text-[#A8358F] hover:bg-[#A8358F]/10"
+                      >
+                        Clear
+                      </button>
+                    ) : (
+                      <span />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setPriceOpen(false)}
+                      className="px-5 py-2 rounded-full bg-[#392063] text-[#FAE51E] text-xs font-bold"
+                    >
+                      Done
+                    </button>
+                  </div>
+                </div>
               ) : null}
             </div>
-
-            {priceBounds.max > priceBounds.min ? (
-              <div className="flex items-center justify-center gap-3 max-w-md mx-auto pt-0.5">
-                <span className="text-[11px] font-semibold text-zinc-500 shrink-0">
-                  {currency}
-                  {priceBounds.min}
-                </span>
-                <input
-                  type="range"
-                  min={priceBounds.min}
-                  max={priceBounds.max}
-                  step="10"
-                  value={sliderMax ?? priceBounds.max}
-                  onChange={(e) => handleSliderChange(e.target.value)}
-                  aria-label="Maximum price"
-                  className="w-full accent-[#A8358F] cursor-pointer"
-                />
-                <span className="text-xs font-extrabold text-[#392063] shrink-0 min-w-[78px] text-right">
-                  {sliderMax !== null && sliderMax < priceBounds.max
-                    ? `Up to ${currency}${sliderMax}`
-                    : 'Any Price'}
-                </span>
-              </div>
-            ) : null}
           </div>
         ) : null}
 
