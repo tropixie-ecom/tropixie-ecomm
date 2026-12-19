@@ -3,17 +3,14 @@ import {
   Check,
   Copy,
   Heart,
-  Lock,
   Maximize2,
   MessageCircle,
   Minus,
   Plus,
   Sparkles,
-  Star,
-  Trash2,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import CartDrawer from '../components/CartDrawer';
 import CustomerLoginModal from '../components/CustomerLoginModal';
@@ -34,28 +31,11 @@ function formatPrice(val) {
   return Number.isInteger(num) ? String(num) : num.toFixed(2);
 }
 
-function StarRatingRow({ rating, size = 'w-4 h-4' }) {
-  return (
-    <div className="inline-flex items-center gap-0.5">
-      {[1, 2, 3, 4, 5].map((n) => (
-        <Star
-          key={n}
-          className={`${size} ${
-            n <= Math.round(rating)
-              ? 'fill-[#FAE51E] text-[#FAE51E]'
-              : 'text-zinc-200'
-          }`}
-        />
-      ))}
-    </div>
-  );
-}
-
 export default function ProductDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { items, addToCart, buyNow, updateQuantity } = useCart();
-  const { customer, isLoggedIn, setIsLoginModalOpen } = useCustomer();
+  const { isLoggedIn, setIsLoginModalOpen } = useCustomer();
   const { toggleWishlist, isWishlisted } = useWishlist();
 
   const [product, setProduct] = useState(() => getProductCache(id)?.product || null);
@@ -63,15 +43,6 @@ export default function ProductDetailPage() {
     () => getProductCache(id)?.relatedProducts || []
   );
   const [settings, setSettings] = useState(() => getProductCache(id)?.settings || null);
-
-  const [productReviews, setProductReviews] = useState([]);
-  const [reviewStats, setReviewStats] = useState({ count: 0, avgRating: 0 });
-  const [reviewRating, setReviewRating] = useState(5);
-  const [reviewName, setReviewName] = useState('');
-  const [reviewComment, setReviewComment] = useState('');
-  const [postingReview, setPostingReview] = useState(false);
-  const [reviewError, setReviewError] = useState('');
-  const [reviewSuccess, setReviewSuccess] = useState('');
 
   const [activeImage, setActiveImage] = useState(
     () => getProductCache(id)?.product?.imageUrl || ''
@@ -88,21 +59,6 @@ export default function ProductDetailPage() {
   const [copiedLink, setCopiedLink] = useState(false);
   const [loading, setLoading] = useState(() => !getProductCache(id)?.product);
   const [error, setError] = useState('');
-
-  const reviewsRef = useRef(null);
-
-  const fetchReviews = useCallback(async () => {
-    try {
-      const revData = await apiRequest(`/products/${id}/reviews`);
-      setProductReviews(revData.reviews || []);
-      setReviewStats({
-        count: revData.count || 0,
-        avgRating: revData.avgRating || 0,
-      });
-    } catch {
-      // ignore non-critical review error
-    }
-  }, [id]);
 
   useEffect(() => {
     let active = true;
@@ -126,28 +82,18 @@ export default function ProductDetailPage() {
     }
 
     setQtyToAdd(1);
-    setReviewError('');
-    setReviewSuccess('');
-    setProductReviews([]);
-    setReviewStats({ count: 0, avgRating: 0 });
 
     async function load() {
       setError('');
       try {
-        const [prodData, settingsData, revData] = await Promise.all([
+        const [prodData, settingsData] = await Promise.all([
           apiRequest(`/products/${id}`),
           apiRequest('/settings'),
-          apiRequest(`/products/${id}/reviews`),
         ]);
         if (!active) return;
 
         setProduct(prodData);
         setSettings(settingsData);
-        setProductReviews(revData.reviews || []);
-        setReviewStats({
-          count: revData.count || 0,
-          avgRating: revData.avgRating || 0,
-        });
         setActiveImage(prodData.imageUrl);
         const firstSize =
           Array.isArray(prodData.sizes) && prodData.sizes.length > 0
@@ -279,58 +225,6 @@ export default function ProductDetailPage() {
     setTimeout(() => setCopiedLink(false), 2000);
   }
 
-  function scrollToReviews() {
-    if (reviewsRef.current) {
-      const y = reviewsRef.current.getBoundingClientRect().top + window.scrollY - 120;
-      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-    }
-  }
-
-  async function handleSubmitReview(e) {
-    e.preventDefault();
-    setReviewError('');
-    setReviewSuccess('');
-
-    if (!isLoggedIn) {
-      setIsLoginModalOpen(true);
-      return;
-    }
-
-    setPostingReview(true);
-    try {
-      await apiRequest(`/products/${id}/reviews`, {
-        method: 'POST',
-        customerAuth: true,
-        body: {
-          rating: reviewRating,
-          customerName: reviewName.trim(),
-          comment: reviewComment.trim(),
-        },
-      });
-      setReviewComment('');
-      setReviewRating(5);
-      setReviewSuccess('Thank you for your sweet review!');
-      await fetchReviews();
-    } catch (err) {
-      setReviewError(err.message || 'Could not post review.');
-    } finally {
-      setPostingReview(false);
-    }
-  }
-
-  async function handleDeleteMyReview(reviewId) {
-    if (!window.confirm('Delete your review?')) return;
-    try {
-      await apiRequest(`/products/${id}/reviews/${reviewId}`, {
-        method: 'DELETE',
-        customerAuth: true,
-      });
-      await fetchReviews();
-    } catch {
-      // ignore
-    }
-  }
-
   return (
     <div className="min-h-screen bg-[#FFFBF5] flex flex-col overflow-x-clip">
       <Navbar settings={settings} searchQuery="" onSearchChange={() => {}} />
@@ -441,22 +335,6 @@ export default function ProductDetailPage() {
               <h1 className="text-2xl sm:text-3xl font-extrabold text-[#392063] leading-snug">
                 {product.title}
               </h1>
-
-              {/* Friendly Star Rating Link */}
-              <button
-                type="button"
-                onClick={scrollToReviews}
-                className="self-start inline-flex items-center gap-2 text-xs font-semibold text-zinc-500 hover:text-[#A8358F]"
-              >
-                <StarRatingRow rating={reviewStats.avgRating} />
-                <span>
-                  {reviewStats.count > 0
-                    ? `${reviewStats.avgRating} (${reviewStats.count} love note${
-                        reviewStats.count === 1 ? '' : 's'
-                      })`
-                    : 'Be the first to leave a review'}
-                </span>
-              </button>
 
               {/* Soft Cozy Price Card */}
               {isCustom ? (
@@ -677,169 +555,6 @@ export default function ProductDetailPage() {
             </div>
           </div>
         </div>
-
-        {/* Cute Reviews Section (No Corporate Tabs or Spec Grid) */}
-        <section
-          ref={reviewsRef}
-          className="bg-white border border-[#f0e6f3] rounded-[28px] p-5 sm:p-8 shadow-[0_4px_20px_rgba(57,32,99,0.04)] space-y-6"
-        >
-          <SectionHeading
-            title="Love Notes & Reviews"
-            subtitle={
-              reviewStats.count > 0
-                ? `${reviewStats.avgRating} out of 5 from ${reviewStats.count} customer${
-                    reviewStats.count === 1 ? '' : 's'
-                  }`
-                : 'Share how you liked this gift!'
-            }
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-            {/* Existing Reviews */}
-            <div className="md:col-span-7 space-y-3">
-              {productReviews.length === 0 ? (
-                <div className="p-8 rounded-2xl bg-[#FFFBF5] border border-[#f0e6f3] text-center space-y-1.5">
-                  <Heart className="w-7 h-7 text-[#A8358F]/35 mx-auto" />
-                  <p className="text-sm font-bold text-[#392063]">No reviews yet</p>
-                  <p className="text-xs text-zinc-500">
-                    Be the first to leave a sweet note for {product.title}!
-                  </p>
-                </div>
-              ) : (
-                productReviews.map((rev) => {
-                  const isMine =
-                    isLoggedIn &&
-                    customer?._id &&
-                    String(rev.customerId) === String(customer._id);
-                  return (
-                    <div
-                      key={rev._id}
-                      className="p-4 rounded-2xl bg-[#FFFBF5] border border-[#f0e6f3] space-y-1.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-extrabold text-[#392063]">
-                          {rev.customerName}
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[11px] text-zinc-400">
-                            {new Date(rev.createdAt).toLocaleDateString()}
-                          </span>
-                          {isMine ? (
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteMyReview(rev._id)}
-                              aria-label="Delete my review"
-                              className="text-zinc-400 hover:text-[#F16526]"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          ) : null}
-                        </div>
-                      </div>
-                      <StarRatingRow rating={rev.rating} size="w-3.5 h-3.5" />
-                      <p className="text-sm text-zinc-700 leading-relaxed pt-0.5">
-                        {rev.comment}
-                      </p>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-
-            {/* Leave a Review Card */}
-            <div className="md:col-span-5 p-5 rounded-2xl bg-[#FDF2FA]/60 border border-[#f3d9ed] space-y-3">
-              <h3 className="text-sm font-extrabold text-[#392063]">Leave a Review</h3>
-
-              {isLoggedIn ? (
-                <form onSubmit={handleSubmitReview} className="space-y-3">
-                  <p className="text-[11px] text-emerald-800 font-semibold">
-                    Posting as {customer.name || customer.email}
-                  </p>
-
-                  {reviewError ? (
-                    <p className="text-xs font-medium text-[#F16526] bg-white border border-[#F16526]/30 rounded-xl p-2.5">
-                      {reviewError}
-                    </p>
-                  ) : null}
-                  {reviewSuccess ? (
-                    <p className="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
-                      {reviewSuccess}
-                    </p>
-                  ) : null}
-
-                  <div className="flex items-center gap-1">
-                    {[1, 2, 3, 4, 5].map((starVal) => (
-                      <button
-                        key={starVal}
-                        type="button"
-                        onClick={() => setReviewRating(starVal)}
-                        aria-label={`${starVal} stars`}
-                        className="p-1"
-                      >
-                        <Star
-                          className={`w-6 h-6 ${
-                            starVal <= reviewRating
-                              ? 'fill-[#FAE51E] text-[#FAE51E]'
-                              : 'text-zinc-300'
-                          }`}
-                        />
-                      </button>
-                    ))}
-                  </div>
-
-                  <input
-                    type="text"
-                    value={reviewName}
-                    onChange={(e) => setReviewName(e.target.value)}
-                    placeholder={customer.name || 'Your name (optional)'}
-                    className="w-full px-3.5 py-2.5 text-xs bg-white border border-[#e7d6ec] rounded-xl focus:outline-none focus:border-[#A8358F]"
-                  />
-
-                  <textarea
-                    required
-                    rows={3}
-                    value={reviewComment}
-                    onChange={(e) => setReviewComment(e.target.value)}
-                    placeholder="Write a few words about this gift..."
-                    className="w-full px-3.5 py-2.5 text-xs bg-white border border-[#e7d6ec] rounded-xl focus:outline-none focus:border-[#A8358F]"
-                  />
-
-                  <button
-                    type="submit"
-                    disabled={postingReview}
-                    className="w-full h-10 rounded-full bg-[#A8358F] hover:bg-[#392063] text-white text-xs font-bold transition-colors disabled:opacity-60"
-                  >
-                    {postingReview ? 'Posting...' : 'Post Review'}
-                  </button>
-                </form>
-              ) : (
-                <div className="space-y-3">
-                  <p className="text-xs text-zinc-600 leading-relaxed flex items-start gap-2">
-                    <Lock className="w-4 h-4 text-[#A8358F] shrink-0 mt-0.5" />
-                    <span>
-                      Sign in with your email to share a review
-                      {memberPct > 0 ? (
-                        <>
-                          {' '}
-                          and get an extra <strong>{memberPct}% off</strong>!
-                        </>
-                      ) : (
-                        '.'
-                      )}
-                    </span>
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setIsLoginModalOpen(true)}
-                    className="w-full h-10 rounded-full bg-[#392063] hover:bg-[#A8358F] text-[#FAE51E] hover:text-white text-xs font-bold transition-colors"
-                  >
-                    Sign in to Review
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
 
         {/* You Might Also Love */}
         {relatedProducts.length > 0 ? (
