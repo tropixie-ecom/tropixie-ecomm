@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { optimizeImageUrl } from '../services/api';
+import ProductImageBadge from './ProductImageBadge';
 
 function formatPrice(val) {
   const num = Number(val) || 0;
@@ -42,8 +43,9 @@ export default function ProductCard({ product, currency = '₹' }) {
     : 0;
 
   return (
-    <article className="h-full bg-white rounded-2xl border border-[#f0e6f3] overflow-hidden flex flex-col shadow-[0_2px_10px_rgba(57,32,99,0.05)] hover:border-[#A8358F]/35 transition-colors duration-200">
-      {/* Square Image */}
+    <article className="h-full rounded-[18px] tropixie-card-frame-interactive">
+      <div className="h-full w-full bg-white rounded-[16px] overflow-hidden flex flex-col">
+        {/* Square Image */}
       <div className="relative aspect-square bg-[#fdf8f3] w-full shrink-0 overflow-hidden">
         <Link to={`/product/${product._id}`} className="block w-full h-full">
           <img
@@ -55,25 +57,16 @@ export default function ProductCard({ product, currency = '₹' }) {
           />
         </Link>
 
-        {/* Single clean cute badge on top-left */}
-        <div className="absolute top-2.5 left-2.5 pointer-events-none">
-          {discountPct > 0 ? (
-            <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-full bg-[#FAE51E] text-[#392063] text-[11px] font-extrabold shadow-xs">
-              -{discountPct}%
-            </span>
-          ) : isCustom ? (
-            <span className="inline-flex items-center px-2.5 py-1 text-[10px] font-bold bg-[#A8358F] text-white rounded-full shadow-xs">
-              Custom
-            </span>
-          ) : product.isOnSale ? (
-            <span className="inline-flex items-center px-2.5 py-1 text-[10px] font-bold bg-[#ED1C25] text-white rounded-full shadow-xs">
-              {product.saleLabel || 'Sale'}
-            </span>
-          ) : product.isBestSeller ? (
-            <span className="inline-flex items-center px-2.5 py-1 text-[10px] font-bold bg-[#392063] text-[#FAE51E] rounded-full shadow-xs">
-              Popular
-            </span>
-          ) : null}
+        {/* Single clean cute gift-tag badge on top-left */}
+        <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 pointer-events-none">
+          <ProductImageBadge
+            discountPct={discountPct}
+            isCustom={isCustom}
+            isOnSale={product.isOnSale}
+            saleLabel={product.saleLabel}
+            isBestSeller={product.isBestSeller}
+            size="card"
+          />
         </div>
 
         {/* Cute Wishlist Heart */}
@@ -81,42 +74,42 @@ export default function ProductCard({ product, currency = '₹' }) {
           type="button"
           onClick={() => toggleWishlist(product)}
           aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-          className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 border border-[#f0e6f3] flex items-center justify-center text-zinc-600 hover:text-[#A8358F] shadow-xs"
+          className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 border border-[#f0e6f3] flex items-center justify-center text-zinc-600 hover:text-[#A8358F] shadow-sm"
         >
           <Heart
-            className={`w-4 h-4 ${wishlisted ? 'fill-[#A8358F] text-[#A8358F]' : ''}`}
+            className={`w-4 h-4 sm:w-5 sm:h-5 ${wishlisted ? 'fill-[#A8358F] text-[#A8358F]' : ''}`}
           />
         </button>
       </div>
 
       {/* Equal-Height Card Body */}
-      <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+      <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-3">
         <div className="space-y-1.5">
           <Link to={`/product/${product._id}`} className="block">
-            <h3 className="text-xs sm:text-sm font-bold text-[#392063] line-clamp-2 min-h-[2.4rem] leading-snug hover:text-[#A8358F]">
+            <h3 className="text-sm sm:text-base font-bold text-[#392063] line-clamp-2 min-h-[2.75rem] leading-snug hover:text-[#A8358F]">
               {product.title}
             </h3>
           </Link>
 
           {/* Clean Friendly Price */}
-          <div className="flex items-baseline gap-1.5 flex-wrap min-h-[1.5rem]">
+          <div className="flex items-baseline gap-2 flex-wrap min-h-[1.75rem]">
             {isCustom ? (
-              <span className="text-xs sm:text-sm font-bold text-[#A8358F]">
+              <span className="text-sm sm:text-base font-extrabold text-[#A8358F]">
                 Custom Quote
               </span>
             ) : hasDiscount ? (
               <>
-                <span className="text-sm sm:text-base font-extrabold text-[#F16526]">
+                <span className="text-base sm:text-xl font-extrabold text-[#F16526]">
                   {currency}
                   {formatPrice(product.discountedPrice)}
                 </span>
-                <span className="text-xs text-zinc-400 line-through">
+                <span className="text-xs sm:text-sm text-zinc-400 line-through">
                   {currency}
                   {formatPrice(product.price)}
                 </span>
               </>
             ) : (
-              <span className="text-sm sm:text-base font-extrabold text-[#392063]">
+              <span className="text-base sm:text-xl font-extrabold text-[#392063]">
                 {currency}
                 {formatPrice(product.price)}
               </span>
@@ -125,34 +118,34 @@ export default function ProductCard({ product, currency = '₹' }) {
         </div>
 
         {/* Add to Cart + Buy Now / Customize Now (stacked column) */}
-        <div className="flex flex-col gap-1.5 shrink-0">
+        <div className="flex flex-col gap-2 shrink-0">
           {inCart ? (
-            <div className="w-full h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-between overflow-hidden">
+            <div className="w-full h-10 sm:h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-between overflow-hidden">
               <button
                 type="button"
                 onClick={() => updateQuantity(inCart.cartKey || inCart._id, -1)}
                 aria-label="Decrease quantity"
-                className="w-9 h-9 flex items-center justify-center hover:bg-emerald-700 shrink-0"
+                className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center hover:bg-emerald-700 shrink-0"
               >
-                <Minus className="w-3.5 h-3.5" />
+                <Minus className="w-4 h-4" />
               </button>
-              <span className="text-xs font-bold px-1 truncate">
+              <span className="text-xs sm:text-sm font-bold px-1 truncate">
                 {totalQtyForProduct} in cart
               </span>
               <button
                 type="button"
                 onClick={() => updateQuantity(inCart.cartKey || inCart._id, 1)}
                 aria-label="Increase quantity"
-                className="w-9 h-9 flex items-center justify-center hover:bg-emerald-700 shrink-0"
+                className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center hover:bg-emerald-700 shrink-0"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-4 h-4" />
               </button>
             </div>
           ) : (
             <button
               type="button"
               onClick={() => addToCart(product, defaultSize)}
-              className="w-full h-9 px-2 rounded-xl text-xs font-bold flex items-center justify-center bg-[#FAE51E] hover:bg-[#F79535] text-[#392063] transition-colors duration-200 whitespace-nowrap"
+              className="w-full h-10 sm:h-11 px-2.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center bg-[#FFE01B] hover:bg-[#FFAE00] text-[#1A0833] border border-[#EBC000] hover:border-[#DE8800] shadow-xs hover:shadow-md transition-all duration-200 whitespace-nowrap"
             >
               Add to Cart
             </button>
@@ -164,14 +157,15 @@ export default function ProductCard({ product, currency = '₹' }) {
               const directItem = buyNow(product, defaultSize);
               navigate('/checkout?mode=buy-now', { state: { directItem } });
             }}
-            className={`w-full h-9 px-2 rounded-xl text-xs font-bold flex items-center justify-center transition-colors duration-200 whitespace-nowrap ${
+            className={`w-full h-10 sm:h-11 px-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white flex items-center justify-center shadow-xs hover:shadow-md transition-all duration-200 whitespace-nowrap ${
               isCustom
-                ? 'bg-gradient-to-r from-[#F79535] via-[#FAE51E] to-[#F79535] text-[#392063] border border-[#F79535] hover:from-[#A8358F] hover:via-[#F16526] hover:to-[#ED1C25] hover:text-white hover:border-[#A8358F]'
-                : 'bg-[#392063] hover:bg-[#A8358F] text-[#FAE51E] hover:text-white'
+                ? 'bg-gradient-to-r from-[#C81D77] to-[#E11D74] hover:from-[#5B21B6] hover:to-[#7E22CE]'
+                : 'bg-gradient-to-r from-[#5B21B6] to-[#7E22CE] hover:from-[#C81D77] hover:to-[#E11D74]'
             }`}
           >
             {isCustom ? 'Customize Now' : 'Buy Now'}
           </button>
+        </div>
         </div>
       </div>
     </article>

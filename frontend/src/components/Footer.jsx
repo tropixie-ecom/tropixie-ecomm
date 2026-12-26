@@ -66,53 +66,43 @@ export default function Footer({ settings, categories }) {
   }, [categories]);
 
   return (
-    <footer className="mt-10 bg-gradient-to-r from-[#FFD6EC] via-[#FFF0D1] to-[#E2D4FF] text-[#392063] shadow-[0_-4px_20px_rgba(168,53,143,0.08)]">
-      {/* Cute Brand Gift-Ribbon Accent Bar */}
-      <div
-        aria-hidden="true"
-        className="h-1.5 w-full"
-        style={{
-          backgroundImage:
-            'linear-gradient(90deg, #FAE51E 0%, #F79535 35%, #E11D74 70%, #A8358F 100%)',
-        }}
-      />
-
-      <div className="w-full px-4 sm:px-6 lg:px-10 py-9 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Brand Column: Centered on mobile, Left-aligned on desktop */}
-        <div className="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left space-y-3">
+    <footer className="mt-10 bg-gradient-to-r from-[#F7C5DC] via-[#FAD4E6] to-[#F3C2E3] text-[#392063] border-t-[3px] border-[#A8358F]/75 shadow-[0_-6px_24px_rgba(168,53,143,0.10)]">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-14 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        {/* Brand Column: Large Logo, Address, Contact & Social Icons */}
+        <div className="lg:col-span-5 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4">
           <Link to="/" className="inline-block">
             <img
               src="/logo.png"
               alt={settings?.shopName || 'Tropixie Gifts'}
-              className="h-14 sm:h-16 w-auto object-contain mx-auto lg:mx-0 transition-transform duration-200 hover:scale-[1.02]"
+              className="h-24 sm:h-28 lg:h-32 w-auto object-contain mx-auto lg:mx-0 transition-transform duration-200 hover:scale-[1.02]"
             />
           </Link>
 
-          <p className="text-xs text-[#54366e] font-medium leading-relaxed max-w-sm">
+          <p className="text-sm sm:text-base text-[#4f2c68] font-medium leading-relaxed max-w-md">
             {officeAddress}
           </p>
 
-          <p className="text-xs text-[#392063] font-semibold">
-            <a href={`tel:${displayMob}`} className="hover:text-[#A8358F] transition-colors">
+          <p className="text-sm sm:text-base text-[#392063] font-bold">
+            <a href={`tel:${displayMob}`} className="hover:text-[#9E247E] transition-colors">
               Mob: {displayMob}
             </a>{' '}
             &bull;{' '}
-            <a href={`mailto:${contactEmail}`} className="hover:text-[#A8358F] transition-colors">
+            <a href={`mailto:${contactEmail}`} className="hover:text-[#9E247E] transition-colors">
               {contactEmail}
             </a>
           </p>
 
           {/* Social Icons (WhatsApp, Instagram, YouTube) */}
-          <div className="flex items-center justify-center lg:justify-start gap-2.5 pt-1">
+          <div className="flex items-center justify-center lg:justify-start gap-3.5 pt-1">
             <a
               href={`https://wa.me/${waNum}`}
               target="_blank"
               rel="noreferrer"
               aria-label="WhatsApp"
               title="WhatsApp"
-              className="w-9 h-9 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
+              className="w-11 h-11 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
             >
-              <WhatsAppIcon className="w-4.5 h-4.5" />
+              <WhatsAppIcon className="w-5 h-5" />
             </a>
 
             <a
@@ -121,9 +111,9 @@ export default function Footer({ settings, categories }) {
               rel="noreferrer"
               aria-label="Instagram"
               title="Instagram"
-              className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#F79535] via-[#E11D74] to-[#A8358F] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
+              className="w-11 h-11 rounded-full bg-gradient-to-tr from-[#F79535] via-[#E11D74] to-[#A8358F] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
             >
-              <InstagramIcon className="w-4.5 h-4.5" />
+              <InstagramIcon className="w-5 h-5" />
             </a>
 
             <a
@@ -132,34 +122,34 @@ export default function Footer({ settings, categories }) {
               rel="noreferrer"
               aria-label="YouTube"
               title="YouTube"
-              className="w-9 h-9 rounded-full bg-[#ED1C25] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
+              className="w-11 h-11 rounded-full bg-[#ED1C25] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
             >
-              <YouTubeIcon className="w-4.5 h-4.5" />
+              <YouTubeIcon className="w-5 h-5" />
             </a>
           </div>
         </div>
 
-        {/* Navigation & Policy Columns: Perfectly balanced grid on mobile & desktop */}
-        <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-6 sm:gap-8">
-          {/* Major Categories: Full-width 2x3 grid on mobile, single column on tablet/desktop */}
-          <div className="col-span-2 sm:col-span-1 space-y-2.5 pb-5 border-b border-[#d9b2dc]/80 sm:pb-0 sm:border-b-0">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#94257D]">
+        {/* Simple, Elegant 2-Column Navigation (Categories + Policies & Help) */}
+        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-12 lg:pt-3 text-center sm:text-left">
+          {/* Major Categories */}
+          <div className="space-y-3.5 pb-6 border-b border-[#d99fc2]/70 sm:pb-0 sm:border-b-0">
+            <div className="flex items-center justify-center sm:justify-between gap-2">
+              <h3 className="text-base sm:text-lg font-extrabold uppercase tracking-wider text-[#7A1C66]">
                 Major Categories
               </h3>
               <Link
                 to="/shop"
-                className="sm:hidden text-[11px] font-bold text-[#A8358F] hover:text-[#392063]"
+                className="sm:hidden text-xs font-bold text-[#9E247E] hover:text-[#392063]"
               >
                 All &rarr;
               </Link>
             </div>
-            <ul className="grid grid-cols-2 sm:grid-cols-1 gap-x-4 gap-y-1.5 text-xs">
+            <ul className="grid grid-cols-2 sm:grid-cols-1 gap-x-4 gap-y-2.5 text-sm sm:text-base">
               {majorCategories.map((cat) => (
                 <li key={cat._id || cat.slug}>
                   <Link
                     to={`/category/${cat.slug}`}
-                    className="text-[#4c2e68] font-semibold hover:text-[#A8358F] inline-block py-0.5 transition-colors"
+                    className="text-[#392063] font-semibold hover:text-[#9E247E] inline-block py-0.5 transition-colors"
                   >
                     {cat.name}
                   </Link>
@@ -168,57 +158,16 @@ export default function Footer({ settings, categories }) {
             </ul>
           </div>
 
-          {/* Explore Store (4 balanced items matching Policies height) */}
-          <div className="space-y-2.5">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#94257D]">
-              Explore Store
-            </h3>
-            <ul className="space-y-1.5 text-xs">
-              <li>
-                <Link
-                  to="/"
-                  className="text-[#4c2e68] font-semibold hover:text-[#A8358F] inline-block py-0.5 transition-colors"
-                >
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/shop"
-                  className="text-[#4c2e68] font-semibold hover:text-[#A8358F] inline-block py-0.5 transition-colors"
-                >
-                  Shop All Gifts
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/orders"
-                  className="text-[#4c2e68] font-semibold hover:text-[#A8358F] inline-block py-0.5 transition-colors"
-                >
-                  My Past Orders
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/checkout"
-                  className="text-[#4c2e68] font-semibold hover:text-[#A8358F] inline-block py-0.5 transition-colors"
-                >
-                  Checkout
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Store Policies (4 balanced items aligned cleanly beside Explore Store) */}
-          <div className="space-y-2.5">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#94257D]">
+          {/* Policies & Help */}
+          <div className="space-y-3.5">
+            <h3 className="text-base sm:text-lg font-extrabold uppercase tracking-wider text-[#7A1C66]">
               Policies &amp; Help
             </h3>
-            <ul className="space-y-1.5 text-xs">
+            <ul className="space-y-2.5 text-sm sm:text-base">
               <li>
                 <Link
                   to="/privacy-policy"
-                  className="text-[#4c2e68] font-semibold hover:text-[#A8358F] inline-block py-0.5 transition-colors"
+                  className="text-[#392063] font-semibold hover:text-[#9E247E] inline-block py-0.5 transition-colors"
                 >
                   Privacy Policy
                 </Link>
@@ -226,7 +175,7 @@ export default function Footer({ settings, categories }) {
               <li>
                 <Link
                   to="/terms-and-conditions"
-                  className="text-[#4c2e68] font-semibold hover:text-[#A8358F] inline-block py-0.5 transition-colors"
+                  className="text-[#392063] font-semibold hover:text-[#9E247E] inline-block py-0.5 transition-colors"
                 >
                   Terms &amp; Conditions
                 </Link>
@@ -234,7 +183,7 @@ export default function Footer({ settings, categories }) {
               <li>
                 <Link
                   to="/shipping-policy"
-                  className="text-[#4c2e68] font-semibold hover:text-[#A8358F] inline-block py-0.5 transition-colors"
+                  className="text-[#392063] font-semibold hover:text-[#9E247E] inline-block py-0.5 transition-colors"
                 >
                   Shipping Policy
                 </Link>
@@ -242,7 +191,7 @@ export default function Footer({ settings, categories }) {
               <li>
                 <Link
                   to="/refund-policy"
-                  className="text-[#4c2e68] font-semibold hover:text-[#A8358F] inline-block py-0.5 transition-colors"
+                  className="text-[#392063] font-semibold hover:text-[#9E247E] inline-block py-0.5 transition-colors"
                 >
                   Refund &amp; Cancellation
                 </Link>
@@ -252,10 +201,10 @@ export default function Footer({ settings, categories }) {
         </div>
       </div>
 
-      {/* Bottom Bar */}
-      <div className="bg-gradient-to-r from-[#F6C4E0] via-[#FADFA8] to-[#D4C2FA] border-t border-[#e0b8e3] w-full px-4 sm:px-6 lg:px-10 py-3.5 text-center text-[11px] font-semibold text-[#392063]">
+      {/* Bottom Copyright Strip */}
+      <div className="bg-[#EEB6D3] border-t border-[#de9ec0] w-full px-4 sm:px-6 lg:px-10 py-4 sm:py-5 text-center text-xs sm:text-sm font-semibold text-[#392063]">
         &copy; {new Date().getFullYear()}{' '}
-        <strong className="font-extrabold text-[#8E2276]">
+        <strong className="font-extrabold text-[#7A1C66]">
           {settings?.shopName || 'Tropixie Gifts'}
         </strong>
         . All rights reserved.

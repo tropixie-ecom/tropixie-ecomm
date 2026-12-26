@@ -17,6 +17,7 @@ import CustomerLoginModal from '../components/CustomerLoginModal';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
 import ProductCard from '../components/ProductCard';
+import ProductImageBadge from '../components/ProductImageBadge';
 import SectionHeading from '../components/SectionHeading';
 import { ProductDetailSkeleton } from '../components/StoreSkeletons';
 import WishlistDrawer from '../components/WishlistDrawer';
@@ -164,7 +165,7 @@ export default function ProductDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FFFBF5] flex flex-col">
+      <div className="min-h-screen bg-[#EAE5E8] flex flex-col">
         <Navbar settings={settings} searchQuery="" onSearchChange={() => {}} />
         <main className="flex-1 w-full px-3 sm:px-6 lg:px-10 py-6">
           <ProductDetailSkeleton />
@@ -176,7 +177,7 @@ export default function ProductDetailPage() {
 
   if (error || !product) {
     return (
-      <div className="min-h-screen bg-[#FFFBF5] flex flex-col">
+      <div className="min-h-screen bg-[#EAE5E8] flex flex-col">
         <Navbar settings={settings} searchQuery="" onSearchChange={() => {}} />
         <div className="flex-1 max-w-md mx-auto p-8 text-center space-y-4">
           <Heart className="w-10 h-10 text-[#A8358F]/35 mx-auto" />
@@ -226,7 +227,7 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FFFBF5] flex flex-col overflow-x-clip">
+    <div className="min-h-screen bg-[#EAE5E8] flex flex-col overflow-x-clip">
       <Navbar settings={settings} searchQuery="" onSearchChange={() => {}} />
 
       <main className="flex-1 w-full px-3 sm:px-6 lg:px-10 py-5 sm:py-8 space-y-7">
@@ -256,8 +257,9 @@ export default function ProductDetailPage() {
         </div>
 
         {/* Main Cute Gift Showcase Card */}
-        <div className="bg-white border border-[#f0e6f3] rounded-[28px] p-4 sm:p-7 lg:p-9 shadow-[0_8px_30px_rgba(57,32,99,0.06)]">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-10 items-start">
+        <div className="rounded-[30px] tropixie-card-frame">
+          <div className="bg-white rounded-[28px] p-4 sm:p-7 lg:p-9">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-10 items-start">
             {/* Soft Centered Photo Showcase (Thumbnails sit gently underneath) */}
             <div className="md:col-span-5 space-y-3">
               <div className="relative aspect-square max-h-[520px] w-full mx-auto bg-[#fdf6ee] rounded-[24px] overflow-hidden border border-[#f0e6f3]">
@@ -268,20 +270,16 @@ export default function ProductDetailPage() {
                   className="w-full h-full object-cover cursor-zoom-in"
                 />
 
-                {/* Single Cute Floating Badge */}
-                {discountPct > 0 ? (
-                  <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#FAE51E] text-[#392063] text-xs font-extrabold shadow-xs">
-                    {discountPct}% Off
-                  </span>
-                ) : isCustom ? (
-                  <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#A8358F] text-white text-xs font-bold shadow-xs">
-                    Custom Gift
-                  </span>
-                ) : product.isOnSale ? (
-                  <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#ED1C25] text-white text-xs font-bold shadow-xs">
-                    {product.saleLabel || 'Sale'}
-                  </span>
-                ) : null}
+                {/* Single Cute Gift-Tag Floating Badge */}
+                <div className="absolute top-3.5 left-3.5 sm:top-4 sm:left-4 pointer-events-none">
+                  <ProductImageBadge
+                    discountPct={discountPct}
+                    isCustom={isCustom}
+                    isOnSale={product.isOnSale}
+                    saleLabel={product.saleLabel}
+                    size="detail"
+                  />
+                </div>
 
                 <button
                   type="button"
@@ -360,7 +358,7 @@ export default function ProductDetailPage() {
                           {currency}
                           {formatPrice(basePrice)}
                         </span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                        <span className="px-3 py-1 rounded-full bg-gradient-to-r from-emerald-50 to-teal-100 border border-emerald-300/80 text-emerald-800 text-xs sm:text-sm font-extrabold shadow-xs">
                           You save {currency}
                           {formatPrice(basePrice - discountedPrice)}
                         </span>
@@ -489,7 +487,7 @@ export default function ProductDetailPage() {
                     <button
                       type="button"
                       onClick={handleAddQtyToCart}
-                      className="flex-1 h-12 px-4 rounded-full bg-[#FAE51E] hover:bg-[#F79535] text-[#392063] font-extrabold text-sm transition-colors shadow-xs whitespace-nowrap"
+                      className="flex-1 h-12 px-4 rounded-full bg-[#FFE01B] hover:bg-[#FFAE00] text-[#1A0833] border border-[#EBC000] hover:border-[#DE8800] font-extrabold text-sm transition-all duration-200 shadow-xs hover:shadow-md whitespace-nowrap"
                     >
                       Add to Cart
                     </button>
@@ -502,10 +500,10 @@ export default function ProductDetailPage() {
                     const directItem = buyNow(product, selectedSize, qtyToAdd);
                     navigate('/checkout?mode=buy-now', { state: { directItem } });
                   }}
-                  className={`w-full sm:flex-1 h-12 px-4 rounded-full font-extrabold text-sm transition-colors duration-200 shadow-xs whitespace-nowrap ${
+                  className={`w-full sm:flex-1 h-12 px-4 rounded-full font-extrabold text-sm text-white transition-all duration-200 shadow-xs hover:shadow-md whitespace-nowrap ${
                     isCustom
-                      ? 'bg-gradient-to-r from-[#F79535] via-[#FAE51E] to-[#F79535] text-[#392063] border border-[#F79535] hover:from-[#A8358F] hover:via-[#F16526] hover:to-[#ED1C25] hover:text-white hover:border-[#A8358F]'
-                      : 'bg-[#392063] hover:bg-[#A8358F] text-[#FAE51E] hover:text-white'
+                      ? 'bg-gradient-to-r from-[#C81D77] to-[#E11D74] hover:from-[#5B21B6] hover:to-[#7E22CE]'
+                      : 'bg-gradient-to-r from-[#5B21B6] to-[#7E22CE] hover:from-[#C81D77] hover:to-[#E11D74]'
                   }`}
                 >
                   {isCustom ? 'Customize Now' : 'Buy Now'}
@@ -553,6 +551,7 @@ export default function ProductDetailPage() {
                 </div>
               </div>
             </div>
+          </div>
           </div>
         </div>
 

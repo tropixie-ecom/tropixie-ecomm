@@ -145,10 +145,10 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-gradient-to-r from-[#FFD6EC] via-[#FFF0D1] to-[#E2D4FF] border-b-2 border-[#e7b8dc] shadow-[0_4px_18px_rgba(168,53,143,0.12)]">
+    <header className="sticky top-0 z-40 w-full bg-gradient-to-r from-[#F7C5DC] via-[#FAD4E6] to-[#F3C2E3] border-b-2 border-[#e5a6c6] shadow-[0_4px_18px_rgba(168,53,143,0.12)]">
       {/* Golden Rolling Announcement Marquee Bar */}
       {settings?.isAnnouncementActive && settings?.announcementText ? (
-        <div className="tropixie-marquee-wrap bg-gradient-to-r from-[#FBEB59] via-[#FAE51E] to-[#F79535] border-b border-[#f0b4d2]/50 overflow-hidden h-7 sm:h-8 flex items-center">
+        <div className="tropixie-marquee-wrap bg-gradient-to-r from-[#FBEB59] via-[#FAE51E] to-[#F79535] border-b border-[#e5a6c6]/70 overflow-hidden h-7 sm:h-8 flex items-center">
           <div className="tropixie-marquee-track text-[11px] sm:text-xs font-extrabold tracking-wide text-[#392063]">
             {[0, 1].map((dupIdx) => (
               <div
@@ -173,7 +173,7 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
         </div>
       ) : null}
 
-      {/* Cute Pastel Gradient Main Navbar with Large Logo */}
+      {/* Cute Blush-Rose Main Navbar with Large Logo */}
       <div className="w-full px-3 sm:px-6 lg:px-10 h-16 sm:h-20 lg:h-24 flex items-center justify-between gap-4">
         {/* Left: Large Clear Brand Logo */}
         <Link to="/" className="flex items-center shrink-0">
@@ -193,10 +193,10 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
             onClick={() => setShowSearch((prev) => !prev)}
             aria-label="Search store"
             title="Search"
-            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-colors shadow-[0_2px_8px_rgba(57,32,99,0.08)] ${
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-colors shadow-[0_2px_8px_rgba(57,32,99,0.10)] ${
               showSearch
                 ? 'bg-[#A8358F] border-[#A8358F] text-white'
-                : 'bg-white/90 border-[#dcb4e8] text-[#392063] hover:bg-[#FDF2FA] hover:border-[#A8358F] hover:text-[#A8358F]'
+                : 'bg-white/95 border-[#df9fc1] text-[#392063] hover:bg-[#FDF2FA] hover:border-[#A8358F] hover:text-[#A8358F]'
             }`}
           >
             {showSearch ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
@@ -208,7 +208,7 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
             onClick={() => setIsWishlistOpen(true)}
             aria-label="Open wishlist"
             title="Wishlist"
-            className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#dcb4e8] bg-white/90 text-[#392063] hover:bg-[#FDF2FA] hover:border-[#A8358F] hover:text-[#A8358F] shadow-[0_2px_8px_rgba(57,32,99,0.08)] flex items-center justify-center transition-colors"
+            className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#df9fc1] bg-white/95 text-[#392063] hover:bg-[#FDF2FA] hover:border-[#A8358F] hover:text-[#A8358F] shadow-[0_2px_8px_rgba(57,32,99,0.10)] flex items-center justify-center transition-colors"
           >
             <Heart
               className={`w-4 h-4 ${wishlistCount > 0 ? 'fill-[#E11D74] text-[#E11D74]' : ''}`}
@@ -231,7 +231,7 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
                     onClick={() => setProfileMenuOpen((prev) => !prev)}
                     aria-expanded={profileMenuOpen}
                     aria-label="Customer account menu"
-                    className="inline-flex items-center gap-1.5 h-10 sm:h-11 px-2.5 sm:px-4 rounded-full bg-gradient-to-r from-[#A8358F] via-[#C93684] to-[#E11D74] border border-white/70 text-white text-xs font-extrabold shadow-[0_4px_14px_rgba(168,53,143,0.30)] hover:from-[#8C2876] hover:via-[#AD2C70] hover:to-[#C41763] transition-all"
+                    className="inline-flex items-center gap-1.5 h-10 sm:h-11 px-2.5 sm:px-4 rounded-full bg-gradient-to-r from-[#A8358F] to-[#D63682] border border-white/75 text-white text-xs font-extrabold shadow-[0_4px_14px_rgba(168,53,143,0.28)] hover:from-[#8C2876] hover:to-[#B8286B] transition-all"
                   >
                     <span className="w-6 h-6 rounded-full bg-white text-[#A8358F] text-[10px] font-extrabold flex items-center justify-center shrink-0 sm:hidden">
                       {display.mobileInitials}
@@ -244,8 +244,8 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
                   </button>
 
                   {profileMenuOpen ? (
-                    <div className="absolute right-0 mt-2 w-64 bg-white border border-[#ebd0ee] rounded-2xl shadow-[0_12px_32px_rgba(57,32,99,0.16)] overflow-hidden z-50">
-                      <div className="px-3.5 py-3 bg-gradient-to-r from-[#FFE8F4] via-[#FFF6E5] to-[#EFE7FF] border-b border-[#ebd0ee] space-y-0.5">
+                    <div className="absolute right-0 mt-2 w-64 bg-white border border-[#e5c2d9] rounded-2xl shadow-[0_12px_32px_rgba(57,32,99,0.16)] overflow-hidden z-50">
+                      <div className="px-3.5 py-3 bg-gradient-to-r from-[#FCE3EE] via-[#FDF0F5] to-[#F5E4FA] border-b border-[#e5c2d9] space-y-0.5">
                         <p className="text-xs font-extrabold text-[#392063] truncate">
                           {customer?.name || display.desktopLabel}
                         </p>
@@ -305,7 +305,7 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
             <button
               type="button"
               onClick={() => setIsLoginModalOpen(true)}
-              className="h-10 sm:h-11 px-3 sm:px-4 rounded-full border border-white/70 bg-gradient-to-r from-[#A8358F] via-[#C93684] to-[#E11D74] text-white text-xs font-extrabold shadow-[0_4px_14px_rgba(168,53,143,0.30)] hover:from-[#8C2876] hover:via-[#AD2C70] hover:to-[#C41763] flex items-center gap-1.5 transition-all"
+              className="h-10 sm:h-11 px-3 sm:px-4 rounded-full border border-white/75 bg-gradient-to-r from-[#A8358F] to-[#D63682] text-white text-xs font-extrabold shadow-[0_4px_14px_rgba(168,53,143,0.28)] hover:from-[#8C2876] hover:to-[#B8286B] flex items-center gap-1.5 transition-all"
             >
               <User className="w-3.5 h-3.5 text-white shrink-0" />
               <span className="hidden sm:inline">
@@ -320,7 +320,7 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
             onClick={() => setIsCartOpen(true)}
             aria-label="Open cart"
             title="Shopping Cart"
-            className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#dcb4e8] bg-white/90 text-[#392063] hover:bg-[#FDF2FA] hover:border-[#A8358F] hover:text-[#A8358F] shadow-[0_2px_8px_rgba(57,32,99,0.08)] flex items-center justify-center transition-colors"
+            className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#df9fc1] bg-white/95 text-[#392063] hover:bg-[#FDF2FA] hover:border-[#A8358F] hover:text-[#A8358F] shadow-[0_2px_8px_rgba(57,32,99,0.10)] flex items-center justify-center transition-colors"
           >
             <ShoppingBag className={`w-4 h-4 ${totalCount > 0 ? 'text-[#A8358F]' : ''}`} />
             {totalCount > 0 ? (
@@ -336,12 +336,12 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
       {showSearch ? (
         <div
           ref={searchAreaRef}
-          className="absolute left-0 right-0 top-full z-50 bg-gradient-to-r from-[#FFEAF5]/95 via-[#FFF8EB]/95 to-[#F1EAFF]/95 backdrop-blur-md border-b-2 border-[#e7c4e4] shadow-[0_14px_32px_rgba(57,32,99,0.16)] px-3 sm:px-6 lg:px-10 py-3"
+          className="absolute left-0 right-0 top-full z-50 bg-[#FCEBF3]/95 backdrop-blur-md border-b-2 border-[#e5a6c7] shadow-[0_14px_32px_rgba(57,32,99,0.15)] px-3 sm:px-6 lg:px-10 py-3"
         >
           <form onSubmit={handleSearchSubmit} className="max-w-3xl mx-auto relative">
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
-                <Search className="w-4 h-4 text-[#A8358F]/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#A8358F]/75 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   autoFocus
@@ -351,12 +351,12 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
                     if (onSearchChange) onSearchChange(e.target.value);
                   }}
                   placeholder="Search gifts, hampers, mugs, candles, or item ID..."
-                  className="w-full pl-10 pr-4 py-2 text-sm bg-white border border-[#dec0e6] rounded-full text-[#392063] placeholder:text-[#8c6b9e] focus:outline-none focus:border-[#A8358F] focus:ring-2 focus:ring-[#A8358F]/20 shadow-xs"
+                  className="w-full pl-10 pr-4 py-2 text-sm bg-white border border-[#dfb0cc] rounded-full text-[#392063] placeholder:text-[#8c6b9e] focus:outline-none focus:border-[#A8358F] focus:ring-2 focus:ring-[#A8358F]/20 shadow-xs"
                 />
               </div>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-full bg-gradient-to-r from-[#A8358F] to-[#E11D74] hover:from-[#392063] hover:to-[#A8358F] text-white text-xs sm:text-sm font-extrabold shrink-0 shadow-xs transition-colors"
+                className="px-5 py-2 rounded-full bg-gradient-to-r from-[#A8358F] to-[#D63682] hover:from-[#392063] hover:to-[#A8358F] text-white text-xs sm:text-sm font-extrabold shrink-0 shadow-xs transition-colors"
               >
                 Search
               </button>

@@ -262,7 +262,7 @@ export default function CategoryPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFFBF5] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#EAE5E8] overflow-x-clip">
       <Navbar
         settings={settings}
         categories={categories}

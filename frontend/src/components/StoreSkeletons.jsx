@@ -1,6 +1,6 @@
 export function BannerSkeleton() {
   return (
-    <section className="w-full pt-2.5 sm:pt-3.5 bg-white">
+    <section className="w-full pt-2.5 sm:pt-3.5 bg-[#EAE5E8]">
       <div className="w-full aspect-[16/10] sm:aspect-[16/7] lg:aspect-[21/8] min-h-[220px] sm:min-h-[340px] lg:min-h-[480px] xl:min-h-[540px] bg-zinc-200 border-b border-zinc-200 animate-pulse" />
     </section>
   );
@@ -8,7 +8,7 @@ export function BannerSkeleton() {
 
 export function CategorySkeleton() {
   return (
-    <section className="w-full bg-white border-b border-zinc-100 px-4 sm:px-8 lg:px-12 py-8 sm:py-10">
+    <section className="w-full bg-[#EAE5E8] border-b border-[#dcd4de] px-4 sm:px-8 lg:px-12 py-8 sm:py-10">
       <div className="flex flex-col items-center mb-7">
         <div className="h-6 w-44 bg-zinc-200 rounded animate-pulse" />
         <div className="h-0.5 w-12 bg-zinc-200 rounded-full mt-2" />

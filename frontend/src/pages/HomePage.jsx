@@ -132,14 +132,14 @@ export default function HomePage() {
   const currency = settings?.currencySymbol || '₹';
 
   const featuredProductsSection = (
-    <section className="w-full bg-white px-3 sm:px-6 lg:px-10 py-7 sm:py-9 border-b border-[#f0e6f3]">
+    <section className="w-full bg-[#EAE5E8] px-3 sm:px-6 lg:px-10 py-7 sm:py-9 border-b border-[#dcd4de]">
       <SectionHeading
         title="Featured Gifts"
         subtitle={loading ? 'Loading gifts...' : ''}
         action={
           <Link
             to="/shop"
-            className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#FFFBF5] border border-[#e7d6ec] text-xs font-bold text-[#A8358F] hover:bg-[#A8358F] hover:text-white transition-colors duration-200"
+            className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-[#dcd2e0] text-xs font-bold text-[#A8358F] hover:bg-[#A8358F] hover:text-white transition-colors duration-200 shadow-xs"
           >
             See all &rarr;
           </Link>
@@ -147,31 +147,31 @@ export default function HomePage() {
       />
 
       {loading ? (
-        <ProductGridSkeleton count={8} />
+        <ProductGridSkeleton count={4} />
       ) : loadError ? (
         <div className="border border-rose-200 bg-rose-50 rounded-2xl p-5 text-center text-sm text-rose-700">
           {loadError}
         </div>
       ) : featuredProducts.length === 0 ? (
-        <div className="border border-[#f0e6f3] rounded-2xl p-6 text-center text-sm text-zinc-600">
+        <div className="bg-white border border-[#e3dae6] rounded-2xl p-6 text-center text-sm text-zinc-600">
           No gifts added yet.
         </div>
       ) : (
         <>
-          {/* Max 3 rows: 2 cols x 3 rows (6) on mobile, 4 cols x 3 rows (12) on desktop */}
+          {/* Max 1 row: 2 cols x 1 row (2) on mobile, 4 cols x 1 row (4) on desktop */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5 auto-rows-fr">
-            {featuredProducts.slice(0, 12).map((product, idx) => (
-              <div key={product._id} className={idx >= 6 ? 'hidden lg:block h-full' : 'h-full'}>
+            {featuredProducts.slice(0, 4).map((product, idx) => (
+              <div key={product._id} className={idx >= 2 ? 'hidden lg:block h-full' : 'h-full'}>
                 <ProductCard product={product} currency={currency} />
               </div>
             ))}
           </div>
 
-          {featuredProducts.length > 6 ? (
-            <div className={`mt-6 text-center ${featuredProducts.length <= 12 ? 'lg:hidden' : ''}`}>
+          {featuredProducts.length > 2 ? (
+            <div className={`mt-6 text-center ${featuredProducts.length <= 4 ? 'lg:hidden' : ''}`}>
               <Link
                 to="/shop"
-                className="inline-flex items-center px-6 py-2.5 rounded-full bg-[#FFFBF5] border border-[#e7d6ec] text-xs font-bold text-[#392063] hover:border-[#A8358F] hover:text-[#A8358F] shadow-xs"
+                className="inline-flex items-center px-6 py-2.5 rounded-full bg-white border border-[#dcd2e0] text-xs font-bold text-[#392063] hover:border-[#A8358F] hover:text-[#A8358F] shadow-xs transition-colors"
               >
                 View All Gifts &rarr;
               </Link>
@@ -183,7 +183,7 @@ export default function HomePage() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFFBF5] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#EAE5E8] overflow-x-clip">
       <Navbar settings={settings} categories={categories} />
 
       <main className="flex-1 pb-4">
@@ -201,20 +201,20 @@ export default function HomePage() {
             {/* 2. Shop by Category */}
             <CategoryFilter categories={categories} products={products} />
 
-            {/* 3. Trending Gifts (max 3 rows) */}
+            {/* 3. Trending Gifts (max 1 row) */}
             <TrendingSection
               products={trendingProducts}
               currency={currency}
               title="Trending Gifts"
-              bgClass="bg-white"
-              limit={12}
-              mobileLimit={6}
+              bgClass="bg-[#EAE5E8]"
+              limit={4}
+              mobileLimit={2}
               moreLink="/shop?trending=true"
               moreLabel="View All Trending"
               action={
                 <Link
                   to="/shop?trending=true"
-                  className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#FFFBF5] border border-[#e7d6ec] text-xs font-bold text-[#A8358F] hover:bg-[#A8358F] hover:text-white transition-colors duration-200"
+                  className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-[#dcd2e0] text-xs font-bold text-[#A8358F] hover:bg-[#A8358F] hover:text-white transition-colors duration-200 shadow-xs"
                 >
                   See all &rarr;
                 </Link>
@@ -224,20 +224,20 @@ export default function HomePage() {
             {/* 4. Styled Poster Grid #1 */}
             <PosterStripGrid posters={stripPosters} />
 
-            {/* 5. Best Sellers (max 3 rows) */}
+            {/* 5. Best Sellers (max 1 row) */}
             <TrendingSection
               products={bestSellerProducts}
               currency={currency}
               title="Best Sellers"
-              bgClass="bg-white"
-              limit={12}
-              mobileLimit={6}
+              bgClass="bg-[#EAE5E8]"
+              limit={4}
+              mobileLimit={2}
               moreLink="/shop?bestSeller=true"
               moreLabel="View All Best Sellers"
               action={
                 <Link
                   to="/shop?bestSeller=true"
-                  className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#FFFBF5] border border-[#e7d6ec] text-xs font-bold text-[#A8358F] hover:bg-[#A8358F] hover:text-white transition-colors duration-200"
+                  className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-[#dcd2e0] text-xs font-bold text-[#A8358F] hover:bg-[#A8358F] hover:text-white transition-colors duration-200 shadow-xs"
                 >
                   See all &rarr;
                 </Link>
@@ -247,7 +247,7 @@ export default function HomePage() {
             {/* 6. Styled Poster Bento Grid #2 */}
             <PosterBentoGrid posters={bentoPosters} />
 
-            {/* 7. Featured Gifts (max 3 rows) */}
+            {/* 7. Featured Gifts (max 1 row) */}
             {featuredProductsSection}
 
             {/* 8. Lower Shop by Category (6 cards matching ProductCard style) */}

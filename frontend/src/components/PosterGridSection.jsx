@@ -4,15 +4,17 @@ import { optimizeImageUrl } from '../services/api';
 function PosterCard({ poster, className = '' }) {
   const imageBox = (
     <div
-      className={`relative rounded-2xl sm:rounded-3xl overflow-hidden border border-[#f0e6f3] hover:border-[#A8358F]/50 bg-[#fdf7f2] h-full w-full shadow-[0_2px_10px_rgba(57,32,99,0.05)] ${className}`}
+      className={`h-full w-full rounded-[18px] sm:rounded-[26px] tropixie-card-frame-interactive ${className}`}
     >
-      <img
-        src={optimizeImageUrl(poster.imageUrl, 1100)}
-        alt={poster.title || 'Promotional poster'}
-        loading="lazy"
-        decoding="async"
-        className="w-full h-full object-cover"
-      />
+      <div className="relative rounded-[16px] sm:rounded-[24px] overflow-hidden bg-white h-full w-full">
+        <img
+          src={optimizeImageUrl(poster.imageUrl, 1100)}
+          alt={poster.title || 'Promotional poster'}
+          loading="lazy"
+          decoding="async"
+          className="w-full h-full object-cover"
+        />
+      </div>
     </div>
   );
 
@@ -39,7 +41,7 @@ export function PosterStripGrid({ posters }) {
   const stripPosters = posters.slice(0, 2);
 
   return (
-    <section className="w-full bg-[#FFFBF5] px-3 sm:px-6 lg:px-10 py-6 sm:py-8 border-b border-[#f0e6f3]">
+    <section className="w-full bg-[#EAE5E8] px-3 sm:px-6 lg:px-10 py-6 sm:py-8 border-b border-[#dcd4de]">
       {/* Mobile: flex-col with equal heights showing each banner clearly; Tablet/PC: 2 equal side-by-side */}
       <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 sm:h-[460px] lg:h-[660px] xl:h-[740px]">
         {stripPosters.map((poster) => (
@@ -61,7 +63,7 @@ export function PosterBentoGrid({ posters }) {
   const [lead, side] = posters;
 
   return (
-    <section className="w-full bg-[#FFFBF5] px-3 sm:px-6 lg:px-10 py-6 sm:py-8 border-b border-[#f0e6f3]">
+    <section className="w-full bg-[#EAE5E8] px-3 sm:px-6 lg:px-10 py-6 sm:py-8 border-b border-[#dcd4de]">
       {/* Mobile: flex-col with equal heights showing each banner clearly; Tablet/PC: wider left + smaller right */}
       <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 sm:h-[400px] lg:h-[620px] xl:h-[680px]">
         <div

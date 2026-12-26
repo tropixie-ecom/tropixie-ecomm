@@ -8,11 +8,11 @@ export default function TrendingSection({
   title = 'Trending Gifts',
   subtitle = '',
   action = null,
-  limit = 12,
-  mobileLimit = 6,
+  limit = 4,
+  mobileLimit = 2,
   moreLink = '',
   moreLabel = 'View All Gifts',
-  bgClass = 'bg-white',
+  bgClass = 'bg-[#EAE5E8]',
 }) {
   if (!products || products.length === 0) return null;
 
@@ -21,10 +21,10 @@ export default function TrendingSection({
   const hasMoreMobile = products.length > mobileLimit;
 
   return (
-    <section className={`w-full ${bgClass} px-3 sm:px-6 lg:px-10 py-7 sm:py-9 border-b border-[#f0e6f3]`}>
+    <section className={`w-full ${bgClass} px-3 sm:px-6 lg:px-10 py-7 sm:py-9 border-b border-[#dcd4de]`}>
       <SectionHeading title={title} subtitle={subtitle} action={action} />
 
-      {/* Max 3 rows: 2 cols x 3 rows (6) on mobile, 4 cols x 3 rows (12) on desktop */}
+      {/* Max 1 row: 2 cols x 1 row (2) on mobile, 4 cols x 1 row (4) on desktop */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5 auto-rows-fr">
         {visibleProducts.map((product, idx) => (
           <div
@@ -44,7 +44,7 @@ export default function TrendingSection({
         >
           <Link
             to={moreLink}
-            className="inline-flex items-center px-6 py-2.5 rounded-full bg-[#FFFBF5] border border-[#e7d6ec] text-xs font-bold text-[#392063] hover:border-[#A8358F] hover:text-[#A8358F] shadow-xs"
+            className="inline-flex items-center px-6 py-2.5 rounded-full bg-white border border-[#dcd2e0] text-xs font-bold text-[#392063] hover:border-[#A8358F] hover:text-[#A8358F] shadow-xs transition-colors"
           >
             {moreLabel} &rarr;
           </Link>

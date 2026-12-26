@@ -6,8 +6,9 @@ export default function ReelCard({ post, onPlay }) {
   if (!media.isValid) return null;
 
   return (
-    <div className="group relative h-full w-full bg-white rounded-lg border border-zinc-200 overflow-hidden flex flex-col justify-between">
-      <div className="relative aspect-[9/16] w-full bg-black overflow-hidden">
+    <div className="group relative h-full w-full rounded-[18px] tropixie-card-frame-interactive">
+      <div className="h-full w-full bg-white rounded-[16px] overflow-hidden flex flex-col justify-between">
+        <div className="relative aspect-[9/16] w-full bg-black overflow-hidden">
         <iframe
           src={media.mutedPreviewUrl}
           title={post.caption || 'Tropixie Short'}
@@ -17,14 +18,14 @@ export default function ReelCard({ post, onPlay }) {
         />
 
         {/* Top-left Shorts Badge */}
-        <span className="absolute top-2 left-2 z-20 pointer-events-none px-2 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 bg-[#ED1C25] text-white shadow-xs">
-          <Youtube className="w-3 h-3" />
+        <span className="absolute top-2.5 left-2.5 z-20 pointer-events-none px-2.5 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1 bg-[#ED1C25] text-white shadow-md ring-1 ring-white/50">
+          <Youtube className="w-3.5 h-3.5" />
           <span>Shorts</span>
         </span>
 
         {/* Top-right Sound Pill */}
-        <span className="absolute top-2 right-2 z-20 pointer-events-none px-2 py-1 rounded-full bg-black/70 text-white text-[10px] font-semibold inline-flex items-center gap-1">
-          <VolumeX className="w-3 h-3 text-[#FAE51E]" />
+        <span className="absolute top-2.5 right-2.5 z-20 pointer-events-none px-2.5 py-1 rounded-full bg-black/75 text-white text-xs font-semibold inline-flex items-center gap-1 shadow-md">
+          <VolumeX className="w-3.5 h-3.5 text-[#FAE51E]" />
           <span>Sound</span>
         </span>
 
@@ -40,19 +41,20 @@ export default function ReelCard({ post, onPlay }) {
       <button
         type="button"
         onClick={() => onPlay(post)}
-        className="p-2 sm:p-2.5 flex flex-col gap-1 bg-white text-left"
+        className="p-3 sm:p-3.5 flex flex-col gap-1.5 bg-white text-left"
       >
         {post.caption ? (
-          <p className="text-xs font-medium text-[#392063] line-clamp-2 leading-snug">
+          <p className="text-sm font-semibold text-[#392063] line-clamp-2 leading-snug">
             {post.caption}
           </p>
         ) : null}
-        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#A8358F]">
-          <Play className="w-3 h-3 fill-[#A8358F]" />
+        <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#A8358F]">
+          <Play className="w-3.5 h-3.5 fill-[#A8358F]" />
           <span>Watch with Sound</span>
-          <ExternalLink className="w-3 h-3 ml-auto text-zinc-400" />
+          <ExternalLink className="w-3.5 h-3.5 ml-auto text-zinc-400" />
         </span>
       </button>
+      </div>
     </div>
   );
 }
