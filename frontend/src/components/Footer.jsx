@@ -1,3 +1,13 @@
+import {
+  ChevronRight,
+  Globe,
+  Headphones,
+  LayoutGrid,
+  Mail,
+  MapPin,
+  MessagesSquare,
+  Phone,
+} from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { getStorefrontCache } from '../services/cache';
@@ -66,148 +76,186 @@ export default function Footer({ settings, categories }) {
   }, [categories]);
 
   return (
-    <footer className="mt-10 bg-gradient-to-r from-[#F7C5DC] via-[#FAD4E6] to-[#F3C2E3] text-[#392063] border-t-[3px] border-[#A8358F]/75 shadow-[0_-6px_24px_rgba(168,53,143,0.10)]">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-14 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-        {/* Brand Column: Large Logo, Address, Contact & Social Icons */}
-        <div className="lg:col-span-5 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4">
-          <Link to="/" className="inline-block">
+    <footer className="mt-10 bg-[#24211E] text-[#EAE3DC] border-t border-white/10 pb-20 md:pb-0">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-12 sm:pt-14 pb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-9 lg:gap-8 items-start">
+        {/* Column 1: Logo Badge */}
+        <div className="lg:col-span-3 flex justify-center sm:justify-start">
+          <Link
+            to="/"
+            className="inline-block bg-white px-4 py-3 rounded-2xl shadow-md hover:shadow-lg transition-shadow"
+          >
             <img
               src="/logo.png"
               alt={settings?.shopName || 'Tropixie Gifts'}
-              className="h-24 sm:h-28 lg:h-32 w-auto object-contain mx-auto lg:mx-0 transition-transform duration-200 hover:scale-[1.02]"
+              className="h-20 sm:h-24 lg:h-28 w-auto object-contain transition-transform duration-200 hover:scale-[1.02]"
             />
           </Link>
-
-          <p className="text-sm sm:text-base text-[#4f2c68] font-medium leading-relaxed max-w-md">
-            {officeAddress}
-          </p>
-
-          <p className="text-sm sm:text-base text-[#392063] font-bold">
-            <a href={`tel:${displayMob}`} className="hover:text-[#9E247E] transition-colors">
-              Mob: {displayMob}
-            </a>{' '}
-            &bull;{' '}
-            <a href={`mailto:${contactEmail}`} className="hover:text-[#9E247E] transition-colors">
-              {contactEmail}
-            </a>
-          </p>
-
-          {/* Social Icons (WhatsApp, Instagram, YouTube) */}
-          <div className="flex items-center justify-center lg:justify-start gap-3.5 pt-1">
-            <a
-              href={`https://wa.me/${waNum}`}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="WhatsApp"
-              title="WhatsApp"
-              className="w-11 h-11 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
-            >
-              <WhatsAppIcon className="w-5 h-5" />
-            </a>
-
-            <a
-              href={settings?.instagramUrl || 'https://instagram.com'}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Instagram"
-              title="Instagram"
-              className="w-11 h-11 rounded-full bg-gradient-to-tr from-[#F79535] via-[#E11D74] to-[#A8358F] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
-            >
-              <InstagramIcon className="w-5 h-5" />
-            </a>
-
-            <a
-              href={settings?.youtubeUrl || 'https://youtube.com'}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="YouTube"
-              title="YouTube"
-              className="w-11 h-11 rounded-full bg-[#ED1C25] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
-            >
-              <YouTubeIcon className="w-5 h-5" />
-            </a>
-          </div>
         </div>
 
-        {/* Simple, Elegant 2-Column Navigation (Categories + Policies & Help) */}
-        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-12 lg:pt-3 text-center sm:text-left">
-          {/* Major Categories */}
-          <div className="space-y-3.5 pb-6 border-b border-[#d99fc2]/70 sm:pb-0 sm:border-b-0">
-            <div className="flex items-center justify-center sm:justify-between gap-2">
-              <h3 className="text-base sm:text-lg font-extrabold uppercase tracking-wider text-[#7A1C66]">
-                Major Categories
-              </h3>
-              <Link
-                to="/shop"
-                className="sm:hidden text-xs font-bold text-[#9E247E] hover:text-[#392063]"
-              >
-                All &rarr;
-              </Link>
+        {/* Column 2: Major Categories */}
+        <div className="lg:col-span-3 space-y-4 text-center sm:text-left">
+          <div>
+            <div className="inline-flex items-center gap-2 text-base sm:text-lg font-extrabold text-white">
+              <LayoutGrid className="w-4.5 h-4.5 text-[#EAE3DC] shrink-0" />
+              <h3>Major Categories</h3>
             </div>
-            <ul className="grid grid-cols-2 sm:grid-cols-1 gap-x-4 gap-y-2.5 text-sm sm:text-base">
-              {majorCategories.map((cat) => (
-                <li key={cat._id || cat.slug}>
-                  <Link
-                    to={`/category/${cat.slug}`}
-                    className="text-[#392063] font-semibold hover:text-[#9E247E] inline-block py-0.5 transition-colors"
-                  >
-                    {cat.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <div className="w-10 h-0.5 bg-[#22C55E] rounded-full mt-2 mx-auto sm:mx-0" />
           </div>
 
-          {/* Policies & Help */}
-          <div className="space-y-3.5">
-            <h3 className="text-base sm:text-lg font-extrabold uppercase tracking-wider text-[#7A1C66]">
-              Policies &amp; Help
-            </h3>
-            <ul className="space-y-2.5 text-sm sm:text-base">
-              <li>
+          <ul className="space-y-2.5 text-sm sm:text-base">
+            {majorCategories.map((cat) => (
+              <li key={cat._id || cat.slug}>
                 <Link
-                  to="/privacy-policy"
-                  className="text-[#392063] font-semibold hover:text-[#9E247E] inline-block py-0.5 transition-colors"
+                  to={`/category/${cat.slug}`}
+                  className="inline-flex items-center gap-1.5 text-[#DED7CF] font-medium hover:text-[#4ADE80] transition-colors"
                 >
-                  Privacy Policy
+                  <ChevronRight className="w-4 h-4 text-[#A69C91] shrink-0" />
+                  <span>{cat.name}</span>
                 </Link>
               </li>
-              <li>
-                <Link
-                  to="/terms-and-conditions"
-                  className="text-[#392063] font-semibold hover:text-[#9E247E] inline-block py-0.5 transition-colors"
-                >
-                  Terms &amp; Conditions
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/shipping-policy"
-                  className="text-[#392063] font-semibold hover:text-[#9E247E] inline-block py-0.5 transition-colors"
-                >
-                  Shipping Policy
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/refund-policy"
-                  className="text-[#392063] font-semibold hover:text-[#9E247E] inline-block py-0.5 transition-colors"
-                >
-                  Refund &amp; Cancellation
-                </Link>
-              </li>
-            </ul>
+            ))}
+          </ul>
+        </div>
+
+        {/* Column 3: Support & Services */}
+        <div className="lg:col-span-3 space-y-4 text-center sm:text-left">
+          <div>
+            <div className="inline-flex items-center gap-2 text-base sm:text-lg font-extrabold text-white">
+              <Headphones className="w-4.5 h-4.5 text-[#EAE3DC] shrink-0" />
+              <h3>Support &amp; Services</h3>
+            </div>
+            <div className="w-10 h-0.5 bg-[#22C55E] rounded-full mt-2 mx-auto sm:mx-0" />
+          </div>
+
+          <ul className="space-y-2.5 text-sm sm:text-base">
+            <li>
+              <Link
+                to="/privacy-policy"
+                className="inline-flex items-center gap-1.5 text-[#DED7CF] font-medium hover:text-[#4ADE80] transition-colors"
+              >
+                <ChevronRight className="w-4 h-4 text-[#A69C91] shrink-0" />
+                <span>Privacy Policy</span>
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/terms-and-conditions"
+                className="inline-flex items-center gap-1.5 text-[#DED7CF] font-medium hover:text-[#4ADE80] transition-colors"
+              >
+                <ChevronRight className="w-4 h-4 text-[#A69C91] shrink-0" />
+                <span>Terms &amp; Conditions</span>
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/shipping-policy"
+                className="inline-flex items-center gap-1.5 text-[#DED7CF] font-medium hover:text-[#4ADE80] transition-colors"
+              >
+                <ChevronRight className="w-4 h-4 text-[#A69C91] shrink-0" />
+                <span>Shipping &amp; Delivery Policy</span>
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/refund-policy"
+                className="inline-flex items-center gap-1.5 text-[#DED7CF] font-medium hover:text-[#4ADE80] transition-colors"
+              >
+                <ChevronRight className="w-4 h-4 text-[#A69C91] shrink-0" />
+                <span>Refund &amp; Cancellation Policy</span>
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        {/* Column 4: Talk To Us */}
+        <div className="lg:col-span-3 space-y-4 text-center sm:text-left">
+          <div>
+            <div className="inline-flex items-center gap-2 text-base sm:text-lg font-extrabold text-white">
+              <MessagesSquare className="w-4.5 h-4.5 text-[#EAE3DC] shrink-0" />
+              <h3>Talk To Us</h3>
+            </div>
+            <div className="w-10 h-0.5 bg-[#22C55E] rounded-full mt-2 mx-auto sm:mx-0" />
+          </div>
+
+          <div className="space-y-3 text-sm sm:text-base text-[#DED7CF]">
+            <p className="inline-flex sm:flex items-start justify-center sm:justify-start gap-2.5 leading-relaxed">
+              <MapPin className="w-4.5 h-4.5 text-white shrink-0 mt-1" />
+              <span>{officeAddress}</span>
+            </p>
+
+            <p>
+              <a
+                href={`tel:${displayMob}`}
+                className="inline-flex items-center gap-2.5 hover:text-[#4ADE80] transition-colors font-medium"
+              >
+                <Phone className="w-4.5 h-4.5 text-white shrink-0" />
+                <span>+91 {displayMob}</span>
+              </a>
+            </p>
+
+            <p>
+              <a
+                href={`mailto:${contactEmail}`}
+                className="inline-flex items-center gap-2.5 hover:text-[#4ADE80] transition-colors font-medium break-all"
+              >
+                <Mail className="w-4.5 h-4.5 text-white shrink-0" />
+                <span>{contactEmail}</span>
+              </a>
+            </p>
           </div>
         </div>
       </div>
 
+      {/* Centered Our Social Links Row */}
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pb-10 pt-2 text-center space-y-4">
+        <div className="inline-flex items-center justify-center gap-2 text-base sm:text-lg font-extrabold text-white">
+          <Globe className="w-5 h-5 text-[#38BDF8]" />
+          <span>Our Social Links</span>
+        </div>
+
+        <div className="flex items-center justify-center gap-4">
+          <a
+            href={`https://wa.me/${waNum}`}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="WhatsApp"
+            title="WhatsApp"
+            className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-md hover:scale-105 transition-transform"
+          >
+            <WhatsAppIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+          </a>
+
+          <a
+            href={settings?.instagramUrl || 'https://instagram.com'}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Instagram"
+            title="Instagram"
+            className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-tr from-[#F79535] via-[#E11D74] to-[#A8358F] text-white flex items-center justify-center shadow-md hover:scale-105 transition-transform"
+          >
+            <InstagramIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+          </a>
+
+          <a
+            href={settings?.youtubeUrl || 'https://youtube.com'}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="YouTube"
+            title="YouTube"
+            className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#ED1C25] text-white flex items-center justify-center shadow-md hover:scale-105 transition-transform"
+          >
+            <YouTubeIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+          </a>
+        </div>
+      </div>
+
       {/* Bottom Copyright Strip */}
-      <div className="bg-[#EEB6D3] border-t border-[#de9ec0] w-full px-4 sm:px-6 lg:px-10 py-4 sm:py-5 text-center text-xs sm:text-sm font-semibold text-[#392063]">
+      <div className="border-t border-white/10 w-full px-4 sm:px-6 lg:px-10 py-5 text-center text-xs sm:text-sm font-medium text-[#D6CFC7]">
         &copy; {new Date().getFullYear()}{' '}
-        <strong className="font-extrabold text-[#7A1C66]">
+        <strong className="font-bold text-white">
           {settings?.shopName || 'Tropixie Gifts'}
         </strong>
-        . All rights reserved.
+        . All Rights Reserved.
       </div>
     </footer>
   );

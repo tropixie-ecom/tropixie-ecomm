@@ -17,7 +17,12 @@ import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
 import WishlistDrawer from '../components/WishlistDrawer';
 import { useCustomer } from '../context/CustomerContext';
-import { apiRequest, buildWhatsAppInvoiceUrl, optimizeImageUrl } from '../services/api';
+import {
+  apiRequest,
+  buildWhatsAppInvoiceUrl,
+  formatItemOptionsText,
+  optimizeImageUrl,
+} from '../services/api';
 import { getStorefrontCache } from '../services/cache';
 
 const STATUS_META = {
@@ -84,7 +89,7 @@ export default function MyOrdersPage() {
   const currency = settings?.currencySymbol || '₹';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#EAE5E8] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#EDE6DC] overflow-x-clip">
       <Navbar settings={settings} />
 
       <main className="flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5">
@@ -260,7 +265,9 @@ export default function MyOrdersPage() {
                                   )}
                                   <p className="text-[11px] text-zinc-500">
                                     Qty: {item.quantity}
-                                    {item.size ? ` • Size: ${item.size}` : ''}
+                                    {formatItemOptionsText(item)
+                                      ? ` • ${formatItemOptionsText(item)}`
+                                      : ''}
                                   </p>
                                 </div>
                               </div>

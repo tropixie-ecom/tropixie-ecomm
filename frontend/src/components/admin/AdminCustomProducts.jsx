@@ -13,7 +13,11 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { apiRequest, optimizeImageUrl } from '../../services/api';
+import {
+  apiRequest,
+  formatItemOptionsText,
+  optimizeImageUrl,
+} from '../../services/api';
 
 function getOrderBucket(inq) {
   if (inq.status === 'Confirmed') return 'Confirmed';
@@ -356,7 +360,8 @@ export default function AdminCustomProducts({
                             {item.title} &times; {item.quantity}
                           </p>
                           <p className="text-zinc-600">
-                            {item.size ? `Size: ${item.size} • ` : ''}Custom Quote Needed
+                            {formatItemOptionsText(item) ? `${formatItemOptionsText(item)} • ` : ''}
+                            Custom Quote Needed
                           </p>
                         </div>
                       </div>
@@ -491,6 +496,8 @@ export default function AdminCustomProducts({
                   <p className="text-[11px] text-zinc-500">
                     {prod.category?.name || 'Uncategorized'}
                     {prod.sizes?.length ? ` • Sizes: ${prod.sizes.join(', ')}` : ''}
+                    {prod.materials?.length ? ` • Material: ${prod.materials.join(', ')}` : ''}
+                    {prod.colors?.length ? ` • Color: ${prod.colors.join(', ')}` : ''}
                   </p>
                   <p className="text-xs text-zinc-600 line-clamp-2">{prod.description}</p>
                 </div>

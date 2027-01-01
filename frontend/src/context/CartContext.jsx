@@ -5,15 +5,38 @@ const CartContext = createContext(null);
 const STORAGE_KEY = 'tropixie_inquiry_cart_v2';
 const BUY_NOW_STORAGE_KEY = 'tropixie_buy_now_item_v1';
 
-function makeCartKey(productId, size) {
-  return `${productId}__${(size || '').trim()}`;
+function makeCartKey(productId, size, material = '', color = '') {
+  return `${productId}__${(size || '').trim()}__${(material || '').trim()}__${(color || '').trim()}`;
 }
 
-function buildLineItem(product, chosenSize = '', quantity = 1) {
-  const fallbackSize =
-    chosenSize ||
-    (Array.isArray(product.sizes) && product.sizes.length > 0 ? product.sizes[0] : product.size || '');
-  const cartKey = makeCartKey(product._id, fallbackSize);
+function normalizeOptionsList(arr, fallbackStr = '') {
+  if (Array.isArray(arr) && arr.length > 0) {
+    return arr.map((v) => String(v).trim()).filter(Boolean);
+  }
+  if (fallbackStr && String(fallbackStr).trim()) {
+    return String(fallbackStr)
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
+function buildLineItem(
+  product,
+  chosenSize = '',
+  quantity = 1,
+  chosenMaterial = '',
+  chosenColor = ''
+) {
+  const availableSizes = normalizeOptionsList(product.sizes, product.size);
+  const availableMaterials = normalizeOptionsList(product.materials);
+  const availableColors = normalizeOptionsList(product.colors);
+
+  const fallbackSize = chosenSize || availableSizes[0] || '';
+  const fallbackMaterial = chosenMaterial || availableMaterials[0] || '';
+  const fallbackColor = chosenColor || availableColors[0] || '';
+  const cartKey = makeCartKey(product._id, fallbackSize, fallbackMaterial, fallbackColor);
   const unitPrice = getEffectiveUnitPrice(product);
 
   return {
@@ -24,6 +47,11 @@ function buildLineItem(product, chosenSize = '', quantity = 1) {
     title: product.title,
     productType: product.productType || 'non-customized',
     size: fallbackSize,
+    material: fallbackMaterial,
+    color: fallbackColor,
+    availableSizes,
+    availableMaterials,
+    availableColors,
     imageUrl: product.imageUrl,
     originalPrice: Number(product.price) || 0,
     unitPrice: unitPrice ?? 0,
@@ -73,8 +101,8 @@ export function CartProvider({ children }) {
     }
   }, [buyNowItem]);
 
-  function addToCart(product, chosenSize = '') {
-    const lineItem = buildLineItem(product, chosenSize, 1);
+  function addToCart(product, chosenSize = '', chosenMaterial = '', chosenColor = '') {
+    const lineItem = buildLineItem(product, chosenSize, 1, chosenMaterial, chosenColor);
     setItems((prev) => {
       const existing = prev.find((i) => i.cartKey === lineItem.cartKey);
       if (existing) {
@@ -87,8 +115,14 @@ export function CartProvider({ children }) {
   }
 
   // Buy Now directly prepares the single-item checkout without modifying Cart
-  function buyNow(product, chosenSize = '', quantity = 1) {
-    const lineItem = buildLineItem(product, chosenSize, quantity);
+  function buyNow(
+    product,
+    chosenSize = '',
+    quantity = 1,
+    chosenMaterial = '',
+    chosenColor = ''
+  ) {
+    const lineItem = buildLineItem(product, chosenSize, quantity, chosenMaterial, chosenColor);
     setBuyNowItem(lineItem);
     setIsCartOpen(false);
     return lineItem;
@@ -98,6 +132,24 @@ export function CartProvider({ children }) {
     setBuyNowItem((prev) => {
       if (!prev) return null;
       return { ...prev, quantity: Math.max(1, prev.quantity + delta) };
+    });
+  }
+
+  function updateBuyNowOptions(updates) {
+    setBuyNowItem((prev) => {
+      if (!prev) return null;
+      const nextSize = updates.size !== undefined ? updates.size : prev.size || '';
+      const nextMaterial =
+        updates.material !== undefined ? updates.material : prev.material || '';
+      const nextColor = updates.color !== undefined ? updates.color : prev.color || '';
+      return {
+        ...prev,
+        ...updates,
+        size: nextSize,
+        material: nextMaterial,
+        color: nextColor,
+        cartKey: makeCartKey(prev._id, nextSize, nextMaterial, nextColor),
+      };
     });
   }
 
@@ -136,6 +188,7 @@ export function CartProvider({ children }) {
         buyNow,
         buyNowItem,
         updateBuyNowQuantity,
+        updateBuyNowOptions,
         clearBuyNowItem,
         updateQuantity,
         removeFromCart,

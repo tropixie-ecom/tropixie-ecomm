@@ -44,12 +44,12 @@ export default function ReelCard({ post, onPlay }) {
         className="p-3 sm:p-3.5 flex flex-col gap-1.5 bg-white text-left"
       >
         {post.caption ? (
-          <p className="text-sm font-semibold text-[#392063] line-clamp-2 leading-snug">
+          <p className="text-sm font-semibold text-[#3B2115] line-clamp-2 leading-snug">
             {post.caption}
           </p>
         ) : null}
-        <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#A8358F]">
-          <Play className="w-3.5 h-3.5 fill-[#A8358F]" />
+        <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#7C4426]">
+          <Play className="w-3.5 h-3.5 fill-[#7C4426]" />
           <span>Watch with Sound</span>
           <ExternalLink className="w-3.5 h-3.5 ml-auto text-zinc-400" />
         </span>

@@ -7,8 +7,10 @@ import {
   MessageCircle,
   Minus,
   Plus,
+  ShoppingCart,
   Sparkles,
   X,
+  Zap,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -55,6 +57,18 @@ export default function ProductDetailPage() {
       ? cached.sizes[0]
       : cached.size || '';
   });
+  const [selectedMaterial, setSelectedMaterial] = useState(() => {
+    const cached = getProductCache(id)?.product;
+    return Array.isArray(cached?.materials) && cached.materials.length > 0
+      ? cached.materials[0]
+      : '';
+  });
+  const [selectedColor, setSelectedColor] = useState(() => {
+    const cached = getProductCache(id)?.product;
+    return Array.isArray(cached?.colors) && cached.colors.length > 0
+      ? cached.colors[0]
+      : '';
+  });
   const [qtyToAdd, setQtyToAdd] = useState(1);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -75,6 +89,16 @@ export default function ProductDetailPage() {
           ? cached.product.sizes[0]
           : cached.product.size || '';
       setSelectedSize(firstCachedSize);
+      setSelectedMaterial(
+        Array.isArray(cached.product.materials) && cached.product.materials.length > 0
+          ? cached.product.materials[0]
+          : ''
+      );
+      setSelectedColor(
+        Array.isArray(cached.product.colors) && cached.product.colors.length > 0
+          ? cached.product.colors[0]
+          : ''
+      );
       setLoading(false);
     } else {
       setProduct(null);
@@ -101,6 +125,16 @@ export default function ProductDetailPage() {
             ? prodData.sizes[0]
             : prodData.size || '';
         setSelectedSize(firstSize);
+        setSelectedMaterial(
+          Array.isArray(prodData.materials) && prodData.materials.length > 0
+            ? prodData.materials[0]
+            : ''
+        );
+        setSelectedColor(
+          Array.isArray(prodData.colors) && prodData.colors.length > 0
+            ? prodData.colors[0]
+            : ''
+        );
         document.title = `${prodData.title} — ${settingsData?.shopName || 'Tropixie Gifts'}`;
 
         let relList = [];
@@ -160,12 +194,22 @@ export default function ProductDetailPage() {
     return [];
   }, [product]);
 
+  const materialOptions = useMemo(
+    () => (Array.isArray(product?.materials) ? product.materials.filter(Boolean) : []),
+    [product]
+  );
+
+  const colorOptions = useMemo(
+    () => (Array.isArray(product?.colors) ? product.colors.filter(Boolean) : []),
+    [product]
+  );
+
   const currency = settings?.currencySymbol || '₹';
   const memberPct = Number(settings?.memberDiscountPercent ?? 10);
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#EAE5E8] flex flex-col">
+      <div className="min-h-screen bg-[#EDE6DC] flex flex-col">
         <Navbar settings={settings} searchQuery="" onSearchChange={() => {}} />
         <main className="flex-1 w-full px-3 sm:px-6 lg:px-10 py-6">
           <ProductDetailSkeleton />
@@ -177,14 +221,14 @@ export default function ProductDetailPage() {
 
   if (error || !product) {
     return (
-      <div className="min-h-screen bg-[#EAE5E8] flex flex-col">
+      <div className="min-h-screen bg-[#EDE6DC] flex flex-col">
         <Navbar settings={settings} searchQuery="" onSearchChange={() => {}} />
         <div className="flex-1 max-w-md mx-auto p-8 text-center space-y-4">
-          <Heart className="w-10 h-10 text-[#A8358F]/35 mx-auto" />
-          <p className="text-sm font-bold text-[#392063]">{error || 'Gift not found.'}</p>
+          <Heart className="w-10 h-10 text-[#9D7555]/50 mx-auto" />
+          <p className="text-sm font-bold text-[#3B2115]">{error || 'Gift not found.'}</p>
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#392063] text-[#FAE51E] text-xs font-bold"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#5C2C16] text-[#FFF7EE] text-xs font-bold"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Home</span>
@@ -209,14 +253,18 @@ export default function ProductDetailPage() {
       : null;
 
   const inCartForSelection = items.find(
-    (i) => i._id === product._id && (i.size || '') === (selectedSize || '')
+    (i) =>
+      i._id === product._id &&
+      (i.size || '') === (selectedSize || '') &&
+      (i.material || '') === (selectedMaterial || '') &&
+      (i.color || '') === (selectedColor || '')
   );
 
   const wishlisted = isWishlisted(product._id);
 
   function handleAddQtyToCart() {
     for (let i = 0; i < qtyToAdd; i += 1) {
-      addToCart(product, selectedSize);
+      addToCart(product, selectedSize, selectedMaterial, selectedColor);
     }
   }
 
@@ -227,7 +275,7 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#EAE5E8] flex flex-col overflow-x-clip">
+    <div className="min-h-screen bg-[#EDE6DC] flex flex-col overflow-x-clip">
       <Navbar settings={settings} searchQuery="" onSearchChange={() => {}} />
 
       <main className="flex-1 w-full px-3 sm:px-6 lg:px-10 py-5 sm:py-8 space-y-7">
@@ -235,9 +283,9 @@ export default function ProductDetailPage() {
         <div className="flex items-center justify-between gap-3">
           <Link
             to={product.category?.slug ? `/category/${product.category.slug}` : '/shop'}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#f0e6f3] text-xs font-bold text-[#392063] hover:border-[#A8358F] hover:text-[#A8358F] shadow-[0_2px_8px_rgba(57,32,99,0.04)]"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border-2 border-[#CBB6A0] text-xs sm:text-sm font-extrabold text-[#3B2115] hover:bg-[#5C2C16] hover:border-[#5C2C16] hover:text-white shadow-sm transition-all"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-4 h-4" />
             <span>Back to {product.category?.name || 'Gifts'}</span>
           </Link>
 
@@ -245,13 +293,13 @@ export default function ProductDetailPage() {
             type="button"
             onClick={() => toggleWishlist(product)}
             aria-label={wishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full border text-xs font-bold shadow-[0_2px_8px_rgba(57,32,99,0.04)] ${
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full border-2 text-xs sm:text-sm font-extrabold shadow-sm transition-all ${
               wishlisted
-                ? 'bg-[#FDF2FA] border-[#A8358F]/40 text-[#A8358F]'
-                : 'bg-white border-[#f0e6f3] text-zinc-600 hover:text-[#A8358F]'
+                ? 'bg-[#B84A39] border-[#B84A39] text-white'
+                : 'bg-white border-[#CBB6A0] text-[#3B2115] hover:border-[#B84A39] hover:text-[#B84A39]'
             }`}
           >
-            <Heart className={`w-3.5 h-3.5 ${wishlisted ? 'fill-[#A8358F]' : ''}`} />
+            <Heart className={`w-4 h-4 ${wishlisted ? 'fill-white' : ''}`} />
             <span>{wishlisted ? 'Saved' : 'Save'}</span>
           </button>
         </div>
@@ -324,41 +372,41 @@ export default function ProductDetailPage() {
               {product.category?.name ? (
                 <Link
                   to={`/category/${product.category.slug}`}
-                  className="self-start text-xs font-bold px-3 py-1 rounded-full bg-[#FDF2FA] text-[#A8358F] border border-[#f3d9ed] hover:bg-[#A8358F] hover:text-white transition-colors"
+                  className="self-start text-xs sm:text-sm font-extrabold px-3.5 py-1.5 rounded-full bg-[#FAF4EC] text-[#5C2C16] border-2 border-[#D4B59A] hover:bg-[#5C2C16] hover:border-[#5C2C16] hover:text-white transition-colors"
                 >
                   {product.category.name}
                 </Link>
               ) : null}
 
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#392063] leading-snug">
+              <h1 className="text-2xl sm:text-4xl font-extrabold text-[#3B2115] leading-snug">
                 {product.title}
               </h1>
 
               {/* Soft Cozy Price Card */}
               {isCustom ? (
-                <div className="p-4 rounded-2xl bg-[#FFF6DA]/70 border border-[#FAE51E]/70 space-y-1">
-                  <p className="text-sm font-extrabold text-[#392063]">
+                <div className="p-4 rounded-2xl bg-[#FAF4EC] border border-[#DECBB3] space-y-1">
+                  <p className="text-base font-extrabold text-[#3B2115]">
                     Made specially for you
                   </p>
-                  <p className="text-xs text-zinc-700 leading-relaxed">
+                  <p className="text-sm text-[#5A4438] leading-relaxed">
                     Tap <strong>Customize Now</strong> and we&apos;ll share the exact price &amp;
                     personalization options on WhatsApp.
                   </p>
                 </div>
               ) : (
-                <div className="p-4 rounded-2xl bg-[#FFF8EE] border border-[#f5e6d0] space-y-2.5">
+                <div className="p-4 rounded-2xl bg-[#FAF4EC] border border-[#E5D7C5] space-y-2.5">
                   <div className="flex items-baseline gap-2.5 flex-wrap">
-                    <span className="text-3xl font-extrabold text-[#392063]">
+                    <span className="text-3xl sm:text-4xl font-extrabold text-[#3B2115]">
                       {currency}
                       {formatPrice(effectivePrice)}
                     </span>
                     {hasDiscount ? (
                       <>
-                        <span className="text-base text-zinc-400 line-through">
+                        <span className="text-base sm:text-lg text-zinc-400 line-through">
                           {currency}
                           {formatPrice(basePrice)}
                         </span>
-                        <span className="px-3 py-1 rounded-full bg-gradient-to-r from-emerald-50 to-teal-100 border border-emerald-300/80 text-emerald-800 text-xs sm:text-sm font-extrabold shadow-xs">
+                        <span className="px-3.5 py-1 rounded-full bg-gradient-to-r from-emerald-50 to-teal-100 border border-emerald-300/80 text-emerald-800 text-xs sm:text-sm font-extrabold shadow-xs">
                           You save {currency}
                           {formatPrice(basePrice - discountedPrice)}
                         </span>
@@ -368,8 +416,8 @@ export default function ProductDetailPage() {
 
                   {memberPct > 0 ? (
                     isLoggedIn ? (
-                      <div className="flex items-center gap-1.5 text-xs text-emerald-800 font-bold">
-                        <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <div className="flex items-center gap-1.5 text-sm text-emerald-800 font-bold">
+                        <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
                         <span>
                           Your member price: {currency}
                           {formatPrice(memberPrice)} ({memberPct}% extra off!)
@@ -379,9 +427,9 @@ export default function ProductDetailPage() {
                       <button
                         type="button"
                         onClick={() => setIsLoginModalOpen(true)}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#392063] hover:text-[#A8358F]"
+                        className="inline-flex items-center gap-1.5 text-sm font-bold text-[#5C2C16] hover:text-[#9D7555]"
                       >
-                        <Sparkles className="w-3.5 h-3.5 text-[#F79535] shrink-0" />
+                        <Sparkles className="w-4 h-4 text-[#B45309] shrink-0" />
                         <span>
                           Sign in for an extra <strong>{memberPct}% off</strong>
                         </span>
@@ -393,16 +441,70 @@ export default function ProductDetailPage() {
 
               {/* Gift Description Right Here — No Tabs Needed! */}
               {product.description ? (
-                <p className="text-sm text-zinc-600 leading-relaxed whitespace-pre-line">
+                <p className="text-sm sm:text-base text-[#4A3226] leading-relaxed whitespace-pre-line">
                   {product.description}
                 </p>
               ) : null}
 
-              {/* Quiet Size Selector */}
+              {/* Optional Material, Color & Size Selectors */}
+              {materialOptions.length > 0 ? (
+                <div className="space-y-2 pt-1">
+                  <p className="text-sm font-bold text-[#3B2115]">
+                    Pick a material: <span className="text-[#7C4426]">{selectedMaterial}</span>
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {materialOptions.map((mat) => {
+                      const active = selectedMaterial === mat;
+                      return (
+                        <button
+                          key={mat}
+                          type="button"
+                          onClick={() => setSelectedMaterial(mat)}
+                          className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold border-2 transition-colors ${
+                            active
+                              ? 'bg-[#5C2C16] text-[#FFF7EE] border-[#5C2C16]'
+                              : 'bg-[#FAF4EC] text-[#3B2115] border-[#D4B59A] hover:border-[#5C2C16]'
+                          }`}
+                        >
+                          {mat}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+
+              {colorOptions.length > 0 ? (
+                <div className="space-y-2 pt-1">
+                  <p className="text-sm font-bold text-[#3B2115]">
+                    Pick a color: <span className="text-[#7C4426]">{selectedColor}</span>
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {colorOptions.map((col) => {
+                      const active = selectedColor === col;
+                      return (
+                        <button
+                          key={col}
+                          type="button"
+                          onClick={() => setSelectedColor(col)}
+                          className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold border-2 transition-colors ${
+                            active
+                              ? 'bg-[#5C2C16] text-[#FFF7EE] border-[#5C2C16]'
+                              : 'bg-[#FAF4EC] text-[#3B2115] border-[#D4B59A] hover:border-[#5C2C16]'
+                          }`}
+                        >
+                          {col}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+
               {sizeOptions.length > 0 ? (
                 <div className="space-y-2 pt-1">
-                  <p className="text-xs font-bold text-[#392063]">
-                    Pick a size: <span className="text-[#A8358F]">{selectedSize}</span>
+                  <p className="text-sm font-bold text-[#3B2115]">
+                    Pick a size: <span className="text-[#7C4426]">{selectedSize}</span>
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {sizeOptions.map((sz) => {
@@ -412,10 +514,10 @@ export default function ProductDetailPage() {
                           key={sz}
                           type="button"
                           onClick={() => setSelectedSize(sz)}
-                          className={`px-4 py-2 rounded-full text-xs font-bold border transition-colors ${
+                          className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold border-2 transition-colors ${
                             active
-                              ? 'bg-[#392063] text-[#FAE51E] border-[#392063]'
-                              : 'bg-[#FFFBF5] text-[#392063] border-[#e7d6ec] hover:border-[#A8358F]'
+                              ? 'bg-[#5C2C16] text-[#FFF7EE] border-[#5C2C16]'
+                              : 'bg-[#FAF4EC] text-[#3B2115] border-[#D4B59A] hover:border-[#5C2C16]'
                           }`}
                         >
                           {sz}
@@ -462,23 +564,23 @@ export default function ProductDetailPage() {
                   </div>
                 ) : (
                   <div className="flex items-center gap-2.5 sm:contents">
-                    <div className="h-12 rounded-full border border-[#e7d6ec] bg-[#FFFBF5] flex items-center shrink-0">
+                    <div className="h-12 rounded-full border border-[#DECBB3] bg-[#FAF4EC] flex items-center shrink-0">
                       <button
                         type="button"
                         onClick={() => setQtyToAdd((q) => Math.max(1, q - 1))}
                         aria-label="Decrease quantity"
-                        className="w-9 h-full flex items-center justify-center text-[#392063] hover:bg-[#f5ebf7] rounded-l-full"
+                        className="w-9 h-full flex items-center justify-center text-[#3B2115] hover:bg-[#EFE4D6] rounded-l-full"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
-                      <span className="w-7 text-center text-sm font-extrabold text-[#392063]">
+                      <span className="w-7 text-center text-sm font-extrabold text-[#3B2115]">
                         {qtyToAdd}
                       </span>
                       <button
                         type="button"
                         onClick={() => setQtyToAdd((q) => q + 1)}
                         aria-label="Increase quantity"
-                        className="w-9 h-full flex items-center justify-center text-[#392063] hover:bg-[#f5ebf7] rounded-r-full"
+                        className="w-9 h-full flex items-center justify-center text-[#3B2115] hover:bg-[#EFE4D6] rounded-r-full"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -487,9 +589,10 @@ export default function ProductDetailPage() {
                     <button
                       type="button"
                       onClick={handleAddQtyToCart}
-                      className="flex-1 h-12 px-4 rounded-full bg-[#FFE01B] hover:bg-[#FFAE00] text-[#1A0833] border border-[#EBC000] hover:border-[#DE8800] font-extrabold text-sm transition-all duration-200 shadow-xs hover:shadow-md whitespace-nowrap"
+                      className="flex-1 h-12 px-4 rounded-full bg-[#9D7555] hover:bg-white text-white hover:text-[#5C2C16] border-2 border-[#8E6849] hover:border-[#5C2C16] font-extrabold text-sm sm:text-base inline-flex items-center justify-center gap-2 transition-all duration-200 shadow-sm hover:shadow-md whitespace-nowrap"
                     >
-                      Add to Cart
+                      <ShoppingCart className="w-4.5 h-4.5 shrink-0" />
+                      <span>Add to Cart</span>
                     </button>
                   </div>
                 )}
@@ -497,22 +600,33 @@ export default function ProductDetailPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    const directItem = buyNow(product, selectedSize, qtyToAdd);
+                    const directItem = buyNow(
+                      product,
+                      selectedSize,
+                      qtyToAdd,
+                      selectedMaterial,
+                      selectedColor
+                    );
                     navigate('/checkout?mode=buy-now', { state: { directItem } });
                   }}
-                  className={`w-full sm:flex-1 h-12 px-4 rounded-full font-extrabold text-sm text-white transition-all duration-200 shadow-xs hover:shadow-md whitespace-nowrap ${
+                  className={`w-full sm:flex-1 h-12 px-4 rounded-full font-extrabold text-sm sm:text-base inline-flex items-center justify-center gap-2 transition-all duration-200 shadow-sm whitespace-nowrap ${
                     isCustom
-                      ? 'bg-gradient-to-r from-[#C81D77] to-[#E11D74] hover:from-[#5B21B6] hover:to-[#7E22CE]'
-                      : 'bg-gradient-to-r from-[#5B21B6] to-[#7E22CE] hover:from-[#C81D77] hover:to-[#E11D74]'
+                      ? 'bg-[#5C2C16] hover:bg-white text-[#FFF7EE] hover:text-[#5C2C16] border-2 border-[#4D2311] hover:border-[#5C2C16] hover:shadow-md'
+                      : 'bg-[#15803D] hover:bg-[#22C55E] text-white border-2 border-[#147035] hover:border-[#16A34A] hover:shadow-[0_6px_20px_rgba(34,197,94,0.45)]'
                   }`}
                 >
-                  {isCustom ? 'Customize Now' : 'Buy Now'}
+                  {isCustom ? (
+                    <Sparkles className="w-4.5 h-4.5 shrink-0" />
+                  ) : (
+                    <Zap className="w-4.5 h-4.5 shrink-0" />
+                  )}
+                  <span>{isCustom ? 'Customize Now' : 'Buy Now'}</span>
                 </button>
               </div>
 
               {/* Whisper-Quiet Cozy Note & Share */}
-              <div className="pt-3 border-t border-[#f0e6f3] flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500">
-                <span>
+              <div className="pt-3 border-t border-[#E5D7C5] flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#5A4438]">
+                <span className="font-medium">
                   {product.itemCode ? `Gift code: ${product.itemCode} • ` : ''}
                   Packed with care
                 </span>
@@ -526,24 +640,24 @@ export default function ProductDetailPage() {
                     )}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#25D366]/12 text-emerald-800 font-semibold hover:bg-[#25D366]/20"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white font-bold shadow-xs transition-colors"
                   >
-                    <MessageCircle className="w-3.5 h-3.5" />
+                    <MessageCircle className="w-4 h-4" />
                     <span>Share</span>
                   </a>
                   <button
                     type="button"
                     onClick={handleCopyShare}
-                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FFFBF5] border border-[#e7d6ec] text-zinc-600 font-semibold hover:text-[#392063]"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border-2 border-[#CBB6A0] text-[#3B2115] font-bold hover:bg-[#5C2C16] hover:border-[#5C2C16] hover:text-white shadow-xs transition-colors"
                   >
                     {copiedLink ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        <Check className="w-4 h-4 text-emerald-600" />
                         <span>Copied</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3.5 h-3.5" />
+                        <Copy className="w-4 h-4" />
                         <span>Copy</span>
                       </>
                     )}

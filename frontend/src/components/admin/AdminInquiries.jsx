@@ -15,7 +15,11 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { apiRequest, optimizeImageUrl } from '../../services/api';
+import {
+  apiRequest,
+  formatItemOptionsText,
+  optimizeImageUrl,
+} from '../../services/api';
 
 function getOrderBucket(inq) {
   if (inq.status === 'Confirmed') return 'Confirmed';
@@ -418,7 +422,7 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                   {item.title} &times; {item.quantity}
                 </p>
                 <p className="text-zinc-500">
-                  {item.size ? `Size: ${item.size} • ` : ''}
+                  {formatItemOptionsText(item) ? `${formatItemOptionsText(item)} • ` : ''}
                   {item.productType === 'customized'
                     ? 'Customized (Quote)'
                     : `${currency}${item.unitPrice} each`}

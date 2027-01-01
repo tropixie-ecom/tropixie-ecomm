@@ -18,8 +18,6 @@ import { apiRequest, optimizeImageUrl } from '../services/api';
 import { getStorefrontCache } from '../services/cache';
 import { searchProductsFuzzy } from '../utils/fuzzySearch';
 
-const MARQUEE_DOT_COLORS = ['#A8358F', '#F16526', '#354B9F', '#179BBF'];
-
 function formatCustomerName(name, email) {
   const cleanName = String(name || '').trim();
   if (cleanName) {
@@ -145,35 +143,8 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-gradient-to-r from-[#F7C5DC] via-[#FAD4E6] to-[#F3C2E3] border-b-2 border-[#e5a6c6] shadow-[0_4px_18px_rgba(168,53,143,0.12)]">
-      {/* Golden Rolling Announcement Marquee Bar */}
-      {settings?.isAnnouncementActive && settings?.announcementText ? (
-        <div className="tropixie-marquee-wrap bg-gradient-to-r from-[#FBEB59] via-[#FAE51E] to-[#F79535] border-b border-[#e5a6c6]/70 overflow-hidden h-7 sm:h-8 flex items-center">
-          <div className="tropixie-marquee-track text-[11px] sm:text-xs font-extrabold tracking-wide text-[#392063]">
-            {[0, 1].map((dupIdx) => (
-              <div
-                key={dupIdx}
-                aria-hidden={dupIdx === 1 ? 'true' : undefined}
-                className="flex items-center shrink-0"
-              >
-                {[0, 1, 2, 3].map((i) => (
-                  <span key={i} className="inline-flex items-center whitespace-nowrap">
-                    <span className="px-4 sm:px-6">{settings.announcementText}</span>
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{
-                        backgroundColor: MARQUEE_DOT_COLORS[i % MARQUEE_DOT_COLORS.length],
-                      }}
-                    />
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : null}
-
-      {/* Cute Blush-Rose Main Navbar with Large Logo */}
+    <header className="sticky top-0 z-40 w-full bg-[#FAF6F0] border-b border-[#E3D7C8] shadow-[0_4px_16px_rgba(62,32,21,0.06)]">
+      {/* Warm Ivory Main Navbar with Large Logo */}
       <div className="w-full px-3 sm:px-6 lg:px-10 h-16 sm:h-20 lg:h-24 flex items-center justify-between gap-4">
         {/* Left: Large Clear Brand Logo */}
         <Link to="/" className="flex items-center shrink-0">
@@ -186,20 +157,20 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
 
         {/* Right: Search Icon, Wishlist, Profile/Login, Cart */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          {/* Search Icon */}
+          {/* Search Icon (desktop/tablet — mobile uses bottom navigation dock) */}
           <button
             ref={searchToggleRef}
             type="button"
             onClick={() => setShowSearch((prev) => !prev)}
             aria-label="Search store"
             title="Search"
-            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-colors shadow-[0_2px_8px_rgba(57,32,99,0.10)] ${
+            className={`hidden md:flex w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 items-center justify-center transition-colors shadow-sm ${
               showSearch
-                ? 'bg-[#A8358F] border-[#A8358F] text-white'
-                : 'bg-white/95 border-[#df9fc1] text-[#392063] hover:bg-[#FDF2FA] hover:border-[#A8358F] hover:text-[#A8358F]'
+                ? 'bg-[#5C2C16] border-[#5C2C16] text-white'
+                : 'bg-white border-[#CBB6A0] text-[#3E2217] hover:bg-[#5C2C16] hover:border-[#5C2C16] hover:text-white'
             }`}
           >
-            {showSearch ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
+            {showSearch ? <X className="w-4.5 h-4.5" /> : <Search className="w-4.5 h-4.5" />}
           </button>
 
           {/* Wishlist Heart */}
@@ -208,53 +179,53 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
             onClick={() => setIsWishlistOpen(true)}
             aria-label="Open wishlist"
             title="Wishlist"
-            className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#df9fc1] bg-white/95 text-[#392063] hover:bg-[#FDF2FA] hover:border-[#A8358F] hover:text-[#A8358F] shadow-[0_2px_8px_rgba(57,32,99,0.10)] flex items-center justify-center transition-colors"
+            className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 border-[#CBB6A0] bg-white text-[#3E2217] hover:bg-[#5C2C16] hover:border-[#5C2C16] hover:text-white shadow-sm flex items-center justify-center transition-colors"
           >
             <Heart
-              className={`w-4 h-4 ${wishlistCount > 0 ? 'fill-[#E11D74] text-[#E11D74]' : ''}`}
+              className={`w-4.5 h-4.5 ${wishlistCount > 0 ? 'fill-[#B84A39] text-[#B84A39]' : ''}`}
             />
             {wishlistCount > 0 ? (
-              <span className="absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 text-[10px] font-bold rounded-full bg-[#E11D74] text-white ring-2 ring-white flex items-center justify-center">
+              <span className="absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 text-[10px] font-bold rounded-full bg-[#B84A39] text-white ring-2 ring-white flex items-center justify-center">
                 {wishlistCount}
               </span>
             ) : null}
           </button>
 
-          {/* Login / Customer Profile Dropdown */}
+          {/* Login / Customer Profile Dropdown (desktop/tablet — mobile uses bottom navigation dock) */}
           {isLoggedIn ? (
             (() => {
               const display = formatCustomerName(customer?.name, customer?.email);
               return (
-                <div ref={profileRef} className="relative">
+                <div ref={profileRef} className="relative hidden md:block">
                   <button
                     type="button"
                     onClick={() => setProfileMenuOpen((prev) => !prev)}
                     aria-expanded={profileMenuOpen}
                     aria-label="Customer account menu"
-                    className="inline-flex items-center gap-1.5 h-10 sm:h-11 px-2.5 sm:px-4 rounded-full bg-gradient-to-r from-[#A8358F] to-[#D63682] border border-white/75 text-white text-xs font-extrabold shadow-[0_4px_14px_rgba(168,53,143,0.28)] hover:from-[#8C2876] hover:to-[#B8286B] transition-all"
+                    className="inline-flex items-center gap-1.5 h-10 sm:h-11 px-3 sm:px-5 rounded-full bg-[#5C2C16] hover:bg-white border-2 border-[#5C2C16] text-[#FFF7EE] hover:text-[#5C2C16] text-xs sm:text-sm font-extrabold shadow-sm transition-all"
                   >
-                    <span className="w-6 h-6 rounded-full bg-white text-[#A8358F] text-[10px] font-extrabold flex items-center justify-center shrink-0 sm:hidden">
+                    <span className="w-6 h-6 rounded-full bg-[#FFF7EE] text-[#5C2C16] text-[10px] font-extrabold flex items-center justify-center shrink-0 sm:hidden">
                       {display.mobileInitials}
                     </span>
-                    <User className="hidden sm:block w-3.5 h-3.5 text-white shrink-0" />
+                    <User className="hidden sm:block w-3.5 h-3.5 text-[#FFF7EE] shrink-0" />
                     <span className="hidden sm:inline max-w-[130px] truncate">
                       {display.desktopLabel}
                     </span>
-                    <ChevronDown className="w-3.5 h-3.5 text-white shrink-0" />
+                    <ChevronDown className="w-3.5 h-3.5 text-[#FFF7EE] shrink-0" />
                   </button>
 
                   {profileMenuOpen ? (
-                    <div className="absolute right-0 mt-2 w-64 bg-white border border-[#e5c2d9] rounded-2xl shadow-[0_12px_32px_rgba(57,32,99,0.16)] overflow-hidden z-50">
-                      <div className="px-3.5 py-3 bg-gradient-to-r from-[#FCE3EE] via-[#FDF0F5] to-[#F5E4FA] border-b border-[#e5c2d9] space-y-0.5">
-                        <p className="text-xs font-extrabold text-[#392063] truncate">
+                    <div className="absolute right-0 mt-2 w-64 bg-white border border-[#E3D7C8] rounded-2xl shadow-[0_12px_32px_rgba(62,32,21,0.16)] overflow-hidden z-50">
+                      <div className="px-3.5 py-3 bg-[#FAF4EC] border-b border-[#E8DDD0] space-y-0.5">
+                        <p className="text-xs font-extrabold text-[#3B2115] truncate">
                           {customer?.name || display.desktopLabel}
                         </p>
-                        <p className="text-[11px] text-[#5c3d75] truncate">{customer?.email}</p>
+                        <p className="text-[11px] text-[#6E584B] truncate">{customer?.email}</p>
                         {customer?.phone ? (
-                          <p className="text-[11px] text-[#4c2e68]">{customer.phone}</p>
+                          <p className="text-[11px] text-[#5C4438]">{customer.phone}</p>
                         ) : null}
                         {memberPct > 0 ? (
-                          <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#A8358F]/12 text-[#8F267A] text-[10px] font-bold">
+                          <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#5C2C16]/10 text-[#5C2C16] text-[10px] font-bold">
                             {memberPct}% Member Discount Active
                           </span>
                         ) : null}
@@ -264,9 +235,9 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
                         <Link
                           to="/orders"
                           onClick={() => setProfileMenuOpen(false)}
-                          className="w-full px-3.5 py-2.5 text-xs font-semibold text-[#392063] hover:bg-[#FDF2FA] flex items-center gap-2.5 transition-colors"
+                          className="w-full px-3.5 py-2.5 text-xs font-semibold text-[#3B2115] hover:bg-[#FAF4EC] flex items-center gap-2.5 transition-colors"
                         >
-                          <Package className="w-4 h-4 text-[#A8358F]" />
+                          <Package className="w-4 h-4 text-[#9D7555]" />
                           <span>My Orders</span>
                         </Link>
 
@@ -276,13 +247,13 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
                             setProfileMenuOpen(false);
                             setIsLoginModalOpen(true);
                           }}
-                          className="w-full px-3.5 py-2.5 text-left text-xs font-semibold text-[#392063] hover:bg-[#FDF2FA] flex items-center gap-2.5 transition-colors"
+                          className="w-full px-3.5 py-2.5 text-left text-xs font-semibold text-[#3B2115] hover:bg-[#FAF4EC] flex items-center gap-2.5 transition-colors"
                         >
-                          <Pencil className="w-4 h-4 text-[#354B9F]" />
+                          <Pencil className="w-4 h-4 text-[#5C2C16]" />
                           <span>Change Name, Number &amp; Address</span>
                         </button>
 
-                        <div className="my-1 border-t border-[#f2e2f5]" />
+                        <div className="my-1 border-t border-[#EFE7DC]" />
 
                         <button
                           type="button"
@@ -290,7 +261,7 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
                             setProfileMenuOpen(false);
                             logoutCustomer();
                           }}
-                          className="w-full px-3.5 py-2.5 text-left text-xs font-bold text-[#AC1F23] hover:bg-[#ED1C25]/5 flex items-center gap-2.5 transition-colors"
+                          className="w-full px-3.5 py-2.5 text-left text-xs font-bold text-[#B91C1C] hover:bg-[#B91C1C]/5 flex items-center gap-2.5 transition-colors"
                         >
                           <LogOut className="w-4 h-4" />
                           <span>Logout</span>
@@ -305,26 +276,26 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
             <button
               type="button"
               onClick={() => setIsLoginModalOpen(true)}
-              className="h-10 sm:h-11 px-3 sm:px-4 rounded-full border border-white/75 bg-gradient-to-r from-[#A8358F] to-[#D63682] text-white text-xs font-extrabold shadow-[0_4px_14px_rgba(168,53,143,0.28)] hover:from-[#8C2876] hover:to-[#B8286B] flex items-center gap-1.5 transition-all"
+              className="hidden md:flex h-10 sm:h-11 px-3.5 sm:px-5 rounded-full border-2 border-[#5C2C16] bg-[#5C2C16] hover:bg-white text-[#FFF7EE] hover:text-[#5C2C16] text-xs sm:text-sm font-extrabold shadow-sm items-center gap-1.5 transition-all"
             >
-              <User className="w-3.5 h-3.5 text-white shrink-0" />
+              <User className="w-4 h-4 shrink-0" />
               <span className="hidden sm:inline">
                 {memberPct > 0 ? `Sign in (${memberPct}% Off)` : 'Sign in'}
               </span>
             </button>
           )}
 
-          {/* Cart Button */}
+          {/* Cart Button (desktop/tablet — mobile uses bottom navigation dock) */}
           <button
             type="button"
             onClick={() => setIsCartOpen(true)}
             aria-label="Open cart"
             title="Shopping Cart"
-            className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#df9fc1] bg-white/95 text-[#392063] hover:bg-[#FDF2FA] hover:border-[#A8358F] hover:text-[#A8358F] shadow-[0_2px_8px_rgba(57,32,99,0.10)] flex items-center justify-center transition-colors"
+            className="hidden md:flex relative w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 border-[#CBB6A0] bg-white text-[#3E2217] hover:bg-[#5C2C16] hover:border-[#5C2C16] hover:text-white shadow-sm items-center justify-center transition-colors"
           >
-            <ShoppingBag className={`w-4 h-4 ${totalCount > 0 ? 'text-[#A8358F]' : ''}`} />
+            <ShoppingBag className={`w-4.5 h-4.5 ${totalCount > 0 ? 'text-[#16A34A]' : ''}`} />
             {totalCount > 0 ? (
-              <span className="absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 text-[10px] font-bold rounded-full bg-[#F16526] text-white ring-2 ring-white flex items-center justify-center">
+              <span className="absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 text-[10px] font-bold rounded-full bg-[#16A34A] text-white ring-2 ring-white flex items-center justify-center">
                 {totalCount}
               </span>
             ) : null}
@@ -336,12 +307,12 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
       {showSearch ? (
         <div
           ref={searchAreaRef}
-          className="absolute left-0 right-0 top-full z-50 bg-[#FCEBF3]/95 backdrop-blur-md border-b-2 border-[#e5a6c7] shadow-[0_14px_32px_rgba(57,32,99,0.15)] px-3 sm:px-6 lg:px-10 py-3"
+          className="absolute left-0 right-0 top-full z-50 bg-[#FAF6F0]/95 backdrop-blur-md border-b border-[#DFD3C3] shadow-[0_14px_32px_rgba(62,32,21,0.12)] px-3 sm:px-6 lg:px-10 py-3"
         >
           <form onSubmit={handleSearchSubmit} className="max-w-3xl mx-auto relative">
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
-                <Search className="w-4 h-4 text-[#A8358F]/75 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#8A7566] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   autoFocus
@@ -351,12 +322,12 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
                     if (onSearchChange) onSearchChange(e.target.value);
                   }}
                   placeholder="Search gifts, hampers, mugs, candles, or item ID..."
-                  className="w-full pl-10 pr-4 py-2 text-sm bg-white border border-[#dfb0cc] rounded-full text-[#392063] placeholder:text-[#8c6b9e] focus:outline-none focus:border-[#A8358F] focus:ring-2 focus:ring-[#A8358F]/20 shadow-xs"
+                  className="w-full pl-10 pr-4 py-2 text-sm bg-white border border-[#D9CCBC] rounded-full text-[#3B2115] placeholder:text-[#8A7566] focus:outline-none focus:border-[#5C2C16] focus:ring-2 focus:ring-[#5C2C16]/15 shadow-xs"
                 />
               </div>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-full bg-gradient-to-r from-[#A8358F] to-[#D63682] hover:from-[#392063] hover:to-[#A8358F] text-white text-xs sm:text-sm font-extrabold shrink-0 shadow-xs transition-colors"
+                className="px-5 py-2 rounded-full bg-[#5C2C16] hover:bg-[#431E0E] text-[#FFF7EE] text-xs sm:text-sm font-extrabold shrink-0 shadow-xs transition-colors"
               >
                 Search
               </button>
@@ -364,26 +335,26 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
 
             {/* Live Search Popup — Only 3 Closest Matching Items (Image + Name) */}
             {localQuery.trim().length > 0 ? (
-              <div className="absolute left-0 right-0 top-full mt-2 bg-white border border-[#f0e6f3] rounded-2xl shadow-2xl overflow-hidden z-50">
+              <div className="absolute left-0 right-0 top-full mt-2 bg-white border border-[#E3D7C8] rounded-2xl shadow-2xl overflow-hidden z-50">
                 {liveSuggestions.length === 0 ? (
                   <p className="px-4 py-4 text-xs sm:text-sm text-zinc-500 text-center">
                     No matching gifts found for &ldquo;{localQuery.trim()}&rdquo;
                   </p>
                 ) : (
-                  <div className="divide-y divide-[#f5edf8]">
+                  <div className="divide-y divide-[#EFE7DC]">
                     {liveSuggestions.map((prod) => (
                       <Link
                         key={prod._id}
                         to={`/product/${prod._id}`}
                         onClick={() => setShowSearch(false)}
-                        className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-[#FFFBF5] transition-colors"
+                        className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-[#FAF4EC] transition-colors"
                       >
                         <img
                           src={optimizeImageUrl(prod.imageUrl, 120)}
                           alt={prod.title}
-                          className="w-12 h-12 rounded-xl object-cover bg-[#fdf6ee] border border-[#f0e6f3] shrink-0"
+                          className="w-12 h-12 rounded-xl object-cover bg-[#FAF4EC] border border-[#E3D7C8] shrink-0"
                         />
-                        <span className="text-sm font-bold text-[#392063] line-clamp-1">
+                        <span className="text-sm font-bold text-[#3B2115] line-clamp-1">
                           {prod.title}
                         </span>
                       </Link>
@@ -393,7 +364,7 @@ export default function Navbar({ settings, searchQuery = '', onSearchChange }) {
 
                 <button
                   type="submit"
-                  className="w-full px-4 py-2.5 bg-[#FFFBF5] border-t border-[#f0e6f3] text-xs font-bold text-[#A8358F] hover:text-[#392063] text-center"
+                  className="w-full px-4 py-2.5 bg-[#FAF4EC] border-t border-[#E3D7C8] text-xs font-bold text-[#5C2C16] hover:text-[#9D7555] text-center"
                 >
                   See all results for &ldquo;{localQuery.trim()}&rdquo; &rarr;
                 </button>

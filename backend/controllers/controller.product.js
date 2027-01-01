@@ -17,24 +17,29 @@ function parseNumberOrNull(value) {
   return Number.isFinite(num) && num >= 0 ? num : null;
 }
 
-function parseSizes(rawSizes, rawSize) {
-  if (Array.isArray(rawSizes)) {
-    return rawSizes.map((s) => String(s).trim()).filter(Boolean);
+function parseOptionList(rawList, fallbackStr = '') {
+  if (Array.isArray(rawList)) {
+    return Array.from(new Set(rawList.map((s) => String(s).trim()).filter(Boolean)));
   }
-  const source = typeof rawSizes === 'string' && rawSizes.trim() ? rawSizes : rawSize || '';
+  const source =
+    typeof rawList === 'string' && rawList.trim() ? rawList : fallbackStr || '';
   if (!source || !String(source).trim()) return [];
   try {
     const parsed = JSON.parse(source);
     if (Array.isArray(parsed)) {
-      return parsed.map((s) => String(s).trim()).filter(Boolean);
+      return Array.from(new Set(parsed.map((s) => String(s).trim()).filter(Boolean)));
     }
   } catch {
     // comma-separated fallback
   }
-  return String(source)
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
+  return Array.from(
+    new Set(
+      String(source)
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    )
+  );
 }
 
 function parseSideImageUrls(raw) {
@@ -92,6 +97,8 @@ export async function getProducts(req, res, next) {
         { description: regex },
         { size: regex },
         { sizes: regex },
+        { materials: regex },
+        { colors: regex },
       ];
     }
 
@@ -131,6 +138,8 @@ export async function createProduct(req, res, next) {
       discountedPrice,
       sizes,
       size,
+      materials,
+      colors,
       category,
       isTrending,
       isBestSeller,
@@ -185,7 +194,9 @@ export async function createProduct(req, res, next) {
       }
     }
 
-    const parsedSizes = parseSizes(sizes, size);
+    const parsedSizes = parseOptionList(sizes, size);
+    const parsedMaterials = parseOptionList(materials);
+    const parsedColors = parseOptionList(colors);
 
     const product = await Product.create({
       title: title.trim(),
@@ -199,6 +210,8 @@ export async function createProduct(req, res, next) {
           : null,
       sizes: parsedSizes,
       size: parsedSizes.join(', '),
+      materials: parsedMaterials,
+      colors: parsedColors,
       category,
       imageUrl: mainImg.url,
       imagePublicId: mainImg.publicId,
@@ -234,6 +247,8 @@ export async function updateProduct(req, res, next) {
       discountedPrice,
       sizes,
       size,
+      materials,
+      colors,
       category,
       isTrending,
       isBestSeller,
@@ -258,9 +273,15 @@ export async function updateProduct(req, res, next) {
         disc !== null && product.price !== null && disc < product.price ? disc : null;
     }
     if (sizes !== undefined || size !== undefined) {
-      const parsedSizes = parseSizes(sizes, size);
+      const parsedSizes = parseOptionList(sizes, size);
       product.sizes = parsedSizes;
       product.size = parsedSizes.join(', ');
+    }
+    if (materials !== undefined) {
+      product.materials = parseOptionList(materials);
+    }
+    if (colors !== undefined) {
+      product.colors = parseOptionList(colors);
     }
     if (category !== undefined) product.category = category;
     if (isTrending !== undefined) product.isTrending = parseBool(isTrending, product.isTrending);

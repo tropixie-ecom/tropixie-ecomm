@@ -10,6 +10,7 @@ import {
   Star,
   Tag,
   Trash2,
+  X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { apiRequest, optimizeImageUrl } from '../../services/api';
@@ -22,6 +23,8 @@ const EMPTY_FORM = {
   price: '',
   discountedPrice: '',
   sizes: '',
+  materials: '',
+  colors: '',
   category: '',
   isBestSeller: false,
   isTrending: false,
@@ -32,6 +35,150 @@ const EMPTY_FORM = {
   imageUrl: '',
   sideImageUrls: '',
 };
+
+const SIZE_PRESETS = ['Small', 'Medium', 'Large', '4 inch', '6 inch', '8 inch'];
+const MATERIAL_PRESETS = ['Wood', 'Acrylic', 'Ceramic', 'Resin', 'Metal', 'Glass', 'Cotton'];
+const COLOR_PRESETS = ['Warm White', 'Gold', 'Rose Pink', 'Black', 'Red', 'Pastel Blue'];
+
+function splitOptions(text) {
+  return Array.from(
+    new Set(
+      String(text || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    )
+  );
+}
+
+/**
+ * Easy admin tag-chip input with instant comma/Enter splitting and 1-tap presets.
+ */
+function OptionChipInput({
+  label,
+  value,
+  draftValue,
+  onDraftChange,
+  onChange,
+  placeholder,
+  presets = [],
+}) {
+  const items = splitOptions(value);
+
+  function addRaw(rawText) {
+    const incoming = splitOptions(rawText);
+    if (incoming.length === 0) return;
+    const merged = Array.from(new Set([...items, ...incoming]));
+    onChange(merged.join(', '));
+  }
+
+  function removeItem(target) {
+    onChange(items.filter((it) => it !== target).join(', '));
+  }
+
+  function togglePreset(preset) {
+    if (items.includes(preset)) {
+      removeItem(preset);
+    } else {
+      onChange([...items, preset].join(', '));
+    }
+  }
+
+  function commitDraft() {
+    if (!draftValue.trim()) return;
+    addRaw(draftValue);
+    onDraftChange('');
+  }
+
+  return (
+    <div className="bg-zinc-50/80 border border-zinc-200 rounded-xl p-3 space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <label className="text-xs font-bold text-zinc-800">{label}</label>
+        <span className="text-[11px] text-zinc-500">
+          {items.length > 0 ? `${items.length} added` : 'Optional — leave empty to hide'}
+        </span>
+      </div>
+
+      {items.length > 0 ? (
+        <div className="flex flex-wrap gap-1.5">
+          {items.map((opt) => (
+            <span
+              key={opt}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#5C2C16] text-[#FFF7EE] text-xs font-bold"
+            >
+              <span>{opt}</span>
+              <button
+                type="button"
+                onClick={() => removeItem(opt)}
+                aria-label={`Remove ${opt}`}
+                className="w-4 h-4 rounded-full hover:bg-white/20 flex items-center justify-center"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </span>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="flex gap-1.5">
+        <input
+          type="text"
+          value={draftValue}
+          onChange={(e) => {
+            const val = e.target.value;
+            if (val.includes(',')) {
+              const parts = val.split(',');
+              const trailing = parts.pop() || '';
+              addRaw(parts.join(','));
+              onDraftChange(trailing);
+            } else {
+              onDraftChange(val);
+            }
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              commitDraft();
+            }
+          }}
+          onBlur={commitDraft}
+          placeholder={placeholder}
+          className="flex-1 px-3 py-1.5 text-xs sm:text-sm bg-white border border-zinc-300 rounded-lg focus:outline-none focus:border-[#5C2C16]"
+        />
+        <button
+          type="button"
+          onClick={commitDraft}
+          className="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-[#5C2C16] text-white text-xs font-bold shrink-0"
+        >
+          Add
+        </button>
+      </div>
+
+      {presets.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-medium text-zinc-500">Quick tap:</span>
+          {presets.map((preset) => {
+            const active = items.includes(preset);
+            return (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => togglePreset(preset)}
+                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border transition-colors ${
+                  active
+                    ? 'bg-[#9D7555] text-white border-[#8E6849]'
+                    : 'bg-white text-zinc-700 border-zinc-300 hover:border-[#5C2C16]'
+                }`}
+              >
+                {active ? `✓ ${preset}` : `+ ${preset}`}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 const MARKING_OPTIONS = [
   {
@@ -80,6 +227,7 @@ const SALE_LABEL_PRESETS = ['HOT DEAL', 'FESTIVE SALE', '50% OFF', 'LIMITED OFFE
 
 export default function AdminProducts({ products, categories, onReload }) {
   const [form, setForm] = useState(EMPTY_FORM);
+  const [optionDrafts, setOptionDrafts] = useState({ sizes: '', materials: '', colors: '' });
   const [file, setFile] = useState(null);
   const [sideFiles, setSideFiles] = useState([]);
   const [editingId, setEditingId] = useState('');
@@ -124,6 +272,8 @@ export default function AdminProducts({ products, categories, onReload }) {
       Array.isArray(prod.sizes) && prod.sizes.length > 0
         ? prod.sizes.join(', ')
         : prod.size || '';
+    const materialText = Array.isArray(prod.materials) ? prod.materials.join(', ') : '';
+    const colorText = Array.isArray(prod.colors) ? prod.colors.join(', ') : '';
     const sideText = (prod.sideImages || []).map((s) => s.url).join('\n');
 
     setForm({
@@ -137,6 +287,8 @@ export default function AdminProducts({ products, categories, onReload }) {
           ? String(prod.discountedPrice)
           : '',
       sizes: sizeText,
+      materials: materialText,
+      colors: colorText,
       category: prod.category?._id || prod.category || '',
       isBestSeller: Boolean(prod.isBestSeller),
       isTrending: Boolean(prod.isTrending),
@@ -156,6 +308,7 @@ export default function AdminProducts({ products, categories, onReload }) {
   function resetForm() {
     setEditingId('');
     setForm(EMPTY_FORM);
+    setOptionDrafts({ sizes: '', materials: '', colors: '' });
     setFile(null);
     setSideFiles([]);
     setError('');
@@ -183,6 +336,16 @@ export default function AdminProducts({ products, categories, onReload }) {
 
     setSaving(true);
     try {
+      const mergedSizes = Array.from(
+        new Set([...splitOptions(form.sizes), ...splitOptions(optionDrafts.sizes)])
+      ).join(', ');
+      const mergedMaterials = Array.from(
+        new Set([...splitOptions(form.materials), ...splitOptions(optionDrafts.materials)])
+      ).join(', ');
+      const mergedColors = Array.from(
+        new Set([...splitOptions(form.colors), ...splitOptions(optionDrafts.colors)])
+      ).join(', ');
+
       const fd = new FormData();
       fd.append('title', form.title.trim());
       fd.append('itemCode', form.itemCode.trim());
@@ -193,7 +356,9 @@ export default function AdminProducts({ products, categories, onReload }) {
         'discountedPrice',
         form.productType === 'non-customized' ? form.discountedPrice : ''
       );
-      fd.append('sizes', form.sizes.trim());
+      fd.append('sizes', mergedSizes);
+      fd.append('materials', mergedMaterials);
+      fd.append('colors', mergedColors);
       fd.append('category', selectedCategory);
       fd.append('isBestSeller', String(form.isBestSeller));
       fd.append('isTrending', String(form.isTrending));
@@ -340,19 +505,6 @@ export default function AdminProducts({ products, categories, onReload }) {
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Sizes (optional, comma separated)
-            </label>
-            <input
-              type="text"
-              value={form.sizes}
-              onChange={(e) => setForm({ ...form, sizes: e.target.value })}
-              placeholder="e.g. 5 inches, 6 inches, 8 inches"
-              className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg"
-            />
-          </div>
-
           {form.productType === 'non-customized' ? (
             <>
               <div>
@@ -450,6 +602,47 @@ export default function AdminProducts({ products, categories, onReload }) {
             placeholder="Describe the gift, materials, customization details..."
             className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg"
           />
+        </div>
+
+        {/* Easy Optional Buy-Now Customization Options (Material, Color, Size) */}
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <h3 className="text-xs sm:text-sm font-bold text-[#392063]">
+              Buy Now Options — Material, Color &amp; Size (Optional)
+            </h3>
+            <p className="text-[11px] text-zinc-500">
+              Only the fields you add options to will appear to customers on Buy Now.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <OptionChipInput
+              label="Material Options"
+              value={form.materials}
+              draftValue={optionDrafts.materials}
+              onDraftChange={(val) => setOptionDrafts((prev) => ({ ...prev, materials: val }))}
+              onChange={(val) => setForm((prev) => ({ ...prev, materials: val }))}
+              placeholder="Type & press Enter (e.g. Wood, Acrylic)"
+              presets={MATERIAL_PRESETS}
+            />
+            <OptionChipInput
+              label="Color Options"
+              value={form.colors}
+              draftValue={optionDrafts.colors}
+              onDraftChange={(val) => setOptionDrafts((prev) => ({ ...prev, colors: val }))}
+              onChange={(val) => setForm((prev) => ({ ...prev, colors: val }))}
+              placeholder="Type & press Enter (e.g. Gold, Rose Pink)"
+              presets={COLOR_PRESETS}
+            />
+            <OptionChipInput
+              label="Size Options"
+              value={form.sizes}
+              draftValue={optionDrafts.sizes}
+              onDraftChange={(val) => setOptionDrafts((prev) => ({ ...prev, sizes: val }))}
+              onChange={(val) => setForm((prev) => ({ ...prev, sizes: val }))}
+              placeholder="Type & press Enter (e.g. 5 inch, 8 inch)"
+              presets={SIZE_PRESETS}
+            />
+          </div>
         </div>
 
         {/* Storefront Placement & Product Marking */}
@@ -670,7 +863,9 @@ export default function AdminProducts({ products, categories, onReload }) {
                             <strong>₹{prod.price || 0}</strong>
                           )}{' '}
                           &bull; {prod.category?.name || 'Uncategorized'}
-                          {prod.size ? ` • ${prod.size}` : ''}
+                          {prod.size ? ` • Size: ${prod.size}` : ''}
+                          {prod.materials?.length ? ` • Material: ${prod.materials.join(', ')}` : ''}
+                          {prod.colors?.length ? ` • Color: ${prod.colors.join(', ')}` : ''}
                         </p>
                       </div>
 

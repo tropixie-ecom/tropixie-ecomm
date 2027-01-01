@@ -51,6 +51,14 @@ const productSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    materials: {
+      type: [String],
+      default: [],
+    },
+    colors: {
+      type: [String],
+      default: [],
+    },
     category: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Category',

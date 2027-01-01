@@ -143,7 +143,7 @@ export default function PolicyPage({ type = 'privacy' }) {
   }, [activeDoc.title, shopName]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#EAE5E8] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#EDE6DC] overflow-x-clip">
       <Navbar settings={settings} />
 
       <main className="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5">

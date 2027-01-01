@@ -22,7 +22,12 @@ import Navbar from '../components/Navbar';
 import WishlistDrawer from '../components/WishlistDrawer';
 import { useCart } from '../context/CartContext';
 import { useCustomer } from '../context/CustomerContext';
-import { apiRequest, buildWhatsAppInvoiceUrl, optimizeImageUrl } from '../services/api';
+import {
+  apiRequest,
+  buildWhatsAppInvoiceUrl,
+  formatItemOptionsText,
+  optimizeImageUrl,
+} from '../services/api';
 import { getStorefrontCache } from '../services/cache';
 
 export default function CheckoutPage() {
@@ -39,6 +44,7 @@ export default function CheckoutPage() {
     removeFromCart,
     clearCart,
     updateBuyNowQuantity,
+    updateBuyNowOptions,
     clearBuyNowItem,
     addToCart,
     setIsCartOpen,
@@ -85,6 +91,43 @@ export default function CheckoutPage() {
 
   const activeDirectItem = buyNowItem || location.state?.directItem || null;
   const isBuyNowMode = modeParam === 'buy-now' && Boolean(activeDirectItem);
+  const directProdId = activeDirectItem?.productId || activeDirectItem?._id || '';
+  const [liveBuyNowProduct, setLiveBuyNowProduct] = useState(null);
+
+  // Ensure Buy Now customization options reflect latest admin settings (sizes, materials, colors)
+  useEffect(() => {
+    if (!isBuyNowMode || !directProdId) {
+      setLiveBuyNowProduct(null);
+      return undefined;
+    }
+    let active = true;
+    apiRequest(`/products/${directProdId}`)
+      .then((prod) => {
+        if (!active || !prod) return;
+        setLiveBuyNowProduct(prod);
+        const sizes = Array.isArray(prod.sizes) && prod.sizes.length > 0
+          ? prod.sizes
+          : prod.size
+          ? String(prod.size).split(',').map((s) => s.trim()).filter(Boolean)
+          : [];
+        const materials = Array.isArray(prod.materials) ? prod.materials.filter(Boolean) : [];
+        const colors = Array.isArray(prod.colors) ? prod.colors.filter(Boolean) : [];
+        updateBuyNowOptions({
+          availableSizes: sizes,
+          availableMaterials: materials,
+          availableColors: colors,
+          size: activeDirectItem.size || sizes[0] || '',
+          material: activeDirectItem.material || materials[0] || '',
+          color: activeDirectItem.color || colors[0] || '',
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isBuyNowMode, directProdId]);
+
   const activeItems = useMemo(
     () => (isBuyNowMode ? [activeDirectItem] : cartItems),
     [isBuyNowMode, activeDirectItem, cartItems]
@@ -191,7 +234,9 @@ export default function CheckoutPage() {
             isOnSale: Boolean(activeDirectItem.saleLabel),
             saleLabel: activeDirectItem.saleLabel,
           },
-          activeDirectItem.size
+          activeDirectItem.size,
+          activeDirectItem.material,
+          activeDirectItem.color
         );
       }
     }
@@ -256,7 +301,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#EAE5E8] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#EDE6DC] overflow-x-clip">
       <Navbar settings={settings} />
 
       <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7">
@@ -327,20 +372,23 @@ export default function CheckoutPage() {
             </div>
 
             <div className="border-t border-b border-zinc-200 py-3 space-y-2">
-              {generatedInvoice.items.map((it, idx) => (
-                <div key={idx} className="flex justify-between gap-3 text-xs sm:text-sm">
-                  <div className="min-w-0">
-                    <p className="font-semibold text-[#392063]">
-                      {it.itemCode ? `[${it.itemCode}] ` : ''}
-                      {it.title} &times; {it.quantity}
-                    </p>
-                    {it.size ? <p className="text-xs text-zinc-500">Size: {it.size}</p> : null}
+              {generatedInvoice.items.map((it, idx) => {
+                const optsText = formatItemOptionsText(it);
+                return (
+                  <div key={idx} className="flex justify-between gap-3 text-xs sm:text-sm">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[#392063]">
+                        {it.itemCode ? `[${it.itemCode}] ` : ''}
+                        {it.title} &times; {it.quantity}
+                      </p>
+                      {optsText ? <p className="text-xs text-zinc-500">{optsText}</p> : null}
+                    </div>
+                    <span className="font-bold text-[#392063] shrink-0">
+                      {it.productType === 'customized' ? 'Custom' : `${currency}${it.lineTotal}`}
+                    </span>
                   </div>
-                  <span className="font-bold text-[#392063] shrink-0">
-                    {it.productType === 'customized' ? 'Custom' : `${currency}${it.lineTotal}`}
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className="space-y-1.5 text-xs sm:text-sm">
@@ -609,94 +657,222 @@ export default function CheckoutPage() {
                   {activeItems.map((item) => {
                     const key = item.cartKey || item._id;
                     const isCustom = item.productType === 'customized';
+                    const sizeOptions =
+                      isBuyNowMode && liveBuyNowProduct?._id === (item.productId || item._id)
+                        ? Array.isArray(liveBuyNowProduct.sizes) &&
+                          liveBuyNowProduct.sizes.length > 0
+                          ? liveBuyNowProduct.sizes
+                          : liveBuyNowProduct.size
+                          ? String(liveBuyNowProduct.size)
+                              .split(',')
+                              .map((s) => s.trim())
+                              .filter(Boolean)
+                          : []
+                        : Array.isArray(item.availableSizes)
+                        ? item.availableSizes
+                        : [];
+                    const materialOptions =
+                      isBuyNowMode && liveBuyNowProduct?._id === (item.productId || item._id)
+                        ? (liveBuyNowProduct.materials || []).filter(Boolean)
+                        : Array.isArray(item.availableMaterials)
+                        ? item.availableMaterials
+                        : [];
+                    const colorOptions =
+                      isBuyNowMode && liveBuyNowProduct?._id === (item.productId || item._id)
+                        ? (liveBuyNowProduct.colors || []).filter(Boolean)
+                        : Array.isArray(item.availableColors)
+                        ? item.availableColors
+                        : [];
+                    const hasBuyNowOptions =
+                      isBuyNowMode &&
+                      (materialOptions.length > 0 ||
+                        colorOptions.length > 0 ||
+                        sizeOptions.length > 0);
+                    const optsText = formatItemOptionsText(item);
+
                     return (
                       <div
                         key={key}
-                        className="flex gap-3 p-3 rounded-xl border border-zinc-200 bg-zinc-50/70"
+                        className="p-3 rounded-xl border border-zinc-200 bg-zinc-50/70 space-y-3"
                       >
-                        <Link to={`/product/${item.productId || item._id}`} className="shrink-0">
-                          <img
-                            src={optimizeImageUrl(item.imageUrl, 200)}
-                            alt={item.title}
-                            className="w-20 h-20 rounded-lg object-cover bg-white border border-zinc-200"
-                          />
-                        </Link>
+                        <div className="flex gap-3">
+                          <Link to={`/product/${item.productId || item._id}`} className="shrink-0">
+                            <img
+                              src={optimizeImageUrl(item.imageUrl, 200)}
+                              alt={item.title}
+                              className="w-20 h-20 rounded-lg object-cover bg-white border border-zinc-200"
+                            />
+                          </Link>
 
-                        <div className="flex-1 min-w-0 space-y-1">
-                          <div className="flex items-start justify-between gap-2">
-                            <Link
-                              to={`/product/${item.productId || item._id}`}
-                              className="text-sm font-bold text-[#392063] hover:text-[#A8358F] line-clamp-2"
-                            >
-                              {item.title}
-                            </Link>
-
-                            {!isBuyNowMode ? (
-                              <button
-                                type="button"
-                                onClick={() => removeFromCart(key)}
-                                aria-label="Remove item"
-                                className="p-1 text-zinc-400 hover:text-[#F16526] shrink-0"
+                          <div className="flex-1 min-w-0 space-y-1">
+                            <div className="flex items-start justify-between gap-2">
+                              <Link
+                                to={`/product/${item.productId || item._id}`}
+                                className="text-sm font-bold text-[#3B2115] hover:text-[#7C4426] line-clamp-2"
                               >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            ) : null}
-                          </div>
+                                {item.title}
+                              </Link>
 
-                          <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
-                            {item.itemCode ? (
-                              <span className="font-mono text-[11px] bg-white px-1.5 py-0.5 rounded border border-zinc-200">
-                                {item.itemCode}
-                              </span>
-                            ) : null}
-                            {item.size ? <span>Size: {item.size}</span> : null}
-                          </div>
-
-                          <div className="pt-1 flex items-center justify-between gap-2">
-                            <div className="inline-flex items-center border border-zinc-300 rounded-lg bg-white">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  isBuyNowMode
-                                    ? updateBuyNowQuantity(-1)
-                                    : updateQuantity(key, -1)
-                                }
-                                aria-label="Decrease quantity"
-                                className="w-8 h-8 flex items-center justify-center text-zinc-700 hover:bg-zinc-100 rounded-l-lg"
-                              >
-                                <Minus className="w-3.5 h-3.5" />
-                              </button>
-                              <span className="px-3 text-xs font-bold text-[#392063]">
-                                {item.quantity}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  isBuyNowMode
-                                    ? updateBuyNowQuantity(1)
-                                    : updateQuantity(key, 1)
-                                }
-                                aria-label="Increase quantity"
-                                className="w-8 h-8 flex items-center justify-center text-zinc-700 hover:bg-zinc-100 rounded-r-lg"
-                              >
-                                <Plus className="w-3.5 h-3.5" />
-                              </button>
+                              {!isBuyNowMode ? (
+                                <button
+                                  type="button"
+                                  onClick={() => removeFromCart(key)}
+                                  aria-label="Remove item"
+                                  className="p-1 text-zinc-400 hover:text-[#F16526] shrink-0"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              ) : null}
                             </div>
 
-                            <div className="text-right">
-                              {isCustom ? (
-                                <span className="text-xs font-bold text-[#A8358F]">
-                                  WhatsApp Quote
+                            <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
+                              {item.itemCode ? (
+                                <span className="font-mono text-[11px] bg-white px-1.5 py-0.5 rounded border border-zinc-200">
+                                  {item.itemCode}
                                 </span>
-                              ) : (
-                                <span className="text-sm font-extrabold text-[#392063]">
-                                  {currency}
-                                  {(Number(item.unitPrice) || 0) * item.quantity}
+                              ) : null}
+                              {optsText ? <span>{optsText}</span> : null}
+                            </div>
+
+                            <div className="pt-1 flex items-center justify-between gap-2">
+                              <div className="inline-flex items-center border border-zinc-300 rounded-lg bg-white">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    isBuyNowMode
+                                      ? updateBuyNowQuantity(-1)
+                                      : updateQuantity(key, -1)
+                                  }
+                                  aria-label="Decrease quantity"
+                                  className="w-8 h-8 flex items-center justify-center text-zinc-700 hover:bg-zinc-100 rounded-l-lg"
+                                >
+                                  <Minus className="w-3.5 h-3.5" />
+                                </button>
+                                <span className="px-3 text-xs font-bold text-[#3B2115]">
+                                  {item.quantity}
                                 </span>
-                              )}
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    isBuyNowMode
+                                      ? updateBuyNowQuantity(1)
+                                      : updateQuantity(key, 1)
+                                  }
+                                  aria-label="Increase quantity"
+                                  className="w-8 h-8 flex items-center justify-center text-zinc-700 hover:bg-zinc-100 rounded-r-lg"
+                                >
+                                  <Plus className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+
+                              <div className="text-right">
+                                {isCustom ? (
+                                  <span className="text-xs font-bold text-[#7C4426]">
+                                    WhatsApp Quote
+                                  </span>
+                                ) : (
+                                  <span className="text-sm font-extrabold text-[#3B2115]">
+                                    {currency}
+                                    {(Number(item.unitPrice) || 0) * item.quantity}
+                                  </span>
+                                )}
+                              </div>
                             </div>
                           </div>
                         </div>
+
+                        {/* Direct Buy Now Customization Options (only shown when configured by owner) */}
+                        {hasBuyNowOptions ? (
+                          <div className="pt-2.5 border-t border-zinc-200 bg-white rounded-lg p-3 space-y-2.5">
+                            <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#5C2C16]">
+                              Customize Your Selection
+                            </p>
+
+                            {materialOptions.length > 0 ? (
+                              <div className="space-y-1">
+                                <p className="text-xs font-bold text-[#3B2115]">
+                                  Material:{' '}
+                                  <span className="text-[#7C4426]">{item.material || 'Select'}</span>
+                                </p>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {materialOptions.map((mat) => {
+                                    const active = item.material === mat;
+                                    return (
+                                      <button
+                                        key={mat}
+                                        type="button"
+                                        onClick={() => updateBuyNowOptions({ material: mat })}
+                                        className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors ${
+                                          active
+                                            ? 'bg-[#5C2C16] text-[#FFF7EE] border-[#5C2C16]'
+                                            : 'bg-[#FAF4EC] text-[#3B2115] border-[#D4B59A] hover:border-[#5C2C16]'
+                                        }`}
+                                      >
+                                        {mat}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            ) : null}
+
+                            {colorOptions.length > 0 ? (
+                              <div className="space-y-1">
+                                <p className="text-xs font-bold text-[#3B2115]">
+                                  Color:{' '}
+                                  <span className="text-[#7C4426]">{item.color || 'Select'}</span>
+                                </p>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {colorOptions.map((col) => {
+                                    const active = item.color === col;
+                                    return (
+                                      <button
+                                        key={col}
+                                        type="button"
+                                        onClick={() => updateBuyNowOptions({ color: col })}
+                                        className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors ${
+                                          active
+                                            ? 'bg-[#5C2C16] text-[#FFF7EE] border-[#5C2C16]'
+                                            : 'bg-[#FAF4EC] text-[#3B2115] border-[#D4B59A] hover:border-[#5C2C16]'
+                                        }`}
+                                      >
+                                        {col}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            ) : null}
+
+                            {sizeOptions.length > 0 ? (
+                              <div className="space-y-1">
+                                <p className="text-xs font-bold text-[#3B2115]">
+                                  Size:{' '}
+                                  <span className="text-[#7C4426]">{item.size || 'Select'}</span>
+                                </p>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {sizeOptions.map((sz) => {
+                                    const active = item.size === sz;
+                                    return (
+                                      <button
+                                        key={sz}
+                                        type="button"
+                                        onClick={() => updateBuyNowOptions({ size: sz })}
+                                        className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors ${
+                                          active
+                                            ? 'bg-[#5C2C16] text-[#FFF7EE] border-[#5C2C16]'
+                                            : 'bg-[#FAF4EC] text-[#3B2115] border-[#D4B59A] hover:border-[#5C2C16]'
+                                        }`}
+                                      >
+                                        {sz}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            ) : null}
+                          </div>
+                        ) : null}
                       </div>
                     );
                   })}

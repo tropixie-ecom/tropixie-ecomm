@@ -1,6 +1,7 @@
 import { ShoppingCart } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import AnnouncementMarquee from '../components/AnnouncementMarquee';
 import BannerCarousel from '../components/BannerCarousel';
 import CartDrawer from '../components/CartDrawer';
 import CategoryFilter, { CategoryCardsSection } from '../components/CategoryFilter';
@@ -8,7 +9,7 @@ import CustomerLoginModal from '../components/CustomerLoginModal';
 import Footer from '../components/Footer';
 import InstaSection from '../components/InstaSection';
 import Navbar from '../components/Navbar';
-import { PosterBentoGrid, PosterStripGrid } from '../components/PosterGridSection';
+import { PosterBentoGrid } from '../components/PosterGridSection';
 import ProductCard from '../components/ProductCard';
 import ReviewsSection from '../components/ReviewsSection';
 import SectionHeading from '../components/SectionHeading';
@@ -103,10 +104,6 @@ export default function HomePage() {
     () => banners.filter((b) => !b.placement || b.placement === 'hero'),
     [banners]
   );
-  const stripPosters = useMemo(
-    () => banners.filter((b) => b.placement === 'poster_strip'),
-    [banners]
-  );
   const bentoPosters = useMemo(
     () => banners.filter((b) => b.placement === 'poster_bento'),
     [banners]
@@ -132,14 +129,14 @@ export default function HomePage() {
   const currency = settings?.currencySymbol || '₹';
 
   const featuredProductsSection = (
-    <section className="w-full bg-[#EAE5E8] px-3 sm:px-6 lg:px-10 py-7 sm:py-9 border-b border-[#dcd4de]">
+    <section className="w-full bg-[#EDE6DC] px-3 sm:px-6 lg:px-10 py-7 sm:py-9 border-b border-[#DCD1C4]">
       <SectionHeading
         title="Featured Gifts"
         subtitle={loading ? 'Loading gifts...' : ''}
         action={
           <Link
             to="/shop"
-            className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-[#dcd2e0] text-xs font-bold text-[#A8358F] hover:bg-[#A8358F] hover:text-white transition-colors duration-200 shadow-xs"
+            className="inline-flex items-center px-5 py-2 rounded-full bg-[#5C2C16] hover:bg-white border-2 border-[#5C2C16] text-xs sm:text-sm font-extrabold text-[#FFF7EE] hover:text-[#5C2C16] shadow-sm hover:shadow-md transition-all duration-200"
           >
             See all &rarr;
           </Link>
@@ -153,7 +150,7 @@ export default function HomePage() {
           {loadError}
         </div>
       ) : featuredProducts.length === 0 ? (
-        <div className="bg-white border border-[#e3dae6] rounded-2xl p-6 text-center text-sm text-zinc-600">
+        <div className="bg-white border border-[#DFD3C3] rounded-2xl p-6 text-center text-sm text-zinc-600">
           No gifts added yet.
         </div>
       ) : (
@@ -171,7 +168,7 @@ export default function HomePage() {
             <div className={`mt-6 text-center ${featuredProducts.length <= 4 ? 'lg:hidden' : ''}`}>
               <Link
                 to="/shop"
-                className="inline-flex items-center px-6 py-2.5 rounded-full bg-white border border-[#dcd2e0] text-xs font-bold text-[#392063] hover:border-[#A8358F] hover:text-[#A8358F] shadow-xs transition-colors"
+                className="inline-flex items-center px-7 py-3 rounded-full bg-[#5C2C16] hover:bg-white border-2 border-[#5C2C16] text-sm sm:text-base font-extrabold text-[#FFF7EE] hover:text-[#5C2C16] shadow-sm hover:shadow-md transition-all duration-200"
               >
                 View All Gifts &rarr;
               </Link>
@@ -183,7 +180,7 @@ export default function HomePage() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#EAE5E8] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#EDE6DC] overflow-x-clip">
       <Navbar settings={settings} categories={categories} />
 
       <main className="flex-1 pb-4">
@@ -195,8 +192,9 @@ export default function HomePage() {
           </>
         ) : (
           <>
-            {/* 1. Hero Advertise Banner */}
+            {/* 1. Hero Advertise Banner + Rolling Announcement Strip Underneath */}
             <BannerCarousel banners={heroBanners} />
+            <AnnouncementMarquee settings={settings} />
 
             {/* 2. Shop by Category */}
             <CategoryFilter categories={categories} products={products} />
@@ -206,7 +204,7 @@ export default function HomePage() {
               products={trendingProducts}
               currency={currency}
               title="Trending Gifts"
-              bgClass="bg-[#EAE5E8]"
+              bgClass="bg-[#EDE6DC]"
               limit={4}
               mobileLimit={2}
               moreLink="/shop?trending=true"
@@ -214,22 +212,19 @@ export default function HomePage() {
               action={
                 <Link
                   to="/shop?trending=true"
-                  className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-[#dcd2e0] text-xs font-bold text-[#A8358F] hover:bg-[#A8358F] hover:text-white transition-colors duration-200 shadow-xs"
+                  className="inline-flex items-center px-5 py-2 rounded-full bg-[#5C2C16] hover:bg-white border-2 border-[#5C2C16] text-xs sm:text-sm font-extrabold text-[#FFF7EE] hover:text-[#5C2C16] shadow-sm hover:shadow-md transition-all duration-200"
                 >
                   See all &rarr;
                 </Link>
               }
             />
 
-            {/* 4. Styled Poster Grid #1 */}
-            <PosterStripGrid posters={stripPosters} />
-
-            {/* 5. Best Sellers (max 1 row) */}
+            {/* 4. Best Sellers (max 1 row) */}
             <TrendingSection
               products={bestSellerProducts}
               currency={currency}
               title="Best Sellers"
-              bgClass="bg-[#EAE5E8]"
+              bgClass="bg-[#EDE6DC]"
               limit={4}
               mobileLimit={2}
               moreLink="/shop?bestSeller=true"
@@ -237,7 +232,7 @@ export default function HomePage() {
               action={
                 <Link
                   to="/shop?bestSeller=true"
-                  className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-[#dcd2e0] text-xs font-bold text-[#A8358F] hover:bg-[#A8358F] hover:text-white transition-colors duration-200 shadow-xs"
+                  className="inline-flex items-center px-5 py-2 rounded-full bg-[#5C2C16] hover:bg-white border-2 border-[#5C2C16] text-xs sm:text-sm font-extrabold text-[#FFF7EE] hover:text-[#5C2C16] shadow-sm hover:shadow-md transition-all duration-200"
                 >
                   See all &rarr;
                 </Link>
@@ -262,9 +257,9 @@ export default function HomePage() {
 
       <Footer settings={settings} categories={categories} />
 
-      {/* Mobile sticky checkout button when items are in cart */}
+      {/* Mobile sticky checkout button when items are in cart (positioned cleanly above MobileBottomNav) */}
       {totalCount > 0 ? (
-        <div className="fixed bottom-3 inset-x-3 z-30 md:hidden">
+        <div className="fixed bottom-[78px] inset-x-3 z-30 md:hidden">
           <button
             type="button"
             onClick={() => navigate('/checkout?mode=cart')}

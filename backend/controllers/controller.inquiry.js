@@ -60,6 +60,8 @@ export async function createInquiry(req, res, next) {
         title: String(dbProd?.title || item.title || 'Gift Item').trim(),
         productType: type,
         size: String(item.size || dbProd?.size || '').trim(),
+        material: String(item.material || '').trim(),
+        color: String(item.color || '').trim(),
         imageUrl: String(dbProd?.imageUrl || item.imageUrl || '').trim(),
         saleLabel: String(dbProd?.saleLabel || item.saleLabel || '').trim(),
         originalPrice,

@@ -26,6 +26,16 @@ const inquiryItemSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    material: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    color: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     imageUrl: {
       type: String,
       default: '',

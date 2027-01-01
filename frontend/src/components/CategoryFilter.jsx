@@ -5,16 +5,16 @@ import SectionHeading from './SectionHeading';
 
 export default function CategoryFilter({ categories, products = [] }) {
   return (
-    <section className="w-full bg-[#EAE5E8] border-b border-[#dcd4de] px-3 sm:px-6 lg:px-10 py-8 sm:py-10">
-      <div className="text-center mb-6">
-        <h2 className="text-xl sm:text-2xl font-extrabold text-[#392063] tracking-tight">
+    <section className="w-full bg-[#EDE6DC] border-b border-[#DCD1C4] px-3 sm:px-6 lg:px-10 py-8 sm:py-10">
+      <div className="text-center mb-7">
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-[#3B2115] tracking-tight">
           Shop by Category
         </h2>
-        <div className="w-12 h-1 bg-gradient-to-r from-[#FAE51E] via-[#F79535] to-[#A8358F] mx-auto mt-2 rounded-full" />
+        <div className="w-16 h-1.5 bg-gradient-to-r from-[#D4A373] via-[#9D7555] to-[#5C2C16] mx-auto mt-2.5 rounded-full" />
       </div>
 
-      {/* Cute circular gift category tiles */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5 justify-items-center">
+      {/* Cute uniform circular gift category tiles */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5 items-start justify-items-center">
         {categories.map((cat) => {
           const count = products.filter(
             (p) => (p.category?._id || p.category) === cat._id
@@ -24,28 +24,28 @@ export default function CategoryFilter({ categories, products = [] }) {
             <Link
               key={cat._id}
               to={`/category/${cat.slug}`}
-              className="group flex flex-col items-center gap-2 text-center w-full"
+              className="group flex flex-col items-center gap-2.5 text-center w-full"
             >
-              <div className="w-full max-w-[230px] aspect-square rounded-full tropixie-card-frame-interactive">
-                <div className="w-full h-full rounded-full p-1 bg-white overflow-hidden flex items-center justify-center">
+              <div className="relative w-full max-w-[160px] sm:max-w-[190px] lg:max-w-[210px] aspect-square shrink-0 rounded-full tropixie-card-frame-interactive">
+                <div className="absolute inset-[2px] rounded-full p-1 bg-white overflow-hidden flex items-center justify-center">
                   {cat.imageUrl ? (
                     <img
                       src={optimizeImageUrl(cat.imageUrl, 600)}
                       alt={cat.name}
                       loading="lazy"
-                      className="w-full h-full rounded-full object-cover"
+                      className="w-full h-full rounded-full object-cover block"
                     />
                   ) : (
-                    <LayoutGrid className="w-12 h-12 text-[#A3529F]/40" />
+                    <LayoutGrid className="w-12 h-12 text-[#9D7555]/50" />
                   )}
                 </div>
               </div>
 
               <div className="space-y-0.5">
-                <span className="block text-sm sm:text-base font-bold text-[#392063] group-hover:text-[#A8358F] leading-snug line-clamp-2">
+                <span className="block text-base sm:text-lg font-extrabold text-[#3B2115] group-hover:text-[#7C4426] leading-snug line-clamp-2">
                   {cat.name}
                 </span>
-                <span className="block text-xs sm:text-sm text-[#5e5266]">
+                <span className="block text-xs sm:text-sm font-semibold text-[#5A4438]">
                   {count} {count === 1 ? 'gift' : 'gifts'}
                 </span>
               </div>
@@ -63,13 +63,13 @@ export function CategoryCardsSection({ categories, products = [] }) {
   if (displayCats.length === 0) return null;
 
   return (
-    <section className="w-full bg-[#EAE5E8] border-b border-[#dcd4de] px-3 sm:px-6 lg:px-10 py-7 sm:py-9">
+    <section className="w-full bg-[#EDE6DC] border-b border-[#DCD1C4] px-3 sm:px-6 lg:px-10 py-7 sm:py-9">
       <SectionHeading
         title="Shop by Category"
         action={
           <Link
             to="/shop"
-            className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-[#dcd2e0] text-xs font-bold text-[#A8358F] hover:bg-[#A8358F] hover:text-white transition-colors duration-200 shadow-xs"
+            className="inline-flex items-center px-5 py-2 rounded-full bg-[#5C2C16] hover:bg-white border-2 border-[#5C2C16] text-xs sm:text-sm font-extrabold text-[#FFF7EE] hover:text-[#5C2C16] shadow-sm hover:shadow-md transition-all duration-200"
           >
             See all &rarr;
           </Link>
@@ -90,7 +90,7 @@ export function CategoryCardsSection({ categories, products = [] }) {
               className="group block h-full rounded-[18px] tropixie-card-frame-interactive"
             >
               <div className="h-full w-full bg-white rounded-[16px] overflow-hidden flex flex-col">
-                <div className="relative aspect-square bg-[#fdf8f3] w-full shrink-0 overflow-hidden flex items-center justify-center">
+                <div className="relative aspect-square bg-[#FAF4EC] w-full shrink-0 overflow-hidden flex items-center justify-center">
                   {cat.imageUrl ? (
                     <img
                       src={optimizeImageUrl(cat.imageUrl, 600)}
@@ -100,22 +100,22 @@ export function CategoryCardsSection({ categories, products = [] }) {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <LayoutGrid className="w-12 h-12 text-[#A3529F]/40" />
+                    <LayoutGrid className="w-12 h-12 text-[#9D7555]/50" />
                   )}
                 </div>
 
                 <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2.5">
                   <div className="space-y-1">
-                    <h3 className="text-sm sm:text-base font-bold text-[#392063] line-clamp-2 leading-snug group-hover:text-[#A8358F]">
+                    <h3 className="text-base sm:text-lg font-extrabold text-[#3B2115] line-clamp-2 leading-snug group-hover:text-[#7C4426]">
                       {cat.name}
                     </h3>
-                    <p className="text-xs sm:text-sm text-[#5e5266]">
+                    <p className="text-xs sm:text-sm font-semibold text-[#5A4438]">
                       {count} {count === 1 ? 'gift' : 'gifts'}
                     </p>
                   </div>
 
-                  <span className="w-full h-10 sm:h-11 px-2.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center bg-[#FFE01B] group-hover:bg-[#FFAE00] text-[#1A0833] border border-[#EBC000] group-hover:border-[#DE8800] shadow-xs transition-all duration-200 whitespace-nowrap">
-                    Explore
+                  <span className="w-full h-11 px-2.5 rounded-xl text-sm sm:text-base font-extrabold flex items-center justify-center bg-[#9D7555] group-hover:bg-white text-white group-hover:text-[#5C2C16] border-2 border-[#8E6849] group-hover:border-[#5C2C16] shadow-sm transition-all duration-200 whitespace-nowrap">
+                    Explore &rarr;
                   </span>
                 </div>
               </div>

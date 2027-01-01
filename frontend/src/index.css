@@ -19,7 +19,7 @@
 html,
 body {
   font-family: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background-color: #eae5e8;
+  background-color: #ede6dc;
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
@@ -54,38 +54,29 @@ body {
   animation-play-state: paused;
 }
 
-.tropixie-reviews-track {
-  display: flex;
-  width: max-content;
-  will-change: transform;
-  animation-name: tropixie-marquee;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .tropixie-marquee-track {
     animation: none;
   }
 }
 
-/* Cute rose-orchid-gold gradient border that highlights white cards on the muted backdrop */
+/* Warm bronze-caramel gradient border that highlights white cards on the dull oatmeal backdrop */
 .tropixie-card-frame {
   padding: 2px;
-  background-image: linear-gradient(135deg, #ed96c0 0%, #c36fb4 50%, #f3b360 100%);
-  box-shadow: 0 6px 18px rgba(168, 53, 143, 0.14);
+  background-image: linear-gradient(135deg, #d4b59a 0%, #a87c59 50%, #6b3e26 100%);
+  box-shadow: 0 6px 18px rgba(62, 32, 21, 0.12);
 }
 
 .tropixie-card-frame-interactive {
   padding: 2px;
-  background-image: linear-gradient(135deg, #ed96c0 0%, #c36fb4 50%, #f3b360 100%);
-  box-shadow: 0 6px 18px rgba(168, 53, 143, 0.14);
+  background-image: linear-gradient(135deg, #d4b59a 0%, #a87c59 50%, #6b3e26 100%);
+  box-shadow: 0 6px 18px rgba(62, 32, 21, 0.12);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .tropixie-card-frame-interactive:hover,
 .group:hover .tropixie-card-frame-interactive {
-  background-image: linear-gradient(135deg, #e11d74 0%, #a8358f 50%, #f79535 100%);
-  box-shadow: 0 10px 24px rgba(168, 53, 143, 0.22);
+  background-image: linear-gradient(135deg, #b58d6b 0%, #7c482b 50%, #5c2c16 100%);
+  box-shadow: 0 10px 24px rgba(62, 32, 21, 0.2);
   transform: translateY(-2px);
 }

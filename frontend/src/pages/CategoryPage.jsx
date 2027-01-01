@@ -164,10 +164,7 @@ export default function CategoryPage() {
     return '';
   }, [sliderMax, priceBounds.max, currency, selectedPreset, activePresetObj]);
 
-  const hasAnnouncement = Boolean(settings?.isAnnouncementActive && settings?.announcementText);
-  const stickyTopClass = hasAnnouncement
-    ? 'top-[100px] sm:top-[120px] lg:top-[136px]'
-    : 'top-[72px] sm:top-[88px] lg:top-[104px]';
+  const stickyTopClass = 'top-[72px] sm:top-[88px] lg:top-[104px]';
 
   const filteredProducts = useMemo(() => {
     const baseList = products.filter((p) => {
@@ -262,7 +259,7 @@ export default function CategoryPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#EAE5E8] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#EDE6DC] overflow-x-clip">
       <Navbar
         settings={settings}
         categories={categories}
@@ -275,21 +272,21 @@ export default function CategoryPage() {
 
       <main className="flex-1 w-full px-3 sm:px-6 lg:px-10 py-6 sm:py-8 space-y-6">
         {/* Cute Simple Header */}
-        <div className="text-center space-y-2">
+        <div className="text-center space-y-2.5">
           <Link
             to="/"
-            className="inline-flex items-center gap-1 text-xs font-bold text-[#A8358F] hover:text-[#392063]"
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white border-2 border-[#CBB6A0] text-xs sm:text-sm font-extrabold text-[#3B2115] hover:bg-[#5C2C16] hover:border-[#5C2C16] hover:text-white shadow-xs transition-all"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-4 h-4" />
             <span>Back to Home</span>
           </Link>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#392063] tracking-tight">
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-[#3B2115] tracking-tight">
             {pageTitle}
           </h1>
-          <div className="w-12 h-1 bg-gradient-to-r from-[#FAE51E] via-[#F79535] to-[#A8358F] mx-auto rounded-full" />
+          <div className="w-16 h-1.5 bg-gradient-to-r from-[#D4A373] via-[#9D7555] to-[#5C2C16] mx-auto rounded-full" />
 
-          <p className="text-xs sm:text-sm text-zinc-500">
+          <p className="text-sm sm:text-base font-medium text-[#5A4438]">
             {loading
               ? 'Loading gifts...'
               : `${filteredProducts.length} lovely ${
@@ -299,7 +296,7 @@ export default function CategoryPage() {
               <>
                 {' '}
                 &bull;{' '}
-                <Link to="/shop" className="font-bold text-[#A8358F] underline">
+                <Link to="/shop" className="font-bold text-[#5C2C16] underline">
                   Show all gifts
                 </Link>
               </>
@@ -311,18 +308,22 @@ export default function CategoryPage() {
         {priceBounds.max > 0 ? (
           <div className={`sticky ${stickyTopClass} z-20 flex justify-center pointer-events-none`}>
             <div ref={filterRef} className="relative pointer-events-auto">
-              <div className="inline-flex items-center gap-1 bg-white/95 backdrop-blur-sm border border-[#e7d6ec] rounded-full shadow-[0_6px_20px_rgba(57,32,99,0.12)] p-1">
+              <div className="inline-flex items-center gap-1 bg-white border-2 border-[#B38967] rounded-full shadow-[0_6px_20px_rgba(62,32,21,0.16)] p-1">
                 <button
                   type="button"
                   onClick={() => setPriceOpen((prev) => !prev)}
                   aria-expanded={priceOpen}
-                  className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                  className={`inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold transition-colors ${
                     hasPriceFilter || priceOpen
-                      ? 'bg-[#FAE51E] text-[#392063]'
-                      : 'text-[#392063] hover:bg-[#FFFBF5]'
+                      ? 'bg-[#5C2C16] text-[#FFF7EE]'
+                      : 'text-[#3B2115] hover:bg-[#FAF4EC]'
                   }`}
                 >
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#A8358F]" />
+                  <SlidersHorizontal
+                    className={`w-3.5 h-3.5 ${
+                      hasPriceFilter || priceOpen ? 'text-[#F3C89B]' : 'text-[#7C4426]'
+                    }`}
+                  />
                   <span>{activePriceLabel ? `Price: ${activePriceLabel}` : 'Price Filter'}</span>
                 </button>
 
@@ -331,7 +332,7 @@ export default function CategoryPage() {
                     type="button"
                     onClick={handleClearPrice}
                     aria-label="Clear price filter"
-                    className="w-7 h-7 rounded-full flex items-center justify-center text-[#A8358F] hover:bg-[#A8358F]/10"
+                    className="w-7 h-7 rounded-full flex items-center justify-center text-[#5C2C16] hover:bg-[#5C2C16]/10"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -339,16 +340,16 @@ export default function CategoryPage() {
               </div>
 
               {priceOpen ? (
-                <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-[calc(100vw-24px)] max-w-sm bg-white border border-[#f0e6f3] rounded-3xl shadow-[0_14px_40px_rgba(57,32,99,0.16)] p-4 space-y-4 z-30">
+                <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-[calc(100vw-24px)] max-w-sm bg-white border border-[#E3D7C8] rounded-3xl shadow-[0_14px_40px_rgba(62,32,21,0.16)] p-4 space-y-4 z-30">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-extrabold text-[#392063]">
+                    <span className="text-sm font-extrabold text-[#3B2115]">
                       Filter by Price
                     </span>
                     <button
                       type="button"
                       onClick={() => setPriceOpen(false)}
                       aria-label="Close price filter"
-                      className="w-7 h-7 rounded-full bg-[#FFFBF5] border border-[#f0e6f3] flex items-center justify-center text-zinc-600 hover:text-[#392063]"
+                      className="w-7 h-7 rounded-full bg-[#FAF4EC] border border-[#E3D7C8] flex items-center justify-center text-zinc-600 hover:text-[#3B2115]"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -364,8 +365,8 @@ export default function CategoryPage() {
                           onClick={() => handlePresetClick(preset.id)}
                           className={`px-3.5 py-2 rounded-full text-xs font-bold border transition-colors ${
                             isActive
-                              ? 'bg-[#FAE51E] text-[#392063] border-[#F79535]'
-                              : 'bg-[#FFFBF5] text-zinc-700 border-[#e7d6ec] hover:border-[#A8358F]'
+                              ? 'bg-[#5C2C16] text-[#FFF7EE] border-[#5C2C16]'
+                              : 'bg-[#FAF4EC] text-[#3B2115] border-[#DECBB3] hover:border-[#5C2C16]'
                           }`}
                         >
                           {preset.label}
@@ -378,7 +379,7 @@ export default function CategoryPage() {
                     <div className="space-y-1.5 pt-1">
                       <div className="flex items-center justify-between text-xs">
                         <span className="text-zinc-500 font-semibold">Max price</span>
-                        <span className="font-extrabold text-[#392063]">
+                        <span className="font-extrabold text-[#3B2115]">
                           {sliderMax !== null && sliderMax < priceBounds.max
                             ? `Up to ${currency}${sliderMax}`
                             : 'Any Price'}
@@ -392,7 +393,7 @@ export default function CategoryPage() {
                         value={sliderMax ?? priceBounds.max}
                         onChange={(e) => handleSliderChange(e.target.value)}
                         aria-label="Maximum price"
-                        className="w-full accent-[#A8358F] cursor-pointer"
+                        className="w-full accent-[#5C2C16] cursor-pointer"
                       />
                       <div className="flex justify-between text-[11px] text-zinc-400">
                         <span>
@@ -412,7 +413,7 @@ export default function CategoryPage() {
                       <button
                         type="button"
                         onClick={handleClearPrice}
-                        className="px-4 py-2 rounded-full text-xs font-bold text-[#A8358F] hover:bg-[#A8358F]/10"
+                        className="px-4 py-2 rounded-full text-xs font-bold text-[#7C4426] hover:bg-[#5C2C16]/10"
                       >
                         Clear
                       </button>
@@ -422,7 +423,7 @@ export default function CategoryPage() {
                     <button
                       type="button"
                       onClick={() => setPriceOpen(false)}
-                      className="px-5 py-2 rounded-full bg-[#392063] text-[#FAE51E] text-xs font-bold"
+                      className="px-5 py-2 rounded-full bg-[#5C2C16] text-[#FFF7EE] text-xs font-bold"
                     >
                       Done
                     </button>
@@ -437,9 +438,9 @@ export default function CategoryPage() {
         {loading ? (
           <ProductGridSkeleton count={8} />
         ) : displayedProducts.length === 0 ? (
-          <div className="max-w-md mx-auto bg-white border border-[#f0e6f3] rounded-3xl p-8 text-center space-y-3 shadow-[0_2px_10px_rgba(57,32,99,0.04)]">
-            <Heart className="w-9 h-9 text-[#A8358F]/40 mx-auto" />
-            <p className="text-sm font-bold text-[#392063]">
+          <div className="max-w-md mx-auto bg-white border border-[#E3D7C8] rounded-3xl p-8 text-center space-y-3 shadow-[0_2px_10px_rgba(62,32,21,0.06)]">
+            <Heart className="w-9 h-9 text-[#9D7555]/50 mx-auto" />
+            <p className="text-sm font-bold text-[#3B2115]">
               No gifts found in this price range.
             </p>
             <p className="text-xs text-zinc-500">
@@ -452,7 +453,7 @@ export default function CategoryPage() {
                 setSearchQuery('');
                 if (hasCollectionQuery) navigate('/shop');
               }}
-              className="px-5 py-2.5 rounded-full bg-[#392063] text-[#FAE51E] text-xs font-bold"
+              className="px-5 py-2.5 rounded-full bg-[#5C2C16] text-[#FFF7EE] text-xs font-bold"
             >
               Show All Gifts
             </button>
@@ -475,7 +476,7 @@ export default function CategoryPage() {
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => goToPage(safePage - 1)}
-                    className="h-10 px-3.5 rounded-full bg-white border border-[#e7d6ec] text-xs font-bold text-[#392063] hover:border-[#A8358F] hover:text-[#A8358F] inline-flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none shadow-xs"
+                    className="h-10 px-3.5 rounded-full bg-white border border-[#D6C9B8] text-xs font-bold text-[#3B2115] hover:border-[#5C2C16] hover:text-[#5C2C16] inline-flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none shadow-xs"
                   >
                     <ChevronLeft className="w-4 h-4" />
                     <span>Prev</span>
@@ -492,8 +493,8 @@ export default function CategoryPage() {
                         aria-current={active ? 'page' : undefined}
                         className={`w-10 h-10 rounded-full text-xs font-extrabold border transition-colors shadow-xs ${
                           active
-                            ? 'bg-[#392063] text-[#FAE51E] border-[#392063]'
-                            : 'bg-white text-[#392063] border-[#e7d6ec] hover:border-[#A8358F] hover:text-[#A8358F]'
+                            ? 'bg-[#5C2C16] text-[#FFF7EE] border-[#5C2C16]'
+                            : 'bg-white text-[#3B2115] border-[#D6C9B8] hover:border-[#5C2C16] hover:text-[#5C2C16]'
                         }`}
                       >
                         {pageNum}
@@ -505,7 +506,7 @@ export default function CategoryPage() {
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => goToPage(safePage + 1)}
-                    className="h-10 px-3.5 rounded-full bg-white border border-[#e7d6ec] text-xs font-bold text-[#392063] hover:border-[#A8358F] hover:text-[#A8358F] inline-flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none shadow-xs"
+                    className="h-10 px-3.5 rounded-full bg-white border border-[#D6C9B8] text-xs font-bold text-[#3B2115] hover:border-[#5C2C16] hover:text-[#5C2C16] inline-flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none shadow-xs"
                   >
                     <span>Next</span>
                     <ChevronRight className="w-4 h-4" />

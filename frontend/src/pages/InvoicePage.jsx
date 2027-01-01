@@ -1,7 +1,11 @@
 import { ArrowLeft, Lock, MessageCircle, Printer, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { apiRequest, buildWhatsAppInvoiceUrl } from '../services/api';
+import {
+  apiRequest,
+  buildWhatsAppInvoiceUrl,
+  formatItemOptionsText,
+} from '../services/api';
 
 export default function InvoicePage() {
   const { invoiceNumber } = useParams();
@@ -178,8 +182,10 @@ export default function InvoicePage() {
                     </td>
                     <td className="py-2.5 pr-2">
                       <p className="font-semibold text-zinc-900">{item.title}</p>
-                      {item.size ? (
-                        <p className="text-[11px] text-zinc-500">Size: {item.size}</p>
+                      {formatItemOptionsText(item) ? (
+                        <p className="text-[11px] text-zinc-500">
+                          {formatItemOptionsText(item)}
+                        </p>
                       ) : null}
                     </td>
                     <td className="py-2.5 px-2 text-center font-medium">{item.quantity}</td>

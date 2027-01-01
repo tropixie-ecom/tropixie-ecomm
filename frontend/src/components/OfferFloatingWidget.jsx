@@ -259,7 +259,9 @@ export default function OfferFloatingWidget() {
 
   const waNum = String(settings?.whatsappNumber || '918436601135').replace(/[^\d]/g, '');
   const bottomOffsetClass =
-    location.pathname === '/' && totalCount > 0 ? 'bottom-16 md:bottom-5' : 'bottom-4 md:bottom-5';
+    location.pathname === '/' && totalCount > 0
+      ? 'bottom-[138px] md:bottom-5'
+      : 'bottom-[82px] md:bottom-5';
   const helpWaMessage = selectedOccasion
     ? `Hello ${settings?.shopName || 'Tropixie Gifts'}! I need help choosing a ${selectedOccasion} gift. Please assist me.`
     : `Hello ${settings?.shopName || 'Tropixie Gifts'}! I am having trouble finding the right gift — can your team help me choose?`;

@@ -81,6 +81,19 @@ export function getEffectiveUnitPrice(product) {
   return base;
 }
 
+export function formatItemOptions(item) {
+  if (!item) return [];
+  const parts = [];
+  if (item.size) parts.push(`Size: ${item.size}`);
+  if (item.material) parts.push(`Material: ${item.material}`);
+  if (item.color) parts.push(`Color: ${item.color}`);
+  return parts;
+}
+
+export function formatItemOptionsText(item, separator = ' • ') {
+  return formatItemOptions(item).join(separator);
+}
+
 /**
  * Format saved Invoice + customer details into a structured WhatsApp message.
  */
@@ -101,11 +114,12 @@ export function buildWhatsAppInvoiceUrl(whatsappNumber, { shopName, currency = '
     '*Items:*',
     ...inquiry.items.map((item, idx) => {
       const codePrefix = item.itemCode ? `[ID: ${item.itemCode}] ` : '';
-      const sizeText = item.size ? ` (${item.size})` : '';
+      const opts = formatItemOptions(item);
+      const optsText = opts.length > 0 ? ` (${opts.join(', ')})` : '';
       if (item.productType === 'customized') {
-        return `${idx + 1}. ${codePrefix}${item.title}${sizeText} x${item.quantity} — Custom Quote`;
+        return `${idx + 1}. ${codePrefix}${item.title}${optsText} x${item.quantity} — Custom Quote`;
       }
-      return `${idx + 1}. ${codePrefix}${item.title}${sizeText} x${item.quantity} @ ${currency}${item.unitPrice} = *${currency}${item.lineTotal}*`;
+      return `${idx + 1}. ${codePrefix}${item.title}${optsText} x${item.quantity} @ ${currency}${item.unitPrice} = *${currency}${item.lineTotal}*`;
     }),
     '',
     `Subtotal: ${currency}${inquiry.subtotal || 0}`,

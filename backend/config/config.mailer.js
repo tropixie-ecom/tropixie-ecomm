@@ -237,8 +237,13 @@ export async function sendOrderStatusEmail({
   const itemRows = (inquiry.items || [])
     .map((item) => {
       const codePrefix = item.itemCode ? `[${escapeHtml(item.itemCode)}] ` : '';
-      const sizeText = item.size
-        ? `<div style="font-size:11px;color:#71717a;">Size: ${escapeHtml(item.size)}</div>`
+      const optionParts = [
+        item.size ? `Size: ${escapeHtml(item.size)}` : '',
+        item.material ? `Material: ${escapeHtml(item.material)}` : '',
+        item.color ? `Color: ${escapeHtml(item.color)}` : '',
+      ].filter(Boolean);
+      const sizeText = optionParts.length
+        ? `<div style="font-size:11px;color:#71717a;">${optionParts.join(' &bull; ')}</div>`
         : '';
       const priceText =
         item.productType === 'customized'
@@ -362,12 +367,17 @@ export async function sendOrderStatusEmail({
   `;
 
   const plainItems = (inquiry.items || [])
-    .map(
-      (it) =>
-        `- ${it.title} x${it.quantity} (${
-          it.productType === 'customized' ? 'Custom' : `${currency}${it.lineTotal}`
-        })`
-    )
+    .map((it) => {
+      const opts = [
+        it.size ? `Size: ${it.size}` : '',
+        it.material ? `Material: ${it.material}` : '',
+        it.color ? `Color: ${it.color}` : '',
+      ].filter(Boolean);
+      const optSuffix = opts.length ? ` (${opts.join(', ')})` : '';
+      return `- ${it.title}${optSuffix} x${it.quantity} (${
+        it.productType === 'customized' ? 'Custom' : `${currency}${it.lineTotal}`
+      })`;
+    })
     .join('\n');
 
   const transporter = createTransporter();

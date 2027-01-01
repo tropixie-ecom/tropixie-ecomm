@@ -11,7 +11,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useCustomer } from '../context/CustomerContext';
-import { optimizeImageUrl } from '../services/api';
+import { formatItemOptionsText, optimizeImageUrl } from '../services/api';
 
 export default function CartDrawer({ settings }) {
   const navigate = useNavigate();
@@ -165,8 +165,8 @@ export default function CartDrawer({ settings }) {
                       <p className="text-sm font-semibold text-zinc-900 truncate">
                         {item.title}
                       </p>
-                      {item.size ? (
-                        <p className="text-xs text-zinc-500">Size: {item.size}</p>
+                      {formatItemOptionsText(item) ? (
+                        <p className="text-xs text-zinc-500">{formatItemOptionsText(item)}</p>
                       ) : null}
                       <p className="text-xs font-bold text-zinc-900 mt-0.5">
                         {isCustom

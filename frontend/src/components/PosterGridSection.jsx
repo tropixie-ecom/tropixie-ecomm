@@ -41,7 +41,7 @@ export function PosterStripGrid({ posters }) {
   const stripPosters = posters.slice(0, 2);
 
   return (
-    <section className="w-full bg-[#EAE5E8] px-3 sm:px-6 lg:px-10 py-6 sm:py-8 border-b border-[#dcd4de]">
+    <section className="w-full bg-[#EDE6DC] px-3 sm:px-6 lg:px-10 py-6 sm:py-8 border-b border-[#DCD1C4]">
       {/* Mobile: flex-col with equal heights showing each banner clearly; Tablet/PC: 2 equal side-by-side */}
       <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 sm:h-[460px] lg:h-[660px] xl:h-[740px]">
         {stripPosters.map((poster) => (
@@ -63,7 +63,7 @@ export function PosterBentoGrid({ posters }) {
   const [lead, side] = posters;
 
   return (
-    <section className="w-full bg-[#EAE5E8] px-3 sm:px-6 lg:px-10 py-6 sm:py-8 border-b border-[#dcd4de]">
+    <section className="w-full bg-[#EDE6DC] px-3 sm:px-6 lg:px-10 py-6 sm:py-8 border-b border-[#DCD1C4]">
       {/* Mobile: flex-col with equal heights showing each banner clearly; Tablet/PC: wider left + smaller right */}
       <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 sm:h-[400px] lg:h-[620px] xl:h-[680px]">
         <div
