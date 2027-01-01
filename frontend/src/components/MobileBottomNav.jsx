@@ -190,7 +190,7 @@ export default function MobileBottomNav() {
       {/* Mobile Slide-Up Sheets for Category, Search, and Account */}
       {activeSheet ? (
         <div
-          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px] md:hidden flex flex-col justify-end pb-[72px]"
+          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px] md:hidden flex flex-col justify-end pb-[56px]"
           onClick={() => setActiveSheet(null)}
         >
           <div
@@ -406,15 +406,15 @@ export default function MobileBottomNav() {
       {/* Fixed Mobile Bottom Navigation Dock */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-0 inset-x-0 z-40 md:hidden print:hidden bg-[#FAF6F0] border-t-2 border-[#D4A373] shadow-[0_-4px_20px_rgba(62,32,21,0.12)] pb-[env(safe-area-inset-bottom)]"
+        className="fixed bottom-0 inset-x-0 z-40 md:hidden print:hidden bg-[#FAF6F0] border-t border-[#D4A373] shadow-[0_-4px_16px_rgba(62,32,21,0.1)] pb-[env(safe-area-inset-bottom)]"
       >
-        {/* Subtle inner dashed stitch line matching reference */}
+        {/* Subtle inner dashed stitch line */}
         <div
           aria-hidden="true"
-          className="w-full border-t border-dashed border-[#D6C3AF] mt-1 pointer-events-none"
+          className="w-full border-t border-dashed border-[#D6C3AF]/85 mt-[2px] pointer-events-none"
         />
 
-        <div className="grid grid-cols-5 items-end h-16 px-1.5 pb-1.5">
+        <div className="grid grid-cols-5 items-end h-[50px] px-1 pb-1.5">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -424,17 +424,17 @@ export default function MobileBottomNav() {
                 type="button"
                 onClick={() => handleTabClick(tab.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className="relative flex flex-col items-center justify-end h-full pb-0.5 focus:outline-none"
+                className="relative flex flex-col items-center justify-end h-full focus:outline-none"
               >
                 {isActive ? (
-                  <span className="-mt-7 mb-1 w-12 h-12 rounded-full bg-gradient-to-b from-[#F4CA7B] via-[#E1A850] to-[#BD7C2A] border-[3px] border-white ring-2 ring-[#E1A850]/85 shadow-[0_6px_16px_rgba(92,44,22,0.28)] flex items-center justify-center transition-transform duration-200">
-                    <Icon className="w-5 h-5 text-[#4D2311] stroke-[2.25]" />
+                  <span className="-mt-4 mb-0.5 w-10 h-10 rounded-full bg-gradient-to-b from-[#F4CA7B] via-[#E1A850] to-[#BD7C2A] border-[2.5px] border-white ring-1 ring-[#E1A850]/85 shadow-[0_4px_12px_rgba(92,44,22,0.24)] flex items-center justify-center transition-transform duration-200">
+                    <Icon className="w-4.5 h-4.5 text-[#4D2311] stroke-[2.2]" />
                   </span>
                 ) : (
                   <span className="relative mb-1 flex items-center justify-center">
-                    <Icon className="w-5.5 h-5.5 text-[#5C3A28] stroke-[1.9]" />
+                    <Icon className="w-5 h-5 text-[#5C3A28] stroke-[1.9]" />
                     {tab.badge > 0 ? (
-                      <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#16A34A] text-white text-[10px] font-extrabold ring-2 ring-[#FAF6F0] flex items-center justify-center">
+                      <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-[#16A34A] text-white text-[9.5px] font-extrabold ring-2 ring-[#FAF6F0] flex items-center justify-center">
                         {tab.badge}
                       </span>
                     ) : null}
@@ -442,7 +442,7 @@ export default function MobileBottomNav() {
                 )}
 
                 <span
-                  className={`text-[11px] leading-none tracking-tight ${
+                  className={`text-[10.5px] leading-none tracking-tight ${
                     isActive
                       ? 'font-extrabold text-[#3B2115]'
                       : 'font-bold text-[#4D2F20]'

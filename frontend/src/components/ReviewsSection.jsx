@@ -40,17 +40,20 @@ export default function ReviewsSection({ reviews }) {
     let rafId = null;
     let lastTime = performance.now();
 
-    function scaleAt(d) {
+    function focusAt(d) {
       const absD = Math.abs(d);
-      const focus = absD < 2.8 ? (Math.cos((absD / 2.8) * Math.PI) + 1) / 2 : 0;
-      return 0.72 + 0.4 * focus;
+      return absD < 3.0 ? Math.pow(1 - absD / 3.0, 1.6) : 0;
+    }
+
+    function scaleAt(d) {
+      return 0.68 + 0.46 * focusAt(d);
     }
 
     function layoutCards() {
       const stage = stageRef.current;
       if (!stage) return;
       const stageWidth = stage.clientWidth;
-      const baseW = stageWidth < 640 ? 200 : stageWidth < 1024 ? 240 : 275;
+      const baseW = stageWidth < 640 ? 196 : stageWidth < 1024 ? 230 : 264;
       const gap = stageWidth < 640 ? 14 : stageWidth < 1024 ? 18 : 22;
 
       // Precompute C1-smooth positions so edge-to-edge gap is equal between every adjacent pair
@@ -79,8 +82,8 @@ export default function ReviewsSection({ reviews }) {
           continue;
         }
 
-        const focus = absD < 2.8 ? (Math.cos((absD / 2.8) * Math.PI) + 1) / 2 : 0;
-        const scale = 0.72 + 0.4 * focus;
+        const focus = focusAt(d);
+        const scale = 0.68 + 0.46 * focus;
 
         const k = Math.min(maxK - 1, Math.floor(absD));
         const t = absD - k;
@@ -92,7 +95,7 @@ export default function ReviewsSection({ reviews }) {
           (-2 * t3 + 3 * t2) * pos[k + 1] +
           (t3 - t2) * slope[k + 1];
         const tx = (d < 0 ? -1 : 1) * xAbs;
-        const z = Math.round(50 - absD * 10);
+        const z = Math.max(1, Math.min(35, Math.round(35 - absD * 7)));
 
         el.style.visibility = 'visible';
         el.style.opacity = absD > 3.5 ? String(Math.max(0, 1 - (absD - 3.5) / 0.7)) : '1';
@@ -114,7 +117,13 @@ export default function ReviewsSection({ reviews }) {
         const step = nudgeRef.current * Math.min(1, dt * 10);
         offsetRef.current += step;
         nudgeRef.current -= step;
-      } else if (!hoveredRef.current && !fullscreenOpenRef.current) {
+      } else if (hoveredRef.current && !fullscreenOpenRef.current) {
+        // Gently center the nearest card in foreground while hovered
+        const snapDelta = Math.round(offsetRef.current) - offsetRef.current;
+        if (Math.abs(snapDelta) > 0.001) {
+          offsetRef.current += snapDelta * Math.min(1, dt * 8);
+        }
+      } else if (!fullscreenOpenRef.current) {
         // Gentle right-to-left scrolling
         offsetRef.current += dt * 0.28;
       }
@@ -158,7 +167,8 @@ export default function ReviewsSection({ reviews }) {
   }, [fullscreenIdx, count]);
 
   const handleArrow = useCallback((dir) => {
-    nudgeRef.current += dir;
+    const currentTarget = offsetRef.current + nudgeRef.current;
+    nudgeRef.current = Math.round(currentTarget) + dir - offsetRef.current;
   }, []);
 
   const handleTouchStart = useCallback((e) => {
@@ -184,7 +194,7 @@ export default function ReviewsSection({ reviews }) {
   const activeReview = fullscreenIdx !== null ? reviews[fullscreenIdx] : null;
 
   return (
-    <section className="w-full bg-[#EDE6DC] py-8 sm:py-10">
+    <section className="w-full bg-[#FAF8F4] py-8 sm:py-10">
       <div className="px-3 sm:px-6 lg:px-10">
         <SectionHeading
           title="Happy Customers"
@@ -233,7 +243,7 @@ export default function ReviewsSection({ reviews }) {
         </div>
       ) : (
         <div
-          className="relative w-full overflow-hidden select-none"
+          className="relative z-10 isolate w-full overflow-hidden select-none"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
           onMouseEnter={() => {
@@ -248,7 +258,7 @@ export default function ReviewsSection({ reviews }) {
             type="button"
             onClick={() => handleArrow(-1)}
             aria-label="Previous review"
-            className="absolute left-2 sm:left-5 lg:left-8 top-1/2 -translate-y-1/2 z-[60] w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/95 hover:bg-[#5C2C16] text-[#3B2115] hover:text-white border border-[#D4B59A] shadow-lg flex items-center justify-center transition-colors"
+            className="absolute left-2 sm:left-5 lg:left-8 top-1/2 -translate-y-1/2 z-[38] w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/95 hover:bg-[#5C2C16] text-[#3B2115] hover:text-white border border-[#D4B59A] shadow-lg flex items-center justify-center transition-colors"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
@@ -258,7 +268,7 @@ export default function ReviewsSection({ reviews }) {
             type="button"
             onClick={() => handleArrow(1)}
             aria-label="Next review"
-            className="absolute right-2 sm:right-5 lg:right-8 top-1/2 -translate-y-1/2 z-[60] w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/95 hover:bg-[#5C2C16] text-[#3B2115] hover:text-white border border-[#D4B59A] shadow-lg flex items-center justify-center transition-colors"
+            className="absolute right-2 sm:right-5 lg:right-8 top-1/2 -translate-y-1/2 z-[38] w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/95 hover:bg-[#5C2C16] text-[#3B2115] hover:text-white border border-[#D4B59A] shadow-lg flex items-center justify-center transition-colors"
           >
             <ChevronRight className="w-6 h-6" />
           </button>
@@ -266,7 +276,7 @@ export default function ReviewsSection({ reviews }) {
           {/* 3D Foreground-Focus Stage */}
           <div
             ref={stageRef}
-            className="relative w-full h-[460px] sm:h-[550px] lg:h-[625px]"
+            className="relative w-full h-[465px] sm:h-[540px] lg:h-[600px]"
           >
             {ringItems.map(({ review, originalIdx }, idx) => (
               <button
@@ -307,7 +317,7 @@ export default function ReviewsSection({ reviews }) {
                     </span>
                   </div>
                   {(review.customerName || review.note) && (
-                    <div className="p-3 sm:p-4 min-h-[82px]">
+                    <div className="p-3 sm:p-4 h-[98px] sm:h-[108px] overflow-hidden">
                       {review.customerName ? (
                         <p className="text-sm sm:text-base font-extrabold text-[#3B2115] truncate">
                           {review.customerName}

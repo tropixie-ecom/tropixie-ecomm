@@ -76,7 +76,7 @@ export default function Footer({ settings, categories }) {
   }, [categories]);
 
   return (
-    <footer className="mt-10 bg-[#24211E] text-[#EAE3DC] border-t border-white/10 pb-20 md:pb-0">
+    <footer className="mt-10 bg-[#24211E] text-[#EAE3DC] border-t border-white/10 pb-16 md:pb-0">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-12 sm:pt-14 pb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-9 lg:gap-8 items-start">
         {/* Column 1: Logo Badge */}
         <div className="lg:col-span-3 flex justify-center sm:justify-start">

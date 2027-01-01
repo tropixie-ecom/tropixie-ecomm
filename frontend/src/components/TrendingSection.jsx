@@ -12,7 +12,7 @@ export default function TrendingSection({
   mobileLimit = 2,
   moreLink = '',
   moreLabel = 'View All Gifts',
-  bgClass = 'bg-[#EDE6DC]',
+  bgClass = 'bg-[#FAF8F4]',
 }) {
   if (!products || products.length === 0) return null;
 
@@ -21,7 +21,7 @@ export default function TrendingSection({
   const hasMoreMobile = products.length > mobileLimit;
 
   return (
-    <section className={`w-full ${bgClass} px-3 sm:px-6 lg:px-10 py-7 sm:py-9 border-b border-[#DCD1C4]`}>
+    <section className={`w-full ${bgClass} px-3 sm:px-6 lg:px-10 py-7 sm:py-9 border-b border-[#EBE5DC]`}>
       <SectionHeading title={title} subtitle={subtitle} action={action} />
 
       {/* Max 1 row: 2 cols x 1 row (2) on mobile, 4 cols x 1 row (4) on desktop */}

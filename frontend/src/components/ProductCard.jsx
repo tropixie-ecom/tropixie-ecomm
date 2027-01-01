@@ -1,8 +1,9 @@
-import { Heart, Minus, Plus, ShoppingCart, Sparkles, Zap } from 'lucide-react';
+import { Heart, Minus, Plus, Sparkles } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { optimizeImageUrl } from '../services/api';
+import { AddToCartBagIcon, WhatsAppOrderIcon } from './ActionIcons';
 import ProductImageBadge from './ProductImageBadge';
 
 function formatPrice(val) {
@@ -145,9 +146,9 @@ export default function ProductCard({ product, currency = '₹' }) {
             <button
               type="button"
               onClick={() => addToCart(product, defaultSize)}
-              className="w-full h-11 sm:h-12 px-2.5 rounded-xl text-[13px] sm:text-base font-extrabold flex items-center justify-center gap-2 bg-[#9D7555] hover:bg-white text-white hover:text-[#5C2C16] border-2 border-[#8E6849] hover:border-[#5C2C16] shadow-sm hover:shadow-md transition-all duration-200 whitespace-nowrap"
+              className="w-full h-11 sm:h-12 px-2.5 rounded-xl text-[13px] sm:text-base font-extrabold flex items-center justify-center gap-2 bg-[#C29C77] hover:bg-white text-white hover:text-[#5C2C16] border-2 border-[#AE8762] hover:border-[#5C2C16] shadow-sm hover:shadow-md transition-all duration-200 whitespace-nowrap"
             >
-              <ShoppingCart className="w-4 h-4 sm:w-4.5 sm:h-4.5 shrink-0" />
+              <AddToCartBagIcon className="w-4.5 h-4.5 sm:w-5 sm:h-5 shrink-0" />
               <span>Add to Cart</span>
             </button>
           )}
@@ -161,13 +162,13 @@ export default function ProductCard({ product, currency = '₹' }) {
             className={`w-full h-11 sm:h-12 px-2.5 rounded-xl text-[13px] sm:text-base font-extrabold flex items-center justify-center gap-2 shadow-sm transition-all duration-200 whitespace-nowrap ${
               isCustom
                 ? 'bg-[#5C2C16] hover:bg-white text-[#FFF7EE] hover:text-[#5C2C16] border-2 border-[#4D2311] hover:border-[#5C2C16] hover:shadow-md'
-                : 'bg-[#15803D] hover:bg-[#22C55E] text-white border-2 border-[#147035] hover:border-[#16A34A] hover:shadow-[0_6px_20px_rgba(34,197,94,0.45)]'
+                : 'bg-[#25D366] hover:bg-[#1BE368] text-white border-2 border-[#1DB954] hover:border-[#16A34A] hover:shadow-[0_6px_22px_rgba(37,211,102,0.55)]'
             }`}
           >
             {isCustom ? (
               <Sparkles className="w-4 h-4 sm:w-4.5 sm:h-4.5 shrink-0" />
             ) : (
-              <Zap className="w-4 h-4 sm:w-4.5 sm:h-4.5 shrink-0" />
+              <WhatsAppOrderIcon className="w-4.5 h-4.5 sm:w-5 sm:h-5 shrink-0" />
             )}
             <span>{isCustom ? 'Customize Now' : 'Buy Now'}</span>
           </button>

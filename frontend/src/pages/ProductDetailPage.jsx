@@ -7,13 +7,12 @@ import {
   MessageCircle,
   Minus,
   Plus,
-  ShoppingCart,
   Sparkles,
   X,
-  Zap,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AddToCartBagIcon, WhatsAppOrderIcon } from '../components/ActionIcons';
 import CartDrawer from '../components/CartDrawer';
 import CustomerLoginModal from '../components/CustomerLoginModal';
 import Footer from '../components/Footer';
@@ -209,7 +208,7 @@ export default function ProductDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#EDE6DC] flex flex-col">
+      <div className="min-h-screen bg-[#FAF8F4] flex flex-col">
         <Navbar settings={settings} searchQuery="" onSearchChange={() => {}} />
         <main className="flex-1 w-full px-3 sm:px-6 lg:px-10 py-6">
           <ProductDetailSkeleton />
@@ -221,7 +220,7 @@ export default function ProductDetailPage() {
 
   if (error || !product) {
     return (
-      <div className="min-h-screen bg-[#EDE6DC] flex flex-col">
+      <div className="min-h-screen bg-[#FAF8F4] flex flex-col">
         <Navbar settings={settings} searchQuery="" onSearchChange={() => {}} />
         <div className="flex-1 max-w-md mx-auto p-8 text-center space-y-4">
           <Heart className="w-10 h-10 text-[#9D7555]/50 mx-auto" />
@@ -275,7 +274,7 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#EDE6DC] flex flex-col overflow-x-clip">
+    <div className="min-h-screen bg-[#FAF8F4] flex flex-col overflow-x-clip">
       <Navbar settings={settings} searchQuery="" onSearchChange={() => {}} />
 
       <main className="flex-1 w-full px-3 sm:px-6 lg:px-10 py-5 sm:py-8 space-y-7">
@@ -589,9 +588,9 @@ export default function ProductDetailPage() {
                     <button
                       type="button"
                       onClick={handleAddQtyToCart}
-                      className="flex-1 h-12 px-4 rounded-full bg-[#9D7555] hover:bg-white text-white hover:text-[#5C2C16] border-2 border-[#8E6849] hover:border-[#5C2C16] font-extrabold text-sm sm:text-base inline-flex items-center justify-center gap-2 transition-all duration-200 shadow-sm hover:shadow-md whitespace-nowrap"
+                      className="flex-1 h-12 px-4 rounded-full bg-[#C29C77] hover:bg-white text-white hover:text-[#5C2C16] border-2 border-[#AE8762] hover:border-[#5C2C16] font-extrabold text-sm sm:text-base inline-flex items-center justify-center gap-2 transition-all duration-200 shadow-sm hover:shadow-md whitespace-nowrap"
                     >
-                      <ShoppingCart className="w-4.5 h-4.5 shrink-0" />
+                      <AddToCartBagIcon className="w-5 h-5 shrink-0" />
                       <span>Add to Cart</span>
                     </button>
                   </div>
@@ -612,13 +611,13 @@ export default function ProductDetailPage() {
                   className={`w-full sm:flex-1 h-12 px-4 rounded-full font-extrabold text-sm sm:text-base inline-flex items-center justify-center gap-2 transition-all duration-200 shadow-sm whitespace-nowrap ${
                     isCustom
                       ? 'bg-[#5C2C16] hover:bg-white text-[#FFF7EE] hover:text-[#5C2C16] border-2 border-[#4D2311] hover:border-[#5C2C16] hover:shadow-md'
-                      : 'bg-[#15803D] hover:bg-[#22C55E] text-white border-2 border-[#147035] hover:border-[#16A34A] hover:shadow-[0_6px_20px_rgba(34,197,94,0.45)]'
+                      : 'bg-[#25D366] hover:bg-[#1BE368] text-white border-2 border-[#1DB954] hover:border-[#16A34A] hover:shadow-[0_6px_22px_rgba(37,211,102,0.55)]'
                   }`}
                 >
                   {isCustom ? (
                     <Sparkles className="w-4.5 h-4.5 shrink-0" />
                   ) : (
-                    <Zap className="w-4.5 h-4.5 shrink-0" />
+                    <WhatsAppOrderIcon className="w-5 h-5 shrink-0" />
                   )}
                   <span>{isCustom ? 'Customize Now' : 'Buy Now'}</span>
                 </button>

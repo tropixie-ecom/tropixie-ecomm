@@ -9,7 +9,6 @@ import CustomerLoginModal from '../components/CustomerLoginModal';
 import Footer from '../components/Footer';
 import InstaSection from '../components/InstaSection';
 import Navbar from '../components/Navbar';
-import { PosterBentoGrid } from '../components/PosterGridSection';
 import ProductCard from '../components/ProductCard';
 import ReviewsSection from '../components/ReviewsSection';
 import SectionHeading from '../components/SectionHeading';
@@ -104,10 +103,6 @@ export default function HomePage() {
     () => banners.filter((b) => !b.placement || b.placement === 'hero'),
     [banners]
   );
-  const bentoPosters = useMemo(
-    () => banners.filter((b) => b.placement === 'poster_bento'),
-    [banners]
-  );
 
   const trendingProducts = useMemo(
     () => products.filter((p) => p.isTrending),
@@ -129,7 +124,7 @@ export default function HomePage() {
   const currency = settings?.currencySymbol || '₹';
 
   const featuredProductsSection = (
-    <section className="w-full bg-[#EDE6DC] px-3 sm:px-6 lg:px-10 py-7 sm:py-9 border-b border-[#DCD1C4]">
+    <section className="w-full bg-[#FAF8F4] px-3 sm:px-6 lg:px-10 py-7 sm:py-9 border-b border-[#EBE5DC]">
       <SectionHeading
         title="Featured Gifts"
         subtitle={loading ? 'Loading gifts...' : ''}
@@ -180,7 +175,7 @@ export default function HomePage() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#EDE6DC] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#FAF8F4] overflow-x-clip">
       <Navbar settings={settings} categories={categories} />
 
       <main className="flex-1 pb-4">
@@ -204,7 +199,7 @@ export default function HomePage() {
               products={trendingProducts}
               currency={currency}
               title="Trending Gifts"
-              bgClass="bg-[#EDE6DC]"
+              bgClass="bg-[#FAF8F4]"
               limit={4}
               mobileLimit={2}
               moreLink="/shop?trending=true"
@@ -224,7 +219,7 @@ export default function HomePage() {
               products={bestSellerProducts}
               currency={currency}
               title="Best Sellers"
-              bgClass="bg-[#EDE6DC]"
+              bgClass="bg-[#FAF8F4]"
               limit={4}
               mobileLimit={2}
               moreLink="/shop?bestSeller=true"
@@ -239,10 +234,7 @@ export default function HomePage() {
               }
             />
 
-            {/* 6. Styled Poster Bento Grid #2 */}
-            <PosterBentoGrid posters={bentoPosters} />
-
-            {/* 7. Featured Gifts (max 1 row) */}
+            {/* 5. Featured Gifts (max 1 row) */}
             {featuredProductsSection}
 
             {/* 8. Lower Shop by Category (6 cards matching ProductCard style) */}
@@ -259,7 +251,7 @@ export default function HomePage() {
 
       {/* Mobile sticky checkout button when items are in cart (positioned cleanly above MobileBottomNav) */}
       {totalCount > 0 ? (
-        <div className="fixed bottom-[78px] inset-x-3 z-30 md:hidden">
+        <div className="fixed bottom-[64px] inset-x-3 z-30 md:hidden">
           <button
             type="button"
             onClick={() => navigate('/checkout?mode=cart')}

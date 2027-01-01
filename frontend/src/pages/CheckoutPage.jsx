@@ -301,7 +301,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#EDE6DC] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#FAF8F4] overflow-x-clip">
       <Navbar settings={settings} />
 
       <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7">
