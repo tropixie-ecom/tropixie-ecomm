@@ -264,8 +264,8 @@ export default function MyOrdersPage() {
                                   )}
                                   <p className="text-[11px] text-zinc-500">
                                     Qty: {item.quantity}
-                                    {formatItemOptionsText(item)
-                                      ? ` • ${formatItemOptionsText(item)}`
+                                    {formatItemOptionsText(item, ' • ', { currency })
+                                      ? ` • ${formatItemOptionsText(item, ' • ', { currency })}`
                                       : ''}
                                   </p>
                                 </div>
@@ -301,6 +301,12 @@ export default function MyOrdersPage() {
                               <p className="text-[11px] text-[#A8358F] font-semibold">
                                 Promo ({order.promoCode}): -{currency}
                                 {order.promoDiscountAmount}
+                              </p>
+                            ) : null}
+                            {Number(order.giftWrapTotal) > 0 ? (
+                              <p className="text-[11px] text-[#4F6043] font-semibold">
+                                Gift Wrap Charges: +{currency}
+                                {order.giftWrapTotal}
                               </p>
                             ) : null}
                             <p className="text-sm sm:text-base font-extrabold text-[#392063]">

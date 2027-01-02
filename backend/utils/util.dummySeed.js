@@ -85,6 +85,12 @@ async function runSeed() {
     instagramUrl: 'https://instagram.com',
     announcementText:
       'Festive Gift Sale! Login with Email OTP for an extra 10% OFF on fixed-price gifts',
+    announcementLines: [
+      'Festive Gift Sale! Login with Email OTP for an extra 10% OFF on fixed-price gifts',
+      'Handcrafted Custom Miniatures & Personalized Frames Made to Order',
+      'Optional Signature Gift Wrap Available on Every Product',
+    ],
+    announcementSpeed: 5,
     isAnnouncementActive: true,
     shopAddress:
       'Swajan, Michael Madhusudan Nagar, Midnapur Town, Dist. Paschim Midnapore (West Bengal) Pin-721101',

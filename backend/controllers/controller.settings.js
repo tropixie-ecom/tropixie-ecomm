@@ -6,6 +6,38 @@ function parseBool(val, fallback) {
   return val === true || val === 'true';
 }
 
+function normalizeAnnouncementLines(raw) {
+  let list = [];
+  if (Array.isArray(raw)) {
+    list = raw;
+  } else if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (trimmed.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) list = parsed;
+      } catch {
+        list = trimmed ? [trimmed] : [];
+      }
+    } else if (trimmed) {
+      list = [trimmed];
+    }
+  }
+
+  const seen = new Set();
+  const unique = [];
+  for (const entry of list) {
+    const clean = String(entry || '').trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(clean);
+    if (unique.length >= 5) break;
+  }
+  return unique;
+}
+
 export async function getSettings(req, res, next) {
   try {
     let settings = await Settings.findOne().lean();
@@ -61,6 +93,25 @@ export async function updateSettings(req, res, next) {
         } else {
           settings[key] = String(req.body[key]).trim();
         }
+      }
+    }
+
+    if (req.body.announcementLines !== undefined) {
+      const cleanedLines = normalizeAnnouncementLines(req.body.announcementLines);
+      settings.announcementLines = cleanedLines;
+      settings.announcementText = cleanedLines[0] || '';
+    } else if (req.body.announcementText !== undefined) {
+      const single = String(req.body.announcementText || '').trim();
+      settings.announcementText = single;
+      if (!Array.isArray(settings.announcementLines) || settings.announcementLines.length <= 1) {
+        settings.announcementLines = single ? [single] : [];
+      }
+    }
+
+    if (req.body.announcementSpeed !== undefined) {
+      const spd = Number(req.body.announcementSpeed);
+      if (Number.isFinite(spd) && spd >= 1 && spd <= 10) {
+        settings.announcementSpeed = Math.round(spd);
       }
     }
 
@@ -136,6 +187,13 @@ export async function updateSettings(req, res, next) {
       const pct = Number(req.body.memberDiscountPercent);
       if (Number.isFinite(pct) && pct >= 0 && pct <= 90) {
         settings.memberDiscountPercent = pct;
+      }
+    }
+
+    if (req.body.giftWrapPrice !== undefined) {
+      const wrap = Number(req.body.giftWrapPrice);
+      if (Number.isFinite(wrap) && wrap >= 0 && wrap <= 50000) {
+        settings.giftWrapPrice = wrap;
       }
     }
 

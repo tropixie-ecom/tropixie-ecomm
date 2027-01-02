@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   Check,
+  ChevronDown,
   Copy,
   Gift,
   Maximize2,
@@ -66,6 +67,8 @@ export default function ProductDetailPage() {
       : '';
   });
   const [qtyToAdd, setQtyToAdd] = useState(1);
+  const [giftWrap, setGiftWrap] = useState(false);
+  const [descriptionOpen, setDescriptionOpen] = useState(false);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [loading, setLoading] = useState(() => !getProductCache(id)?.product);
@@ -103,6 +106,8 @@ export default function ProductDetailPage() {
     }
 
     setQtyToAdd(1);
+    setGiftWrap(false);
+    setDescriptionOpen(false);
 
     async function load() {
       setError('');
@@ -202,6 +207,7 @@ export default function ProductDetailPage() {
 
   const currency = settings?.currencySymbol || '₹';
   const memberPct = Number(settings?.memberDiscountPercent ?? 10);
+  const giftWrapUnitFee = Math.max(0, Number(settings?.giftWrapPrice ?? 50) || 0);
 
   if (loading) {
     return (
@@ -253,12 +259,13 @@ export default function ProductDetailPage() {
       i._id === product._id &&
       (i.size || '') === (selectedSize || '') &&
       (i.material || '') === (selectedMaterial || '') &&
-      (i.color || '') === (selectedColor || '')
+      (i.color || '') === (selectedColor || '') &&
+      Boolean(i.giftWrap) === Boolean(giftWrap)
   );
 
   function handleAddQtyToCart() {
     for (let i = 0; i < qtyToAdd; i += 1) {
-      addToCart(product, selectedSize, selectedMaterial, selectedColor);
+      addToCart(product, selectedSize, selectedMaterial, selectedColor, giftWrap);
     }
   }
 
@@ -419,13 +426,6 @@ export default function ProductDetailPage() {
                 </div>
               )}
 
-              {/* Gift Description */}
-              {product.description ? (
-                <p className="text-sm sm:text-base text-[#3A4831] leading-relaxed whitespace-pre-line">
-                  {product.description}
-                </p>
-              ) : null}
-
               {/* Optional Material, Color & Size Selectors */}
               {materialOptions.length > 0 ? (
                 <div className="space-y-2 pt-1">
@@ -508,6 +508,55 @@ export default function ProductDetailPage() {
                 </div>
               ) : null}
 
+              {/* Optional Per-Product Gift Wrap */}
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => setGiftWrap((prev) => !prev)}
+                  aria-pressed={giftWrap}
+                  className={`w-full px-4 py-3 rounded-2xl border-2 flex items-center justify-between gap-3 text-left transition-all ${
+                    giftWrap
+                      ? 'bg-[#EAF0E5] border-[#4F6043] text-[#26331F] shadow-xs'
+                      : 'bg-[#EFF3EB]/70 border-[#B5C2AA] text-[#26331F] hover:border-[#4F6043]'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                        giftWrap
+                          ? 'bg-[#4F6043] text-white'
+                          : 'bg-white text-[#4F6043] border border-[#C5D1BA]'
+                      }`}
+                    >
+                      <Gift className="w-4.5 h-4.5" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-sm font-extrabold text-[#26331F]">
+                        Add Gift Wrap
+                      </p>
+                      <p className="text-[11px] sm:text-xs text-[#4D5D43] font-medium">
+                        {giftWrapUnitFee > 0
+                          ? `Signature festive wrapping (+${currency}${giftWrapUnitFee} per item)`
+                          : 'Signature festive wrapping (Complimentary)'}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-extrabold shrink-0 border transition-colors ${
+                      giftWrap
+                        ? 'bg-[#4F6043] text-white border-[#4F6043]'
+                        : 'bg-white text-[#4F6043] border-[#B5C2AA]'
+                    }`}
+                  >
+                    {giftWrap
+                      ? '✓ Added'
+                      : giftWrapUnitFee > 0
+                      ? `+${currency}${giftWrapUnitFee}`
+                      : 'Free'}
+                  </span>
+                </button>
+              </div>
+
               {/* Big Friendly Buttons — one clean line on desktop, stacked on mobile */}
               <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-2.5">
                 {inCartForSelection ? (
@@ -585,7 +634,8 @@ export default function ProductDetailPage() {
                       selectedSize,
                       qtyToAdd,
                       selectedMaterial,
-                      selectedColor
+                      selectedColor,
+                      giftWrap
                     );
                     navigate('/checkout?mode=buy-now', { state: { directItem } });
                   }}
@@ -648,6 +698,46 @@ export default function ProductDetailPage() {
           </div>
           </div>
         </div>
+
+        {/* Collapsible Product Description (hidden by default; click to expand) */}
+        {product.description ? (
+          <section className="rounded-2xl bg-white border-2 border-[#C5D1BA] shadow-xs overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setDescriptionOpen((prev) => !prev)}
+              aria-expanded={descriptionOpen}
+              className="w-full px-5 sm:px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#F7FAF4] transition-colors cursor-pointer"
+            >
+              <span className="text-base sm:text-lg font-extrabold text-[#26331F]">
+                Description
+              </span>
+              <span
+                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#4F6043] text-white flex items-center justify-center shrink-0 transition-transform duration-200 ${
+                  descriptionOpen ? 'rotate-180' : ''
+                }`}
+              >
+                <ChevronDown className="w-5 h-5" />
+              </span>
+            </button>
+
+            <div
+              aria-hidden={!descriptionOpen}
+              className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                descriptionOpen
+                  ? 'grid-rows-[1fr] opacity-100'
+                  : 'grid-rows-[0fr] opacity-0'
+              }`}
+            >
+              <div className="overflow-hidden">
+                <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-[#E1E8D9]">
+                  <p className="text-sm sm:text-base text-[#3A4831] leading-relaxed whitespace-pre-line">
+                    {product.description}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+        ) : null}
 
         {/* You Might Also Love */}
         {relatedProducts.length > 0 ? (

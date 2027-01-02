@@ -32,6 +32,16 @@ const settingsSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    announcementLines: {
+      type: [String],
+      default: [],
+    },
+    announcementSpeed: {
+      type: Number,
+      default: 5,
+      min: 1,
+      max: 10,
+    },
     isAnnouncementActive: {
       type: Boolean,
       default: false,
@@ -162,6 +172,12 @@ const settingsSchema = new mongoose.Schema(
     offerImagePublicId: {
       type: String,
       default: '',
+    },
+    giftWrapPrice: {
+      type: Number,
+      default: 50,
+      min: 0,
+      max: 50000,
     },
   },
   { timestamps: true }

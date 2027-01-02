@@ -5,8 +5,10 @@ const CartContext = createContext(null);
 const STORAGE_KEY = 'tropixie_inquiry_cart_v2';
 const BUY_NOW_STORAGE_KEY = 'tropixie_buy_now_item_v1';
 
-function makeCartKey(productId, size, material = '', color = '') {
-  return `${productId}__${(size || '').trim()}__${(material || '').trim()}__${(color || '').trim()}`;
+function makeCartKey(productId, size, material = '', color = '', giftWrap = false) {
+  return `${productId}__${(size || '').trim()}__${(material || '').trim()}__${(color || '').trim()}__${
+    giftWrap ? 'wrap' : 'nowrap'
+  }`;
 }
 
 function normalizeOptionsList(arr, fallbackStr = '') {
@@ -27,7 +29,8 @@ function buildLineItem(
   chosenSize = '',
   quantity = 1,
   chosenMaterial = '',
-  chosenColor = ''
+  chosenColor = '',
+  giftWrap = false
 ) {
   const availableSizes = normalizeOptionsList(product.sizes, product.size);
   const availableMaterials = normalizeOptionsList(product.materials);
@@ -36,7 +39,8 @@ function buildLineItem(
   const fallbackSize = chosenSize || availableSizes[0] || '';
   const fallbackMaterial = chosenMaterial || availableMaterials[0] || '';
   const fallbackColor = chosenColor || availableColors[0] || '';
-  const cartKey = makeCartKey(product._id, fallbackSize, fallbackMaterial, fallbackColor);
+  const wrapFlag = Boolean(giftWrap);
+  const cartKey = makeCartKey(product._id, fallbackSize, fallbackMaterial, fallbackColor, wrapFlag);
   const unitPrice = getEffectiveUnitPrice(product);
 
   return {
@@ -49,6 +53,7 @@ function buildLineItem(
     size: fallbackSize,
     material: fallbackMaterial,
     color: fallbackColor,
+    giftWrap: wrapFlag,
     availableSizes,
     availableMaterials,
     availableColors,
@@ -101,8 +106,14 @@ export function CartProvider({ children }) {
     }
   }, [buyNowItem]);
 
-  function addToCart(product, chosenSize = '', chosenMaterial = '', chosenColor = '') {
-    const lineItem = buildLineItem(product, chosenSize, 1, chosenMaterial, chosenColor);
+  function addToCart(
+    product,
+    chosenSize = '',
+    chosenMaterial = '',
+    chosenColor = '',
+    giftWrap = false
+  ) {
+    const lineItem = buildLineItem(product, chosenSize, 1, chosenMaterial, chosenColor, giftWrap);
     setItems((prev) => {
       const existing = prev.find((i) => i.cartKey === lineItem.cartKey);
       if (existing) {
@@ -120,9 +131,17 @@ export function CartProvider({ children }) {
     chosenSize = '',
     quantity = 1,
     chosenMaterial = '',
-    chosenColor = ''
+    chosenColor = '',
+    giftWrap = false
   ) {
-    const lineItem = buildLineItem(product, chosenSize, quantity, chosenMaterial, chosenColor);
+    const lineItem = buildLineItem(
+      product,
+      chosenSize,
+      quantity,
+      chosenMaterial,
+      chosenColor,
+      giftWrap
+    );
     setBuyNowItem(lineItem);
     setIsCartOpen(false);
     return lineItem;
@@ -142,14 +161,47 @@ export function CartProvider({ children }) {
       const nextMaterial =
         updates.material !== undefined ? updates.material : prev.material || '';
       const nextColor = updates.color !== undefined ? updates.color : prev.color || '';
+      const nextGiftWrap =
+        updates.giftWrap !== undefined ? Boolean(updates.giftWrap) : Boolean(prev.giftWrap);
       return {
         ...prev,
         ...updates,
         size: nextSize,
         material: nextMaterial,
         color: nextColor,
-        cartKey: makeCartKey(prev._id, nextSize, nextMaterial, nextColor),
+        giftWrap: nextGiftWrap,
+        cartKey: makeCartKey(prev._id, nextSize, nextMaterial, nextColor, nextGiftWrap),
       };
+    });
+  }
+
+  function toggleCartItemGiftWrap(cartKey) {
+    setItems((prev) => {
+      const target = prev.find((item) => (item.cartKey || item._id) === cartKey);
+      if (!target) return prev;
+      const nextGiftWrap = !Boolean(target.giftWrap);
+      const nextCartKey = makeCartKey(
+        target._id,
+        target.size,
+        target.material,
+        target.color,
+        nextGiftWrap
+      );
+      const duplicate = prev.find(
+        (item) => (item.cartKey || item._id) === nextCartKey && item !== target
+      );
+      if (duplicate) {
+        return prev
+          .filter((item) => item !== target)
+          .map((item) =>
+            item === duplicate
+              ? { ...item, quantity: item.quantity + target.quantity }
+              : item
+          );
+      }
+      return prev.map((item) =>
+        item === target ? { ...item, giftWrap: nextGiftWrap, cartKey: nextCartKey } : item
+      );
     });
   }
 
@@ -191,6 +243,7 @@ export function CartProvider({ children }) {
         updateBuyNowOptions,
         clearBuyNowItem,
         updateQuantity,
+        toggleCartItemGiftWrap,
         removeFromCart,
         clearCart,
       }}

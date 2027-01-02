@@ -182,9 +182,9 @@ export default function InvoicePage() {
                     </td>
                     <td className="py-2.5 pr-2">
                       <p className="font-semibold text-zinc-900">{item.title}</p>
-                      {formatItemOptionsText(item) ? (
+                      {formatItemOptionsText(item, ' • ', { currency }) ? (
                         <p className="text-[11px] text-zinc-500">
-                          {formatItemOptionsText(item)}
+                          {formatItemOptionsText(item, ' • ', { currency })}
                         </p>
                       ) : null}
                     </td>
@@ -229,6 +229,15 @@ export default function InvoicePage() {
                 <span>
                   -{currency}
                   {invoice.promoDiscountAmount}
+                </span>
+              </div>
+            ) : null}
+            {Number(invoice.giftWrapTotal) > 0 ? (
+              <div className="flex justify-between text-[#4F6043] font-semibold">
+                <span>Gift Wrap Charges</span>
+                <span>
+                  +{currency}
+                  {invoice.giftWrapTotal}
                 </span>
               </div>
             ) : null}

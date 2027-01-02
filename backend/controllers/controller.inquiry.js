@@ -27,7 +27,9 @@ export async function createInquiry(req, res, next) {
     const productMap = new Map(dbProducts.map((p) => [p._id.toString(), p]));
 
     let subtotal = 0;
+    let giftWrapTotal = 0;
     let hasCustomItems = false;
+    const wrapPricePerUnit = Math.max(0, Number(settings?.giftWrapPrice ?? 50) || 0);
 
     const normalizedItems = items.map((item) => {
       const pid = String(item.productId || item._id || '');
@@ -54,6 +56,10 @@ export async function createInquiry(req, res, next) {
       const lineTotal = unitPrice * quantity;
       subtotal += lineTotal;
 
+      const giftWrap = Boolean(item.giftWrap);
+      const giftWrapFee = giftWrap ? Math.round(wrapPricePerUnit * quantity) : 0;
+      giftWrapTotal += giftWrapFee;
+
       return {
         productId: dbProd?._id || item.productId || item._id || undefined,
         itemCode: String(dbProd?.itemCode || item.itemCode || '').trim(),
@@ -68,6 +74,8 @@ export async function createInquiry(req, res, next) {
         unitPrice,
         lineTotal,
         quantity,
+        giftWrap,
+        giftWrapFee,
       };
     });
 
@@ -91,7 +99,7 @@ export async function createInquiry(req, res, next) {
     }
 
     const promoDiscountAmount = appliedPromo ? appliedPromo.discountAmount : 0;
-    const finalTotal = Math.max(0, subtotal - memberDiscountAmount - promoDiscountAmount);
+    const finalTotal = Math.max(0, subtotal - memberDiscountAmount - promoDiscountAmount) + giftWrapTotal;
 
     const existingCount = await Inquiry.countDocuments();
     const dateStamp = new Date().toISOString().slice(2, 10).replace(/-/g, '');
@@ -118,6 +126,7 @@ export async function createInquiry(req, res, next) {
       promoDiscountType: appliedPromo ? appliedPromo.discountType : '',
       promoDiscountValue: appliedPromo ? appliedPromo.discountValue : 0,
       promoDiscountAmount,
+      giftWrapTotal,
       finalTotal,
       hasCustomItems,
       status: 'Pending',

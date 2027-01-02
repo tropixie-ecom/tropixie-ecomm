@@ -422,7 +422,9 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                   {item.title} &times; {item.quantity}
                 </p>
                 <p className="text-zinc-500">
-                  {formatItemOptionsText(item) ? `${formatItemOptionsText(item)} • ` : ''}
+                  {formatItemOptionsText(item, ' • ', { currency })
+                    ? `${formatItemOptionsText(item, ' • ', { currency })} • `
+                    : ''}
                   {item.productType === 'customized'
                     ? 'Customized (Quote)'
                     : `${currency}${item.unitPrice} each`}
@@ -459,6 +461,15 @@ export default function AdminInquiries({ inquiries, shopName, currency = '₹', 
                 <span>
                   -{currency}
                   {inq.promoDiscountAmount}
+                </span>
+              </div>
+            ) : null}
+            {Number(inq.giftWrapTotal) > 0 ? (
+              <div className="flex justify-between text-[#4F6043] font-semibold">
+                <span>Gift Wrap Charges</span>
+                <span>
+                  +{currency}
+                  {inq.giftWrapTotal}
                 </span>
               </div>
             ) : null}

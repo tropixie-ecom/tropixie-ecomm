@@ -1,4 +1,4 @@
-import { Gift, Headphones, Save } from 'lucide-react';
+import { Gauge, Gift, Headphones, Plus, Save, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { apiRequest, optimizeImageUrl } from '../../services/api';
 
@@ -21,10 +21,13 @@ export default function AdminSettings({ settings, onReload }) {
     instagramUrl: '',
     youtubeUrl: '',
     announcementText: '',
+    announcementLines: [''],
+    announcementSpeed: '5',
     isAnnouncementActive: true,
     shopAddress: '',
     footerNote: '',
     memberDiscountPercent: '10',
+    giftWrapPrice: '50',
     currencySymbol: '₹',
     isHelpPopupActive: true,
     helpPopupDelayMinutes: '2',
@@ -50,6 +53,16 @@ export default function AdminSettings({ settings, onReload }) {
 
   useEffect(() => {
     if (settings) {
+      const hydratedLines =
+        Array.isArray(settings.announcementLines) && settings.announcementLines.length > 0
+          ? settings.announcementLines
+              .map((l) => String(l || '').trim())
+              .filter(Boolean)
+              .slice(0, 5)
+          : settings.announcementText
+          ? [String(settings.announcementText).trim()]
+          : [''];
+
       setForm({
         shopName: settings.shopName || '',
         whatsappNumber: settings.whatsappNumber || '',
@@ -57,10 +70,15 @@ export default function AdminSettings({ settings, onReload }) {
         instagramUrl: settings.instagramUrl || '',
         youtubeUrl: settings.youtubeUrl || '',
         announcementText: settings.announcementText || '',
+        announcementLines: hydratedLines.length > 0 ? hydratedLines : [''],
+        announcementSpeed: String(
+          Math.min(10, Math.max(1, Number(settings.announcementSpeed) || 5))
+        ),
         isAnnouncementActive: Boolean(settings.isAnnouncementActive),
         shopAddress: settings.shopAddress || '',
         footerNote: settings.footerNote || '',
         memberDiscountPercent: String(settings.memberDiscountPercent ?? 10),
+        giftWrapPrice: String(settings.giftWrapPrice ?? 50),
         currencySymbol: settings.currencySymbol || '₹',
         isHelpPopupActive:
           settings.isHelpPopupActive !== undefined
@@ -107,11 +125,32 @@ export default function AdminSettings({ settings, onReload }) {
       fd.append('contactEmail', form.contactEmail);
       fd.append('instagramUrl', form.instagramUrl);
       fd.append('youtubeUrl', form.youtubeUrl);
-      fd.append('announcementText', form.announcementText);
+      const seenLines = new Set();
+      const cleanedLines = [];
+      for (const rawLine of form.announcementLines || []) {
+        const clean = String(rawLine || '').trim();
+        if (!clean) continue;
+        const key = clean.toLowerCase();
+        if (seenLines.has(key)) continue;
+        seenLines.add(key);
+        cleanedLines.push(clean);
+        if (cleanedLines.length >= 5) break;
+      }
+
+      fd.append('announcementLines', JSON.stringify(cleanedLines));
+      fd.append('announcementText', cleanedLines[0] || '');
+      fd.append(
+        'announcementSpeed',
+        String(Math.min(10, Math.max(1, Math.round(Number(form.announcementSpeed) || 5))))
+      );
       fd.append('isAnnouncementActive', String(form.isAnnouncementActive));
       fd.append('shopAddress', form.shopAddress);
       fd.append('footerNote', form.footerNote);
       fd.append('memberDiscountPercent', String(Number(form.memberDiscountPercent) || 0));
+      fd.append(
+        'giftWrapPrice',
+        String(Math.max(0, Number(form.giftWrapPrice) || 0))
+      );
       fd.append('currencySymbol', form.currencySymbol);
 
       const parsedHelpMins =
@@ -226,6 +265,24 @@ export default function AdminSettings({ settings, onReload }) {
         </div>
 
         <div>
+          <label className="block text-xs font-semibold text-zinc-700 mb-1">
+            Gift Wrap Charge per Item ({form.currencySymbol || '₹'})
+          </label>
+          <input
+            type="number"
+            min="0"
+            max="50000"
+            step="1"
+            value={form.giftWrapPrice}
+            onChange={(e) => setForm({ ...form, giftWrapPrice: e.target.value })}
+            className="w-full px-3 py-2 text-sm border border-zinc-300 rounded-lg"
+          />
+          <p className="text-[11px] text-zinc-500 mt-1">
+            Extra amount added per wrapped unit when customers select gift wrap (set 0 for free).
+          </p>
+        </div>
+
+        <div>
           <label className="block text-xs font-semibold text-zinc-700 mb-1">Currency Symbol</label>
           <input
             type="text"
@@ -271,25 +328,170 @@ export default function AdminSettings({ settings, onReload }) {
         </div>
       </div>
 
-      {/* Golden Top Information Bar Settings */}
-      <div className="p-3.5 rounded-xl bg-[#FBEB59]/35 border border-[#FAE51E] space-y-2">
-        <label className="inline-flex items-center gap-2 text-xs font-bold text-[#392063] cursor-pointer">
-          <input
-            type="checkbox"
-            checked={form.isAnnouncementActive}
-            onChange={(e) => setForm({ ...form, isAnnouncementActive: e.target.checked })}
-            className="w-4 h-4 accent-[#A8358F]"
-          />
-          <span>Show Rolling Golden Announcement Bar Above Navbar</span>
-        </label>
+      {/* Top Announcement Marquee Bar Settings (Max 5 Lines + Speed) */}
+      <div className="p-4 rounded-xl bg-[#EFF3EB] border border-[#B5C2AA] space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#26331F] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.isAnnouncementActive}
+              onChange={(e) => setForm({ ...form, isAnnouncementActive: e.target.checked })}
+              className="w-4 h-4 accent-[#4F6043]"
+            />
+            <span>Show Announcement Marquee Bar Above Navbar</span>
+          </label>
+          <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#B5C2AA] text-[11px] font-bold text-[#4F6043]">
+            {(form.announcementLines || []).filter((l) => String(l || '').trim()).length} / 5 lines
+          </span>
+        </div>
 
-        <input
-          type="text"
-          value={form.announcementText}
-          onChange={(e) => setForm({ ...form, announcementText: e.target.value })}
-          placeholder="e.g. Festive Sale Live! Login with Email OTP for extra 10% OFF"
-          className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 rounded-lg"
-        />
+        {/* Up to 5 Unique Lines */}
+        <div className="space-y-2">
+          <p className="text-xs font-semibold text-[#3A4831]">
+            Announcement Lines (up to 5 unique lines — each renders inside a white-bordered pill; single lines are never repeated)
+          </p>
+
+          {(form.announcementLines || ['']).map((lineVal, idx) => {
+            const trimmed = String(lineVal || '').trim();
+            const isDuplicate =
+              trimmed.length > 0 &&
+              (form.announcementLines || []).findIndex(
+                (other) => String(other || '').trim().toLowerCase() === trimmed.toLowerCase()
+              ) !== idx;
+
+            return (
+              <div key={idx} className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="px-2.5 py-1.5 rounded-lg bg-[#4F6043] text-white text-[11px] font-extrabold shrink-0">
+                    Line {idx + 1}
+                  </span>
+                  <input
+                    type="text"
+                    maxLength={140}
+                    value={lineVal}
+                    onChange={(e) => {
+                      const next = [...(form.announcementLines || [''])];
+                      next[idx] = e.target.value;
+                      setForm({ ...form, announcementLines: next });
+                    }}
+                    placeholder={`Enter announcement line ${idx + 1}...`}
+                    className={`flex-1 px-3 py-2 text-sm bg-white border rounded-lg focus:outline-none ${
+                      isDuplicate
+                        ? 'border-amber-500 focus:border-amber-600'
+                        : 'border-zinc-300 focus:border-[#4F6043]'
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const current = form.announcementLines || [''];
+                      if (current.length <= 1) {
+                        setForm({ ...form, announcementLines: [''] });
+                      } else {
+                        setForm({
+                          ...form,
+                          announcementLines: current.filter((_, i) => i !== idx),
+                        });
+                      }
+                    }}
+                    title="Remove line"
+                    aria-label={`Remove line ${idx + 1}`}
+                    className="p-2 rounded-lg bg-white border border-zinc-300 text-zinc-500 hover:text-rose-600 hover:border-rose-300 shrink-0"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+                {isDuplicate ? (
+                  <p className="text-[11px] font-semibold text-amber-700 pl-14">
+                    Duplicate text — identical lines are not repeated in the marquee.
+                  </p>
+                ) : null}
+              </div>
+            );
+          })}
+
+          {(form.announcementLines || []).length < 5 ? (
+            <button
+              type="button"
+              onClick={() =>
+                setForm({
+                  ...form,
+                  announcementLines: [...(form.announcementLines || []), ''],
+                })
+              }
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white border border-[#4F6043] text-[#4F6043] hover:bg-[#4F6043] hover:text-white text-xs font-bold transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add Announcement Line ({(form.announcementLines || []).length}/5)</span>
+            </button>
+          ) : (
+            <p className="text-[11px] font-bold text-[#4F6043]">
+              Maximum of 5 announcement lines added.
+            </p>
+          )}
+        </div>
+
+        {/* Scroll Speed Control (1 = Slowest, 10 = Fastest) */}
+        <div className="pt-2 border-t border-[#C5D1BA] space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label
+              htmlFor="marquee-speed-range"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#26331F]"
+            >
+              <Gauge className="w-4 h-4 text-[#4F6043]" />
+              <span>
+                Marquee Scroll Speed: {Number(form.announcementSpeed) || 5} / 10 (
+                {(Number(form.announcementSpeed) || 5) <= 2
+                  ? 'Very Slow'
+                  : (Number(form.announcementSpeed) || 5) <= 4
+                  ? 'Slow'
+                  : (Number(form.announcementSpeed) || 5) <= 6
+                  ? 'Balanced'
+                  : (Number(form.announcementSpeed) || 5) <= 8
+                  ? 'Fast'
+                  : 'Rapid'}
+                )
+              </span>
+            </label>
+
+            <div className="flex items-center gap-1.5">
+              {[
+                { label: 'Slow', val: '2' },
+                { label: 'Balanced', val: '5' },
+                { label: 'Fast', val: '8' },
+                { label: 'Rapid', val: '10' },
+              ].map((preset) => (
+                <button
+                  key={preset.val}
+                  type="button"
+                  onClick={() => setForm({ ...form, announcementSpeed: preset.val })}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
+                    String(form.announcementSpeed) === preset.val
+                      ? 'bg-[#4F6043] text-white border-[#4F6043]'
+                      : 'bg-white text-[#26331F] border-[#B5C2AA] hover:border-[#4F6043]'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <span className="text-[11px] font-semibold text-zinc-500">Slower</span>
+            <input
+              id="marquee-speed-range"
+              type="range"
+              min="1"
+              max="10"
+              step="1"
+              value={Number(form.announcementSpeed) || 5}
+              onChange={(e) => setForm({ ...form, announcementSpeed: e.target.value })}
+              className="flex-1 accent-[#4F6043] cursor-pointer"
+            />
+            <span className="text-[11px] font-semibold text-zinc-500">Faster</span>
+          </div>
+        </div>
       </div>
 
       {/* Dual Independent Popup Settings (Support + Offer can both be active together) */}

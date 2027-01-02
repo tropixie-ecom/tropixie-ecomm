@@ -241,6 +241,13 @@ export async function sendOrderStatusEmail({
         item.size ? `Size: ${escapeHtml(item.size)}` : '',
         item.material ? `Material: ${escapeHtml(item.material)}` : '',
         item.color ? `Color: ${escapeHtml(item.color)}` : '',
+        item.giftWrap
+          ? `Gift Wrap${
+              Number(item.giftWrapFee) > 0
+                ? ` (+${escapeHtml(currency)}${Number(item.giftWrapFee)})`
+                : ''
+            }`
+          : '',
       ].filter(Boolean);
       const sizeText = optionParts.length
         ? `<div style="font-size:11px;color:#71717a;">${optionParts.join(' &bull; ')}</div>`
@@ -325,6 +332,16 @@ export async function sendOrderStatusEmail({
             </tr>`
           : ''
       }
+      ${
+        Number(inquiry.giftWrapTotal) > 0
+          ? `<tr>
+              <td style="padding:4px 0;color:#4F6043;font-weight:600;">Gift Wrap Charges</td>
+              <td align="right" style="padding:4px 0;color:#4F6043;font-weight:600;">+${escapeHtml(
+                currency
+              )}${Number(inquiry.giftWrapTotal)}</td>
+            </tr>`
+          : ''
+      }
       <tr>
         <td style="padding:10px 0 4px;border-top:2px solid #392063;font-size:15px;font-weight:800;color:#392063;">Grand Total</td>
         <td align="right" style="padding:10px 0 4px;border-top:2px solid #392063;font-size:16px;font-weight:800;color:#F16526;">${escapeHtml(
@@ -372,6 +389,9 @@ export async function sendOrderStatusEmail({
         it.size ? `Size: ${it.size}` : '',
         it.material ? `Material: ${it.material}` : '',
         it.color ? `Color: ${it.color}` : '',
+        it.giftWrap
+          ? `Gift Wrap${Number(it.giftWrapFee) > 0 ? ` (+${currency}${Number(it.giftWrapFee)})` : ''}`
+          : '',
       ].filter(Boolean);
       const optSuffix = opts.length ? ` (${opts.join(', ')})` : '';
       return `- ${it.title}${optSuffix} x${it.quantity} (${
@@ -380,6 +400,11 @@ export async function sendOrderStatusEmail({
     })
     .join('\n');
 
+  const plainGiftWrap =
+    Number(inquiry.giftWrapTotal) > 0
+      ? `\nGift Wrap Charges: +${currency}${Number(inquiry.giftWrapTotal)}`
+      : '';
+
   const transporter = createTransporter();
   const from = process.env.SMTP_FROM || process.env.SMTP_USER;
 
@@ -387,7 +412,7 @@ export async function sendOrderStatusEmail({
     from: `"${shopName}" <${from}>`,
     to,
     subject: cfg.subject,
-    text: `${cfg.title}\n\n${cfg.subtitle}\n\nItems:\n${plainItems}\n\nGrand Total: ${currency}${inquiry.finalTotal}\nInvoice: ${invoiceLink}`,
+    text: `${cfg.title}\n\n${cfg.subtitle}\n\nItems:\n${plainItems}${plainGiftWrap}\n\nGrand Total: ${currency}${inquiry.finalTotal}\nInvoice: ${invoiceLink}`,
     html: renderEmailShell({
       shopName,
       badgeText: cfg.badgeText,

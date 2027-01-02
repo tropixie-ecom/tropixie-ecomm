@@ -81,17 +81,24 @@ export function getEffectiveUnitPrice(product) {
   return base;
 }
 
-export function formatItemOptions(item) {
+export function formatItemOptions(item, { includeGiftWrap = true, currency = '' } = {}) {
   if (!item) return [];
   const parts = [];
   if (item.size) parts.push(`Size: ${item.size}`);
   if (item.material) parts.push(`Material: ${item.material}`);
   if (item.color) parts.push(`Color: ${item.color}`);
+  if (includeGiftWrap && item.giftWrap) {
+    parts.push(
+      Number(item.giftWrapFee) > 0
+        ? `Gift Wrap (+${currency}${item.giftWrapFee})`
+        : 'Gift Wrap'
+    );
+  }
   return parts;
 }
 
-export function formatItemOptionsText(item, separator = ' • ') {
-  return formatItemOptions(item).join(separator);
+export function formatItemOptionsText(item, separator = ' • ', options = {}) {
+  return formatItemOptions(item, options).join(separator);
 }
 
 /**
@@ -114,7 +121,7 @@ export function buildWhatsAppInvoiceUrl(whatsappNumber, { shopName, currency = '
     '*Items:*',
     ...inquiry.items.map((item, idx) => {
       const codePrefix = item.itemCode ? `[ID: ${item.itemCode}] ` : '';
-      const opts = formatItemOptions(item);
+      const opts = formatItemOptions(item, { currency });
       const optsText = opts.length > 0 ? ` (${opts.join(', ')})` : '';
       if (item.productType === 'customized') {
         return `${idx + 1}. ${codePrefix}${item.title}${optsText} x${item.quantity} — Custom Quote`;
@@ -135,6 +142,10 @@ export function buildWhatsAppInvoiceUrl(whatsappNumber, { shopName, currency = '
     lines.push(
       `Promo Code (${inquiry.promoCode}): -${currency}${inquiry.promoDiscountAmount}`
     );
+  }
+
+  if (Number(inquiry.giftWrapTotal) > 0) {
+    lines.push(`Gift Wrap Charges: +${currency}${inquiry.giftWrapTotal}`);
   }
 
   lines.push(`*GRAND TOTAL: ${currency}${inquiry.finalTotal || 0}*`);

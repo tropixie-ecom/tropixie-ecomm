@@ -62,6 +62,15 @@ const inquiryItemSchema = new mongoose.Schema(
       default: 1,
       min: 1,
     },
+    giftWrap: {
+      type: Boolean,
+      default: false,
+    },
+    giftWrapFee: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
   },
   { _id: false }
 );
@@ -138,6 +147,11 @@ const inquirySchema = new mongoose.Schema(
     promoDiscountAmount: {
       type: Number,
       default: 0,
+    },
+    giftWrapTotal: {
+      type: Number,
+      default: 0,
+      min: 0,
     },
     finalTotal: {
       type: Number,

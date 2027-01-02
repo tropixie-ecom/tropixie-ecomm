@@ -33,7 +33,7 @@ body {
   scrollbar-width: none;
 }
 
-/* Smooth repeating horizontal ticker for top golden announcement bar */
+/* Smooth repeating horizontal ticker for top announcement bar */
 @keyframes tropixie-marquee {
   0% {
     transform: translate3d(0, 0, 0);
@@ -43,11 +43,20 @@ body {
   }
 }
 
+.tropixie-marquee-wrap {
+  container-type: inline-size;
+}
+
 .tropixie-marquee-track {
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: tropixie-marquee 26s linear infinite;
+  animation: tropixie-marquee 31s linear infinite;
+}
+
+.tropixie-marquee-half {
+  min-width: 100vw;
+  min-width: 100cqw;
 }
 
 .tropixie-marquee-wrap:hover .tropixie-marquee-track {

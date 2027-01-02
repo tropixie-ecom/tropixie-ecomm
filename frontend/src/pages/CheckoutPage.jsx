@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   FileText,
+  Gift,
   MapPin,
   MessageCircle,
   Minus,
@@ -40,6 +41,7 @@ export default function CheckoutPage() {
     totalCount: cartTotalCount,
     buyNowItem,
     updateQuantity,
+    toggleCartItemGiftWrap,
     removeFromCart,
     clearCart,
     updateBuyNowQuantity,
@@ -185,9 +187,19 @@ export default function CheckoutPage() {
   }, [subtotal, appliedPromo?.code]);
 
   const totalItemQty = activeItems.reduce((sum, item) => sum + item.quantity, 0);
+  const giftWrapUnitFee = Math.max(0, Number(settings?.giftWrapPrice ?? 50) || 0);
+  const giftWrapTotal = useMemo(
+    () =>
+      activeItems.reduce(
+        (sum, item) => sum + (item.giftWrap ? Math.round(giftWrapUnitFee * item.quantity) : 0),
+        0
+      ),
+    [activeItems, giftWrapUnitFee]
+  );
   const memberDiscountAmount = Math.round((subtotal * memberPct) / 100);
   const promoDiscountAmount = appliedPromo ? Number(appliedPromo.discountAmount) || 0 : 0;
-  const finalTotal = Math.max(0, subtotal - memberDiscountAmount - promoDiscountAmount);
+  const finalTotal =
+    Math.max(0, subtotal - memberDiscountAmount - promoDiscountAmount) + giftWrapTotal;
   const hasCustomItems = activeItems.some((i) => i.productType === 'customized');
 
   async function handleApplyPromo(e) {
@@ -235,7 +247,8 @@ export default function CheckoutPage() {
           },
           activeDirectItem.size,
           activeDirectItem.material,
-          activeDirectItem.color
+          activeDirectItem.color,
+          Boolean(activeDirectItem.giftWrap)
         );
       }
     }
@@ -372,7 +385,7 @@ export default function CheckoutPage() {
 
             <div className="border-t border-b border-zinc-200 py-3 space-y-2">
               {generatedInvoice.items.map((it, idx) => {
-                const optsText = formatItemOptionsText(it);
+                const optsText = formatItemOptionsText(it, ' • ', { currency });
                 return (
                   <div key={idx} className="flex justify-between gap-3 text-xs sm:text-sm">
                     <div className="min-w-0">
@@ -413,6 +426,17 @@ export default function CheckoutPage() {
                   <span>
                     -{currency}
                     {generatedInvoice.promoDiscountAmount}
+                  </span>
+                </div>
+              ) : null}
+              {Number(generatedInvoice.giftWrapTotal) > 0 ? (
+                <div className="flex justify-between text-[#4F6043] font-semibold">
+                  <span className="inline-flex items-center gap-1">
+                    <Gift className="w-3.5 h-3.5" /> Gift Wrap Charges
+                  </span>
+                  <span>
+                    +{currency}
+                    {generatedInvoice.giftWrapTotal}
                   </span>
                 </div>
               ) : null}
@@ -687,7 +711,9 @@ export default function CheckoutPage() {
                       (materialOptions.length > 0 ||
                         colorOptions.length > 0 ||
                         sizeOptions.length > 0);
-                    const optsText = formatItemOptionsText(item);
+                    const optsText = formatItemOptionsText(item, ' • ', {
+                      includeGiftWrap: false,
+                    });
 
                     return (
                       <div
@@ -779,6 +805,44 @@ export default function CheckoutPage() {
                             </div>
                           </div>
                         </div>
+
+                        {/* Per-Product Gift Wrap Toggle */}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            isBuyNowMode
+                              ? updateBuyNowOptions({ giftWrap: !item.giftWrap })
+                              : toggleCartItemGiftWrap(key)
+                          }
+                          aria-pressed={Boolean(item.giftWrap)}
+                          className={`w-full px-3 py-2 rounded-lg border text-xs font-bold flex items-center justify-between gap-2 transition-colors ${
+                            item.giftWrap
+                              ? 'bg-[#EAF0E5] border-[#4F6043] text-[#26331F]'
+                              : 'bg-white border-zinc-200 text-zinc-700 hover:border-[#4F6043]'
+                          }`}
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <Gift
+                              className={`w-4 h-4 ${
+                                item.giftWrap ? 'text-[#4F6043]' : 'text-zinc-400'
+                              }`}
+                            />
+                            <span>
+                              {item.giftWrap ? 'Gift Wrap Added' : 'Add Gift Wrap for This Item'}
+                            </span>
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
+                              item.giftWrap
+                                ? 'bg-[#4F6043] text-white'
+                                : 'bg-[#EFF3EB] text-[#4F6043]'
+                            }`}
+                          >
+                            {giftWrapUnitFee > 0
+                              ? `+${currency}${Math.round(giftWrapUnitFee * item.quantity)}`
+                              : 'Free'}
+                          </span>
+                        </button>
 
                         {/* Direct Buy Now Customization Options (only shown when configured by owner) */}
                         {hasBuyNowOptions ? (
@@ -985,6 +1049,18 @@ export default function CheckoutPage() {
                       <span>
                         -{currency}
                         {promoDiscountAmount}
+                      </span>
+                    </div>
+                  ) : null}
+
+                  {giftWrapTotal > 0 ? (
+                    <div className="flex justify-between text-[#4F6043] font-semibold">
+                      <span className="inline-flex items-center gap-1">
+                        <Gift className="w-3.5 h-3.5" /> Gift Wrap Charges
+                      </span>
+                      <span>
+                        +{currency}
+                        {giftWrapTotal}
                       </span>
                     </div>
                   ) : null}

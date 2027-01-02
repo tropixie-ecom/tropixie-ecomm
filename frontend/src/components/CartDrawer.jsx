@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  Gift,
   Minus,
   Plus,
   ShoppingBag,
@@ -21,6 +22,7 @@ export default function CartDrawer({ settings }) {
     isCartOpen,
     setIsCartOpen,
     updateQuantity,
+    toggleCartItemGiftWrap,
     removeFromCart,
     clearCart,
   } = useCart();
@@ -76,14 +78,20 @@ export default function CartDrawer({ settings }) {
 
   const currency = settings?.currencySymbol || '₹';
   const memberPct = isLoggedIn ? Number(settings?.memberDiscountPercent ?? 10) : 0;
+  const giftWrapUnitFee = Math.max(0, Number(settings?.giftWrapPrice ?? 50) || 0);
 
   const subtotal = items.reduce((sum, item) => {
     if (item.productType === 'customized') return sum;
     return sum + (Number(item.unitPrice) || 0) * item.quantity;
   }, 0);
 
+  const giftWrapTotal = items.reduce(
+    (sum, item) => sum + (item.giftWrap ? Math.round(giftWrapUnitFee * item.quantity) : 0),
+    0
+  );
+
   const memberDiscountAmount = Math.round((subtotal * memberPct) / 100);
-  const estimatedTotal = Math.max(0, subtotal - memberDiscountAmount);
+  const estimatedTotal = Math.max(0, subtotal - memberDiscountAmount) + giftWrapTotal;
   const hasCustomItems = items.some((i) => i.productType === 'customized');
 
   function handleProceedToCheckout() {
@@ -165,8 +173,10 @@ export default function CartDrawer({ settings }) {
                       <p className="text-sm font-semibold text-zinc-900 truncate">
                         {item.title}
                       </p>
-                      {formatItemOptionsText(item) ? (
-                        <p className="text-xs text-zinc-500">{formatItemOptionsText(item)}</p>
+                      {formatItemOptionsText(item, ' • ', { includeGiftWrap: false }) ? (
+                        <p className="text-xs text-zinc-500">
+                          {formatItemOptionsText(item, ' • ', { includeGiftWrap: false })}
+                        </p>
                       ) : null}
                       <p className="text-xs font-bold text-zinc-900 mt-0.5">
                         {isCustom
@@ -206,6 +216,31 @@ export default function CartDrawer({ settings }) {
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={() => toggleCartItemGiftWrap(key)}
+                        aria-pressed={Boolean(item.giftWrap)}
+                        className={`mt-2 w-full px-2.5 py-1.5 rounded-lg border text-[11px] font-bold flex items-center justify-between gap-2 transition-colors ${
+                          item.giftWrap
+                            ? 'bg-[#EAF0E5] border-[#4F6043] text-[#26331F]'
+                            : 'bg-white border-zinc-200 text-zinc-600 hover:border-[#4F6043]/60'
+                        }`}
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <Gift
+                            className={`w-3.5 h-3.5 ${
+                              item.giftWrap ? 'text-[#4F6043]' : 'text-zinc-400'
+                            }`}
+                          />
+                          <span>{item.giftWrap ? 'Gift Wrap Added' : 'Add Gift Wrap'}</span>
+                        </span>
+                        <span className={item.giftWrap ? 'text-[#4F6043]' : 'text-zinc-500'}>
+                          {giftWrapUnitFee > 0
+                            ? `+${currency}${Math.round(giftWrapUnitFee * item.quantity)}`
+                            : 'Free'}
+                        </span>
+                      </button>
                     </div>
                   </div>
                 );
@@ -247,6 +282,18 @@ export default function CartDrawer({ settings }) {
                   </span>
                   <span className="font-bold text-[#A8358F] underline shrink-0">Login</span>
                 </button>
+              ) : null}
+
+              {giftWrapTotal > 0 ? (
+                <div className="flex justify-between text-[#4F6043] font-semibold">
+                  <span className="inline-flex items-center gap-1">
+                    <Gift className="w-3.5 h-3.5" /> Gift Wrap Charges
+                  </span>
+                  <span>
+                    +{currency}
+                    {giftWrapTotal}
+                  </span>
+                </div>
               ) : null}
 
               <div className="flex justify-between text-sm font-extrabold text-[#392063] pt-1.5 border-t border-zinc-100">
