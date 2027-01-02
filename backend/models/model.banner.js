@@ -20,6 +20,14 @@ const bannerSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    mobileImageUrl: {
+      type: String,
+      default: '',
+    },
+    mobileImagePublicId: {
+      type: String,
+      default: '',
+    },
     linkUrl: {
       type: String,
       trim: true,

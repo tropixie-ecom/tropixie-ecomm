@@ -64,7 +64,7 @@ export default function BannerCarousel({ banners }) {
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative w-full aspect-[16/10] sm:aspect-[16/7] lg:aspect-[21/8] min-h-[220px] sm:min-h-[340px] lg:min-h-[480px] xl:min-h-[540px] bg-zinc-100 overflow-hidden border-b border-zinc-200"
+        className="relative w-full aspect-[4/5] max-h-[calc(100svh-17rem)] md:max-h-none md:aspect-[16/7] lg:aspect-[21/8] md:min-h-[340px] lg:min-h-[480px] xl:min-h-[540px] bg-zinc-100 overflow-hidden border-b border-zinc-200"
       >
         <div
           style={{ transform: `translate3d(-${trackIndex * 100}%, 0, 0)` }}
@@ -75,12 +75,20 @@ export default function BannerCarousel({ banners }) {
           {slides.map((banner, idx) => {
             const isExternal = banner.linkUrl && /^https?:\/\//i.test(banner.linkUrl);
             const imgEl = (
-              <img
-                src={optimizeImageUrl(banner.imageUrl, 1600)}
-                alt={banner.title || `Promotional banner ${idx + 1}`}
-                className="w-full h-full object-cover"
-                decoding="async"
-              />
+              <picture className="block w-full h-full">
+                {banner.mobileImageUrl ? (
+                  <source
+                    media="(max-width: 767px)"
+                    srcSet={optimizeImageUrl(banner.mobileImageUrl, 1200)}
+                  />
+                ) : null}
+                <img
+                  src={optimizeImageUrl(banner.imageUrl || banner.mobileImageUrl, 1600)}
+                  alt={banner.title || `Promotional banner ${idx + 1}`}
+                  className="w-full h-full object-cover"
+                  decoding="async"
+                />
+              </picture>
             );
 
             return (

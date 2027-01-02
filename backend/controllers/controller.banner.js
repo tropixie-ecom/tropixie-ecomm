@@ -1,6 +1,30 @@
 import { Banner } from '../models/model.banner.js';
-import { deleteFromCloudinary } from '../config/config.cloudinary.js';
-import { resolveImageInput } from '../utils/util.image.js';
+import {
+  deleteFromCloudinary,
+  uploadBufferToCloudinary,
+} from '../config/config.cloudinary.js';
+
+async function resolveBannerMedia(fileObj, directUrl, existingPublicId = '') {
+  if (fileObj && fileObj.buffer) {
+    const uploaded = await uploadBufferToCloudinary(fileObj.buffer, 'tropixie/banners');
+    if (existingPublicId) {
+      await deleteFromCloudinary(existingPublicId);
+    }
+    return {
+      url: uploaded.url,
+      publicId: uploaded.publicId,
+    };
+  }
+
+  if (directUrl && typeof directUrl === 'string' && directUrl.trim()) {
+    return {
+      url: directUrl.trim(),
+      publicId: '',
+    };
+  }
+
+  return null;
+}
 
 export async function getBanners(req, res, next) {
   try {
@@ -14,9 +38,16 @@ export async function getBanners(req, res, next) {
 
 export async function createBanner(req, res, next) {
   try {
-    const image = await resolveImageInput(req, 'tropixie/banners');
-    if (!image) {
-      return res.status(400).json({ message: 'Banner image is required.' });
+    const desktopFile = req.files?.image?.[0] || req.file || null;
+    const mobileFile = req.files?.mobileImage?.[0] || null;
+
+    const desktopMedia = await resolveBannerMedia(desktopFile, req.body.imageUrl);
+    const mobileMedia = await resolveBannerMedia(mobileFile, req.body.mobileImageUrl);
+
+    if (!desktopMedia && !mobileMedia) {
+      return res
+        .status(400)
+        .json({ message: 'At least one banner image (PC or Mobile) is required.' });
     }
 
     const { title, subtitle, linkUrl, promoBadge, placement, order, isActive } = req.body;
@@ -32,8 +63,10 @@ export async function createBanner(req, res, next) {
       placement: validPlacement,
       order: Number(order) || 0,
       isActive: isActive !== undefined ? isActive === 'true' || isActive === true : true,
-      imageUrl: image.url,
-      imagePublicId: image.publicId,
+      imageUrl: desktopMedia?.url || mobileMedia?.url || '',
+      imagePublicId: desktopMedia?.publicId || '',
+      mobileImageUrl: mobileMedia?.url || '',
+      mobileImagePublicId: mobileMedia?.publicId || '',
     });
 
     res.status(201).json(banner);
@@ -60,10 +93,35 @@ export async function updateBanner(req, res, next) {
     if (order !== undefined) banner.order = Number(order) || 0;
     if (isActive !== undefined) banner.isActive = isActive === 'true' || isActive === true;
 
-    const image = await resolveImageInput(req, 'tropixie/banners', banner.imagePublicId);
-    if (image) {
-      banner.imageUrl = image.url;
-      banner.imagePublicId = image.publicId;
+    const desktopFile = req.files?.image?.[0] || req.file || null;
+    const mobileFile = req.files?.mobileImage?.[0] || null;
+
+    const desktopMedia = await resolveBannerMedia(
+      desktopFile,
+      req.body.imageUrl,
+      banner.imagePublicId
+    );
+    if (desktopMedia) {
+      banner.imageUrl = desktopMedia.url;
+      banner.imagePublicId = desktopMedia.publicId;
+    }
+
+    if (req.body.clearMobileImage === 'true') {
+      if (banner.mobileImagePublicId) {
+        await deleteFromCloudinary(banner.mobileImagePublicId);
+      }
+      banner.mobileImageUrl = '';
+      banner.mobileImagePublicId = '';
+    } else {
+      const mobileMedia = await resolveBannerMedia(
+        mobileFile,
+        req.body.mobileImageUrl,
+        banner.mobileImagePublicId
+      );
+      if (mobileMedia) {
+        banner.mobileImageUrl = mobileMedia.url;
+        banner.mobileImagePublicId = mobileMedia.publicId;
+      }
     }
 
     await banner.save();
@@ -82,6 +140,9 @@ export async function deleteBanner(req, res, next) {
 
     if (banner.imagePublicId) {
       await deleteFromCloudinary(banner.imagePublicId);
+    }
+    if (banner.mobileImagePublicId) {
+      await deleteFromCloudinary(banner.mobileImagePublicId);
     }
 
     await banner.deleteOne();

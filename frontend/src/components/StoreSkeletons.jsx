@@ -1,7 +1,7 @@
 export function BannerSkeleton() {
   return (
-    <section className="w-full pt-2.5 sm:pt-3.5 bg-[#F4F6F1]">
-      <div className="w-full aspect-[16/10] sm:aspect-[16/7] lg:aspect-[21/8] min-h-[220px] sm:min-h-[340px] lg:min-h-[480px] xl:min-h-[540px] bg-zinc-200 border-b border-zinc-200 animate-pulse" />
+    <section className="w-full bg-[#F4F6F1]">
+      <div className="w-full aspect-[4/5] max-h-[calc(100svh-17rem)] md:max-h-none md:aspect-[16/7] lg:aspect-[21/8] md:min-h-[340px] lg:min-h-[480px] xl:min-h-[540px] bg-zinc-200 border-b border-zinc-200 animate-pulse" />
     </section>
   );
 }

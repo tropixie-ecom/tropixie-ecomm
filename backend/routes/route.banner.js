@@ -10,9 +10,14 @@ import { uploadImage } from '../middleware/middleware.upload.js';
 
 const router = Router();
 
+const uploadBannerFields = uploadImage.fields([
+  { name: 'image', maxCount: 1 },
+  { name: 'mobileImage', maxCount: 1 },
+]);
+
 router.get('/', getBanners);
-router.post('/', requireAdmin, uploadImage.single('image'), createBanner);
-router.put('/:id', requireAdmin, uploadImage.single('image'), updateBanner);
+router.post('/', requireAdmin, uploadBannerFields, createBanner);
+router.put('/:id', requireAdmin, uploadBannerFields, updateBanner);
 router.delete('/:id', requireAdmin, deleteBanner);
 
 export default router;

@@ -173,7 +173,7 @@ export default function HomePage() {
             <BannerCarousel banners={heroBanners} />
 
             {/* Wide Sunny-Yellow CTA Pill between Hero Banner & Shop by Category */}
-            <div className="w-full bg-[#F4F6F1] pt-5 sm:pt-6 pb-1 px-3 sm:px-6 lg:px-10">
+            <div className="w-full bg-[#F4F6F1] pt-3.5 pb-4 sm:pt-6 sm:pb-1 px-3 sm:px-6 lg:px-10">
               <Link
                 to="/customize"
                 className="group flex items-center justify-center gap-2.5 sm:gap-4 w-full max-w-3xl mx-auto min-h-[52px] sm:min-h-[60px] px-5 sm:px-8 py-3 rounded-full bg-[#FFD000] hover:bg-[#FFC400] text-[#1A1412] text-base sm:text-xl lg:text-2xl font-extrabold tracking-tight shadow-[0_6px_18px_rgba(245,180,0,0.28)] hover:shadow-[0_10px_24px_rgba(245,180,0,0.4)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
