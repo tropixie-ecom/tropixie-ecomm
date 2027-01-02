@@ -557,7 +557,7 @@ export default function Navbar({
                   </Link>
 
                   <Link
-                    to="/shop?customized=true"
+                    to="/customize"
                     onClick={() => setMenuOpen(false)}
                     className="flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-[#3B2115] hover:bg-[#FAF4EC]"
                   >

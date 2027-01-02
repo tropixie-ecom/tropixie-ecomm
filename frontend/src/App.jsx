@@ -22,6 +22,8 @@ export default function App() {
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/shop" element={<CategoryPage />} />
+              <Route path="/customize" element={<CategoryPage customizedMode />} />
+              <Route path="/customized" element={<CategoryPage customizedMode />} />
               <Route path="/category/:slug" element={<CategoryPage />} />
               <Route path="/product/:id" element={<ProductDetailPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />

@@ -139,8 +139,9 @@ export default function MobileBottomNav() {
 
   const isCustomizeActive =
     !activeSheet &&
-    location.pathname === '/shop' &&
-    location.search.includes('customized=true');
+    (location.pathname === '/customize' ||
+      location.pathname === '/customized' ||
+      (location.pathname === '/shop' && location.search.includes('customized=true')));
   const isSearchActive =
     activeSheet === 'search' || (location.pathname === '/shop' && location.search.includes('q='));
   const isCategoryActive =
@@ -196,7 +197,7 @@ export default function MobileBottomNav() {
     if (id === 'customize') {
       setActiveSheet(null);
       setIsCartOpen(false);
-      navigate('/shop?customized=true');
+      navigate('/customize');
       return;
     }
 

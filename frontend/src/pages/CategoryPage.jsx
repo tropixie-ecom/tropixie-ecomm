@@ -43,7 +43,28 @@ function buildPricePresets(maxPrice, currency) {
   ];
 }
 
-export default function CategoryPage() {
+const CUSTOM_STEPS = [
+  {
+    step: '1',
+    emoji: '🪄',
+    title: 'Choose Your Miniature',
+    description: 'Pick the custom miniature style, theme, or gift design that fits your moment.',
+  },
+  {
+    step: '2',
+    emoji: '📸',
+    title: 'Share Photos & Details',
+    description: 'Tap Customize Now, pick options, and send your reference photos on WhatsApp.',
+  },
+  {
+    step: '3',
+    emoji: '🎁',
+    title: 'We Craft & Deliver',
+    description: 'Our artists sculpt, paint, and pack your miniature gift safely to your door.',
+  },
+];
+
+export default function CategoryPage({ customizedMode = false }) {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -52,7 +73,7 @@ export default function CategoryPage() {
   const initialTrending = searchParams.get('trending') === 'true';
   const initialBestSeller = searchParams.get('bestSeller') === 'true';
   const initialFeatured = searchParams.get('featured') === 'true';
-  const initialCustomized = searchParams.get('customized') === 'true';
+  const initialCustomized = customizedMode || searchParams.get('customized') === 'true';
 
   const cached = useMemo(() => getStorefrontCache()?.data || null, []);
 
@@ -68,7 +89,7 @@ export default function CategoryPage() {
   useEffect(() => {
     setSearchQuery(searchParams.get('q') || '');
     setCurrentPage(1);
-  }, [searchParams, slug]);
+  }, [searchParams, slug, customizedMode]);
 
   useEffect(() => {
     let active = true;
@@ -92,7 +113,7 @@ export default function CategoryPage() {
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, customizedMode]);
 
   const activeCategory = useMemo(() => {
     if (!slug) return null;
@@ -119,7 +140,7 @@ export default function CategoryPage() {
   useEffect(() => {
     setSelectedPreset('all');
     setCurrentPage(1);
-  }, [slug]);
+  }, [slug, customizedMode]);
 
   const activePresetObj = useMemo(
     () => pricePresets.find((p) => p.id === selectedPreset) || null,
@@ -180,7 +201,7 @@ export default function CategoryPage() {
     : searchQuery
     ? `Results for "${searchQuery}"`
     : initialCustomized
-    ? 'Customize Gifts'
+    ? 'Custom Miniatures'
     : initialTrending
     ? 'Trending Gifts'
     : initialBestSeller
@@ -253,6 +274,64 @@ export default function CategoryPage() {
           </p>
         </div>
 
+        {/* 3-Step "How It Works" Showcase above products on /customize */}
+        {initialCustomized ? (
+          <section className="max-w-5xl mx-auto rounded-3xl bg-gradient-to-b from-[#FAF1E4] to-[#FAF5EC] border-2 border-[#DECBB3] px-4 sm:px-7 py-7 sm:py-9 shadow-[0_10px_28px_rgba(92,44,22,0.08)]">
+            <div className="text-center space-y-2 mb-8 sm:mb-10">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#5C2C16] text-[#FFE066] text-[11px] sm:text-xs font-extrabold uppercase tracking-wider shadow-xs">
+                <span aria-hidden="true">✨</span>
+                <span>Custom Orders Made Easy</span>
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#3B2115] tracking-tight">
+                How It Works
+              </h2>
+              <div className="w-16 h-1.5 bg-gradient-to-r from-[#D4A373] via-[#9D7555] to-[#5C2C16] mx-auto rounded-full" />
+              <p className="text-xs sm:text-sm font-semibold text-[#5A4438]">
+                Three easy steps from your idea to a handcrafted miniature gift 🎨
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-7 md:gap-5 pt-3">
+              {CUSTOM_STEPS.map((item) => (
+                <div
+                  key={item.step}
+                  className="relative rounded-[18px] tropixie-card-frame"
+                >
+                  <div className="h-full w-full bg-white rounded-[16px] pt-9 pb-6 px-5 text-center border border-dashed border-[#DFC7AB] flex flex-col items-center">
+                    <span className="absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-12 rounded-full bg-gradient-to-b from-[#FFDF4F] via-[#FFC524] to-[#FFAE19] border-[3px] border-[#FAF1E4] ring-2 ring-[#5C2C16] text-[#3B2115] font-extrabold text-lg flex items-center justify-center shadow-md">
+                      {item.step}
+                    </span>
+                    <span className="text-2xl mb-1.5 leading-none" aria-hidden="true">
+                      {item.emoji}
+                    </span>
+                    <h3 className="text-base sm:text-lg font-extrabold text-[#3B2115]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs sm:text-sm text-[#5A4438] leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="text-center pt-7">
+              <button
+                type="button"
+                onClick={() => {
+                  document
+                    .getElementById('custom-gifts-grid')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-[#FFDF4F] via-[#FFC524] to-[#FFAE19] text-[#3B2115] text-xs sm:text-sm font-extrabold border-2 border-[#5C2C16] shadow-[0_5px_0_#5C2C16,0_10px_22px_rgba(92,44,22,0.2)] hover:shadow-[0_2px_0_#5C2C16,0_12px_24px_rgba(245,158,11,0.35)] hover:translate-y-[3px] active:translate-y-[4px] transition-all duration-150"
+              >
+                <span aria-hidden="true">✨</span>
+                <span>Start Your Design &darr;</span>
+              </button>
+            </div>
+          </section>
+        ) : null}
+
         {/* Minimal Clean Price Filter Pills */}
         {maxStorePrice > 0 && !initialCustomized ? (
           <div className="flex flex-wrap items-center justify-center gap-2">
@@ -277,7 +356,8 @@ export default function CategoryPage() {
         ) : null}
 
         {/* Clean Gift Grid */}
-        {loading ? (
+        <div id="custom-gifts-grid" className="scroll-mt-24">
+          {loading ? (
           <ProductGridSkeleton count={8} />
         ) : displayedProducts.length === 0 ? (
           <div className="max-w-md mx-auto bg-white border border-[#E3D7C8] rounded-3xl p-8 text-center space-y-3 shadow-[0_2px_10px_rgba(62,32,21,0.06)]">
@@ -364,6 +444,7 @@ export default function CategoryPage() {
             ) : null}
           </>
         )}
+        </div>
       </main>
 
       <Footer settings={settings} categories={categories} />

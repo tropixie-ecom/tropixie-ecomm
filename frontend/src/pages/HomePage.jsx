@@ -1,4 +1,4 @@
-import { ShoppingCart } from 'lucide-react';
+import { ArrowRight, ShoppingCart } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AnnouncementMarquee from '../components/AnnouncementMarquee';
@@ -174,6 +174,33 @@ export default function HomePage() {
             {/* 1. Hero Advertise Banner + Rolling Announcement Strip Underneath */}
             <BannerCarousel banners={heroBanners} />
             <AnnouncementMarquee settings={settings} />
+
+            {/* Wide Sunny-Yellow CTA Pill between Hero Banner & Shop by Category */}
+            <div className="w-full bg-[#FAF8F4] pt-5 sm:pt-6 pb-1 px-3 sm:px-6 lg:px-10">
+              <Link
+                to="/customize"
+                className="group flex items-center justify-center gap-2.5 sm:gap-4 w-full max-w-3xl mx-auto min-h-[52px] sm:min-h-[60px] px-5 sm:px-8 py-3 rounded-full bg-[#FFD000] hover:bg-[#FFC400] text-[#1A1412] text-base sm:text-xl lg:text-2xl font-extrabold tracking-tight shadow-[0_6px_18px_rgba(245,180,0,0.28)] hover:shadow-[0_10px_24px_rgba(245,180,0,0.4)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
+              >
+                <svg
+                  viewBox="0 0 28 28"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 transition-transform duration-200 group-hover:-rotate-6"
+                >
+                  <path d="M5 23 L17.5 10.5 L15.5 8.5 L3 21 Z" />
+                  <path d="M13 11 L15 13" />
+                  <path d="M21 4 V9 M18.5 6.5 H23.5" />
+                  <path d="M13.5 3.5 V6 M12.25 4.75 H14.75" />
+                  <path d="M23.5 13 V15.5 M22.25 14.25 H24.75" />
+                </svg>
+                <span>Create Custom Miniature</span>
+                <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.75] shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
+              </Link>
+            </div>
 
             {/* 2. Shop by Category (6 categories: 3x2 mobile, 6x1 desktop) */}
             <CategoryFilter categories={categories} products={products} />
