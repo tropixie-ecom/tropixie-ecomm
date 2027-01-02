@@ -9,14 +9,14 @@ export default function TrendingSection({
   subtitle = '',
   action = null,
   limit = 4,
-  mobileLimit = 2,
+  mobileLimit = 6,
   moreLink = '',
   moreLabel = 'View All Gifts',
   bgClass = 'bg-[#FAF8F4]',
 }) {
   if (!products || products.length === 0) return null;
 
-  const visibleProducts = products.slice(0, limit);
+  const visibleProducts = products.slice(0, Math.max(limit, mobileLimit));
   const hasMoreDesktop = products.length > limit;
   const hasMoreMobile = products.length > mobileLimit;
 
@@ -24,12 +24,14 @@ export default function TrendingSection({
     <section className={`w-full ${bgClass} px-3 sm:px-6 lg:px-10 py-7 sm:py-9 border-b border-[#EBE5DC]`}>
       <SectionHeading title={title} subtitle={subtitle} action={action} />
 
-      {/* Max 1 row: 2 cols x 1 row (2) on mobile, 4 cols x 1 row (4) on desktop */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5 auto-rows-fr">
+      {/* Horizontal 6-item scrollable row on mobile/tablet; 4-column single row on desktop */}
+      <div className="flex lg:grid flex-nowrap lg:grid-cols-4 items-stretch auto-rows-fr gap-2.5 sm:gap-5 overflow-x-auto lg:overflow-visible no-scrollbar snap-x snap-mandatory -mx-3 px-3 sm:mx-0 sm:px-0 py-1">
         {visibleProducts.map((product, idx) => (
           <div
             key={product._id}
-            className={idx >= mobileLimit ? 'hidden lg:block h-full' : 'h-full'}
+            className={`flex flex-col [&>*]:flex-1 w-[46.5%] min-w-[164px] max-w-[235px] sm:w-[225px] sm:max-w-none shrink-0 lg:w-auto lg:min-w-0 snap-start ${
+              idx >= mobileLimit ? 'hidden' : ''
+            } ${idx >= limit ? 'lg:hidden' : 'lg:flex'}`}
           >
             <ProductCard product={product} currency={currency} />
           </div>
@@ -39,7 +41,11 @@ export default function TrendingSection({
       {moreLink && (hasMoreMobile || hasMoreDesktop) ? (
         <div
           className={`mt-6 text-center ${
-            !hasMoreDesktop && hasMoreMobile ? 'lg:hidden' : ''
+            hasMoreDesktop && !hasMoreMobile
+              ? 'hidden lg:block'
+              : !hasMoreDesktop && hasMoreMobile
+              ? 'lg:hidden'
+              : ''
           }`}
         >
           <Link

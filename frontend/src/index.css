@@ -60,6 +60,29 @@ body {
   }
 }
 
+/* Crisp spring-pop entrance for active mobile bottom navigation medallion */
+@keyframes tropixie-tab-pop {
+  0% {
+    transform: translateY(8px) scale(0.84);
+  }
+  65% {
+    transform: translateY(-2px) scale(1.06);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tropixie-tab-medallion {
+  animation: tropixie-tab-pop 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tropixie-tab-medallion {
+    animation: none;
+  }
+}
+
 /* Warm bronze-caramel gradient border that highlights white cards on the dull oatmeal backdrop */
 .tropixie-card-frame {
   padding: 2px;

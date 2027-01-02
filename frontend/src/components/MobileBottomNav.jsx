@@ -6,11 +6,11 @@ import {
   Package,
   Pencil,
   Search,
-  ShoppingCart,
+  Sparkles,
   User,
   X,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useCustomer } from '../context/CustomerContext';
@@ -25,11 +25,14 @@ import { searchProductsFuzzy } from '../utils/fuzzySearch';
 export default function MobileBottomNav() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { totalCount, isCartOpen, setIsCartOpen } = useCart();
+  const { setIsCartOpen } = useCart();
   const { customer, isLoggedIn, setIsLoginModalOpen, logoutCustomer } = useCustomer();
   const { wishlistCount, setIsWishlistOpen } = useWishlist();
 
   const [activeSheet, setActiveSheet] = useState(null); // 'category' | 'search' | 'account' | null
+  const [renderedSheet, setRenderedSheet] = useState(null);
+  const [sheetVisible, setSheetVisible] = useState(false);
+  const searchInputRef = useRef(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [categories, setCategories] = useState(
     () => getStorefrontCache()?.data?.categories || []
@@ -54,6 +57,43 @@ export default function MobileBottomNav() {
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
   }, [activeSheet]);
+
+  // Smooth slide-up + backdrop-fade animation for Category, Search, and Account sheets
+  useEffect(() => {
+    let raf1 = null;
+    let raf2 = null;
+    let closeTimer = null;
+
+    if (activeSheet) {
+      setRenderedSheet(activeSheet);
+      raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => {
+          setSheetVisible(true);
+        });
+      });
+    } else {
+      setSheetVisible(false);
+      closeTimer = setTimeout(() => {
+        setRenderedSheet(null);
+      }, 280);
+    }
+
+    return () => {
+      if (raf1) cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+      if (closeTimer) clearTimeout(closeTimer);
+    };
+  }, [activeSheet]);
+
+  useEffect(() => {
+    if (activeSheet === 'search' && sheetVisible) {
+      const id = setTimeout(() => {
+        searchInputRef.current?.focus({ preventScroll: true });
+      }, 80);
+      return () => clearTimeout(id);
+    }
+    return undefined;
+  }, [activeSheet, sheetVisible]);
 
   // Lazily load categories, products, or settings when sheets open if cache wasn't populated
   useEffect(() => {
@@ -97,26 +137,29 @@ export default function MobileBottomNav() {
 
   if (isHiddenRoute) return null;
 
+  const isCustomizeActive =
+    !activeSheet &&
+    location.pathname === '/shop' &&
+    location.search.includes('customized=true');
   const isSearchActive =
     activeSheet === 'search' || (location.pathname === '/shop' && location.search.includes('q='));
   const isCategoryActive =
     activeSheet === 'category' ||
     location.pathname.startsWith('/category') ||
-    (location.pathname === '/shop' && !location.search.includes('q='));
+    (location.pathname === '/shop' &&
+      !location.search.includes('q=') &&
+      !location.search.includes('customized=true'));
   const isAccountActive = activeSheet === 'account' || location.pathname === '/orders';
-  const isHomeActive =
-    !activeSheet &&
-    !isCartOpen &&
-    location.pathname === '/';
+  const isHomeActive = !activeSheet && location.pathname === '/';
 
-  const activeTab = isCartOpen
-    ? 'cart'
-    : activeSheet === 'search'
+  const activeTab = activeSheet === 'search'
     ? 'search'
     : activeSheet === 'category'
     ? 'category'
     : activeSheet === 'account'
     ? 'account'
+    : isCustomizeActive
+    ? 'customize'
     : isHomeActive
     ? 'home'
     : isSearchActive
@@ -137,6 +180,8 @@ export default function MobileBottomNav() {
   }
 
   function handleTabClick(id) {
+    setIsWishlistOpen(false);
+
     if (id === 'home') {
       setActiveSheet(null);
       setIsCartOpen(false);
@@ -145,6 +190,13 @@ export default function MobileBottomNav() {
       } else {
         navigate('/');
       }
+      return;
+    }
+
+    if (id === 'customize') {
+      setActiveSheet(null);
+      setIsCartOpen(false);
+      navigate('/shop?customized=true');
       return;
     }
 
@@ -157,12 +209,6 @@ export default function MobileBottomNav() {
     if (id === 'search') {
       setIsCartOpen(false);
       setActiveSheet((prev) => (prev === 'search' ? null : 'search'));
-      return;
-    }
-
-    if (id === 'cart') {
-      setActiveSheet(null);
-      setIsCartOpen(true);
       return;
     }
 
@@ -179,25 +225,32 @@ export default function MobileBottomNav() {
 
   const tabs = [
     { id: 'home', label: 'Home', icon: Home },
+    { id: 'customize', label: 'Customize', icon: Sparkles },
     { id: 'category', label: 'Category', icon: LayoutGrid },
     { id: 'search', label: 'Search', icon: Search },
-    { id: 'cart', label: 'Cart', icon: ShoppingCart, badge: totalCount },
     { id: 'account', label: 'Account', icon: User },
   ];
 
   return (
     <>
       {/* Mobile Slide-Up Sheets for Category, Search, and Account */}
-      {activeSheet ? (
+      {renderedSheet ? (
         <div
-          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px] md:hidden flex flex-col justify-end pb-[56px]"
+          aria-hidden={!activeSheet}
+          className={`fixed inset-x-0 top-0 bottom-[calc(52px+env(safe-area-inset-bottom))] z-[44] md:hidden flex flex-col justify-end overflow-hidden transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+            sheetVisible
+              ? 'bg-black/45 backdrop-blur-[1px] opacity-100 pointer-events-auto'
+              : 'bg-black/0 opacity-0 pointer-events-none'
+          }`}
           onClick={() => setActiveSheet(null)}
         >
           <div
-            className="w-full bg-[#FAF6F0] border-t-2 border-[#D4A373] rounded-t-3xl shadow-2xl max-h-[72vh] overflow-y-auto p-4 space-y-3"
+            className={`w-full bg-[#FAF6F0] border-t-2 border-[#D4A373] rounded-t-3xl shadow-2xl max-h-[72vh] overflow-y-auto p-4 space-y-3 transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none will-change-transform ${
+              sheetVisible ? 'translate-y-0' : 'translate-y-full'
+            }`}
             onClick={(e) => e.stopPropagation()}
           >
-            {activeSheet === 'category' ? (
+            {renderedSheet === 'category' ? (
               <>
                 <div className="flex items-center justify-between border-b border-[#E3D7C8] pb-2.5">
                   <h3 className="text-base font-extrabold text-[#3B2115]">Shop by Category</h3>
@@ -248,7 +301,7 @@ export default function MobileBottomNav() {
               </>
             ) : null}
 
-            {activeSheet === 'search' ? (
+            {renderedSheet === 'search' ? (
               <>
                 <div className="flex items-center justify-between border-b border-[#E3D7C8] pb-2.5">
                   <h3 className="text-base font-extrabold text-[#3B2115]">Search Gifts</h3>
@@ -266,8 +319,8 @@ export default function MobileBottomNav() {
                   <div className="relative flex-1">
                     <Search className="w-4 h-4 text-[#8A7566] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
+                      ref={searchInputRef}
                       type="search"
-                      autoFocus
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search gifts, hampers, mugs, or item ID..."
@@ -319,7 +372,7 @@ export default function MobileBottomNav() {
               </>
             ) : null}
 
-            {activeSheet === 'account' && isLoggedIn ? (
+            {renderedSheet === 'account' && isLoggedIn ? (
               <>
                 <div className="flex items-center justify-between border-b border-[#E3D7C8] pb-2.5">
                   <div className="min-w-0">
@@ -406,7 +459,7 @@ export default function MobileBottomNav() {
       {/* Fixed Mobile Bottom Navigation Dock */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-0 inset-x-0 z-40 md:hidden print:hidden bg-[#FAF6F0] border-t border-[#D4A373] shadow-[0_-4px_16px_rgba(62,32,21,0.1)] pb-[env(safe-area-inset-bottom)]"
+        className="fixed bottom-0 inset-x-0 z-[45] md:hidden print:hidden bg-[#FAF6F0] border-t border-[#D4A373] shadow-[0_-4px_16px_rgba(62,32,21,0.1)] pb-[env(safe-area-inset-bottom)]"
       >
         {/* Subtle inner dashed stitch line */}
         <div
@@ -427,8 +480,13 @@ export default function MobileBottomNav() {
                 className="relative flex flex-col items-center justify-end h-full focus:outline-none"
               >
                 {isActive ? (
-                  <span className="-mt-4 mb-0.5 w-10 h-10 rounded-full bg-gradient-to-b from-[#F4CA7B] via-[#E1A850] to-[#BD7C2A] border-[2.5px] border-white ring-1 ring-[#E1A850]/85 shadow-[0_4px_12px_rgba(92,44,22,0.24)] flex items-center justify-center transition-transform duration-200">
-                    <Icon className="w-4.5 h-4.5 text-[#4D2311] stroke-[2.2]" />
+                  <span className="tropixie-tab-medallion relative -mt-[20px] mb-0.5 w-[46px] h-[46px] rounded-full bg-gradient-to-b from-[#F4CA7B] via-[#E1A850] to-[#BD7C2A] border-[2.5px] border-white ring-2 ring-[#E1A850]/85 shadow-[0_5px_14px_rgba(92,44,22,0.28)] flex items-center justify-center">
+                    <Icon className="w-5 h-5 text-[#4D2311] stroke-[2.2]" />
+                    {tab.badge > 0 ? (
+                      <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#16A34A] text-white text-[9.5px] font-extrabold ring-2 ring-white flex items-center justify-center">
+                        {tab.badge}
+                      </span>
+                    ) : null}
                   </span>
                 ) : (
                   <span className="relative mb-1 flex items-center justify-center">

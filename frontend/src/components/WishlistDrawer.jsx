@@ -1,4 +1,5 @@
 import { Heart, ShoppingCart, Trash2, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -8,16 +9,52 @@ export default function WishlistDrawer({ settings }) {
   const { wishlistItems, isWishlistOpen, setIsWishlistOpen, toggleWishlist } = useWishlist();
   const { addToCart, setIsCartOpen } = useCart();
 
-  if (!isWishlistOpen) return null;
+  const [mounted, setMounted] = useState(isWishlistOpen);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    let raf1 = null;
+    let raf2 = null;
+    let closeTimer = null;
+
+    if (isWishlistOpen) {
+      setMounted(true);
+      raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => {
+          setVisible(true);
+        });
+      });
+    } else {
+      setVisible(false);
+      closeTimer = setTimeout(() => {
+        setMounted(false);
+      }, 300);
+    }
+
+    return () => {
+      if (raf1) cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+      if (closeTimer) clearTimeout(closeTimer);
+    };
+  }, [isWishlistOpen]);
+
+  if (!mounted) return null;
   const currency = settings?.currencySymbol || '₹';
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/60 flex justify-end"
+      aria-hidden={!isWishlistOpen}
+      className={`fixed inset-x-0 top-0 bottom-[calc(52px+env(safe-area-inset-bottom))] md:inset-0 z-[44] md:z-50 flex justify-end overflow-hidden transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+        visible
+          ? 'bg-black/60 backdrop-blur-[2px] opacity-100 pointer-events-auto'
+          : 'bg-black/0 opacity-0 pointer-events-none'
+      }`}
       onClick={() => setIsWishlistOpen(false)}
     >
       <aside
-        className="w-full max-w-md bg-white h-full flex flex-col"
+        className={`w-full max-w-md bg-white h-full flex flex-col sm:rounded-l-3xl shadow-2xl transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none will-change-transform ${
+          visible ? 'translate-x-0' : 'translate-x-full'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-4 h-14 border-b border-zinc-200 flex items-center justify-between shrink-0">

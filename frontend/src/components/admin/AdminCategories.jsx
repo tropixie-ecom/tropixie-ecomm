@@ -22,7 +22,7 @@ export default function AdminCategories({ categories, onReload }) {
 
     const editingCat = editingId ? categories.find((c) => c._id === editingId) : null;
     if (showInLower && !editingCat?.showInLowerShowcase && lowerCount >= MAX_LOWER_SHOWCASE) {
-      setError(`Maximum ${MAX_LOWER_SHOWCASE} categories can be shown in the lower Shop by Category section. Uncheck one first.`);
+      setError(`Maximum ${MAX_LOWER_SHOWCASE} categories can be shown on the homepage. Uncheck one first.`);
       return;
     }
 
@@ -58,7 +58,7 @@ export default function AdminCategories({ categories, onReload }) {
     setError('');
     const nextVal = !cat.showInLowerShowcase;
     if (nextVal && lowerCount >= MAX_LOWER_SHOWCASE) {
-      setError(`You already selected ${MAX_LOWER_SHOWCASE} categories for the lower section. Tap one active button to turn it off first.`);
+      setError(`You already selected ${MAX_LOWER_SHOWCASE} categories for the homepage. Tap an active Homepage button to turn it off first.`);
       return;
     }
 
@@ -169,7 +169,7 @@ export default function AdminCategories({ categories, onReload }) {
             className="w-4 h-4 accent-[#A8358F]"
           />
           <span>
-            Show in Lower Homepage &ldquo;Shop by Category&rdquo; Cards ({lowerCount}/
+            Show on Homepage &ldquo;Shop by Category&rdquo; with image ({lowerCount}/
             {MAX_LOWER_SHOWCASE} selected)
           </span>
         </label>
@@ -191,12 +191,13 @@ export default function AdminCategories({ categories, onReload }) {
               Store Categories ({categories.length})
             </h3>
             <p className="text-xs text-zinc-500">
-              Tap <strong>Lower 6</strong> on up to 6 categories to choose which cards appear in
-              the lower &ldquo;Shop by Category&rdquo; section on the homepage.
+              Turn on <strong>Show on Home</strong> on up to 6 categories to choose which ones
+              appear on the homepage with images. All active categories show by name in the mobile
+              hamburger menu.
             </p>
           </div>
           <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#FAE51E] text-[#392063]">
-            Lower Showcase: {lowerCount} / {MAX_LOWER_SHOWCASE}
+            Homepage 6: {lowerCount} / {MAX_LOWER_SHOWCASE}
           </span>
         </div>
 
@@ -236,7 +237,7 @@ export default function AdminCategories({ categories, onReload }) {
                   <Star
                     className={`w-3 h-3 ${cat.showInLowerShowcase ? 'fill-[#FAE51E]' : ''}`}
                   />
-                  <span>{cat.showInLowerShowcase ? 'Lower 6 ✓' : 'Lower 6'}</span>
+                  <span>{cat.showInLowerShowcase ? 'Homepage ✓' : 'Show on Home'}</span>
                 </button>
                 <button
                   type="button"

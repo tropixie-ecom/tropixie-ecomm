@@ -94,7 +94,7 @@ export default function CartDrawer({ settings }) {
   return (
     <div
       aria-hidden={!isCartOpen}
-      className={`fixed inset-0 z-50 flex justify-end transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+      className={`fixed inset-x-0 top-0 bottom-[calc(52px+env(safe-area-inset-bottom))] md:inset-0 z-[44] md:z-50 flex justify-end overflow-hidden transition-opacity duration-300 ease-out motion-reduce:transition-none ${
         visible
           ? 'bg-black/55 backdrop-blur-[2px] opacity-100 pointer-events-auto'
           : 'bg-black/0 opacity-0 pointer-events-none'

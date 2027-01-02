@@ -17,7 +17,6 @@ import {
   CategorySkeleton,
   ProductGridSkeleton,
 } from '../components/StoreSkeletons';
-import TrendingSection from '../components/TrendingSection';
 import WishlistDrawer from '../components/WishlistDrawer';
 import { useCart } from '../context/CartContext';
 import { apiRequest } from '../services/api';
@@ -104,29 +103,14 @@ export default function HomePage() {
     [banners]
   );
 
-  const trendingProducts = useMemo(
-    () => products.filter((p) => p.isTrending),
-    [products]
-  );
-
-  const bestSellerProducts = useMemo(() => {
-    const marked = products.filter((p) => p.isBestSeller);
-    if (marked.length > 0) return marked;
-    const onSale = products.filter((p) => p.isOnSale);
-    return onSale.length > 0 ? onSale.slice(0, 4) : products.slice(0, 4);
-  }, [products]);
-
-  const featuredProducts = useMemo(() => {
-    const marked = products.filter((p) => p.isFeatured);
-    return marked.length > 0 ? marked : products;
-  }, [products]);
+  const visibleHomeProducts = useMemo(() => products.slice(0, 24), [products]);
 
   const currency = settings?.currencySymbol || '₹';
 
-  const featuredProductsSection = (
+  const allGiftsSection = (
     <section className="w-full bg-[#FAF8F4] px-3 sm:px-6 lg:px-10 py-7 sm:py-9 border-b border-[#EBE5DC]">
       <SectionHeading
-        title="Featured Gifts"
+        title="Our Gifts"
         subtitle={loading ? 'Loading gifts...' : ''}
         action={
           <Link
@@ -139,28 +123,28 @@ export default function HomePage() {
       />
 
       {loading ? (
-        <ProductGridSkeleton count={4} />
+        <ProductGridSkeleton count={8} />
       ) : loadError ? (
         <div className="border border-rose-200 bg-rose-50 rounded-2xl p-5 text-center text-sm text-rose-700">
           {loadError}
         </div>
-      ) : featuredProducts.length === 0 ? (
+      ) : visibleHomeProducts.length === 0 ? (
         <div className="bg-white border border-[#DFD3C3] rounded-2xl p-6 text-center text-sm text-zinc-600">
           No gifts added yet.
         </div>
       ) : (
         <>
-          {/* Max 1 row: 2 cols x 1 row (2) on mobile, 4 cols x 1 row (4) on desktop */}
+          {/* Max 6 rows: 2 cols x 6 rows (12) on mobile, 4 cols x 6 rows (24) on desktop */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5 auto-rows-fr">
-            {featuredProducts.slice(0, 4).map((product, idx) => (
-              <div key={product._id} className={idx >= 2 ? 'hidden lg:block h-full' : 'h-full'}>
+            {visibleHomeProducts.map((product, idx) => (
+              <div key={product._id} className={idx >= 12 ? 'hidden lg:block h-full' : 'h-full'}>
                 <ProductCard product={product} currency={currency} />
               </div>
             ))}
           </div>
 
-          {featuredProducts.length > 2 ? (
-            <div className={`mt-6 text-center ${featuredProducts.length <= 4 ? 'lg:hidden' : ''}`}>
+          {products.length > 12 ? (
+            <div className={`mt-6 text-center ${products.length <= 24 ? 'lg:hidden' : ''}`}>
               <Link
                 to="/shop"
                 className="inline-flex items-center px-7 py-3 rounded-full bg-[#5C2C16] hover:bg-white border-2 border-[#5C2C16] text-sm sm:text-base font-extrabold text-[#FFF7EE] hover:text-[#5C2C16] shadow-sm hover:shadow-md transition-all duration-200"
@@ -183,7 +167,7 @@ export default function HomePage() {
           <>
             <BannerSkeleton />
             <CategorySkeleton />
-            {featuredProductsSection}
+            {allGiftsSection}
           </>
         ) : (
           <>
@@ -191,53 +175,13 @@ export default function HomePage() {
             <BannerCarousel banners={heroBanners} />
             <AnnouncementMarquee settings={settings} />
 
-            {/* 2. Shop by Category */}
+            {/* 2. Shop by Category (6 categories: 3x2 mobile, 6x1 desktop) */}
             <CategoryFilter categories={categories} products={products} />
 
-            {/* 3. Trending Gifts (max 1 row) */}
-            <TrendingSection
-              products={trendingProducts}
-              currency={currency}
-              title="Trending Gifts"
-              bgClass="bg-[#FAF8F4]"
-              limit={4}
-              mobileLimit={2}
-              moreLink="/shop?trending=true"
-              moreLabel="View All Trending"
-              action={
-                <Link
-                  to="/shop?trending=true"
-                  className="inline-flex items-center px-5 py-2 rounded-full bg-[#5C2C16] hover:bg-white border-2 border-[#5C2C16] text-xs sm:text-sm font-extrabold text-[#FFF7EE] hover:text-[#5C2C16] shadow-sm hover:shadow-md transition-all duration-200"
-                >
-                  See all &rarr;
-                </Link>
-              }
-            />
+            {/* 3. All Gifts (6 rows x 4 cols desktop = 24, 6 rows x 2 cols mobile = 12) */}
+            {allGiftsSection}
 
-            {/* 4. Best Sellers (max 1 row) */}
-            <TrendingSection
-              products={bestSellerProducts}
-              currency={currency}
-              title="Best Sellers"
-              bgClass="bg-[#FAF8F4]"
-              limit={4}
-              mobileLimit={2}
-              moreLink="/shop?bestSeller=true"
-              moreLabel="View All Best Sellers"
-              action={
-                <Link
-                  to="/shop?bestSeller=true"
-                  className="inline-flex items-center px-5 py-2 rounded-full bg-[#5C2C16] hover:bg-white border-2 border-[#5C2C16] text-xs sm:text-sm font-extrabold text-[#FFF7EE] hover:text-[#5C2C16] shadow-sm hover:shadow-md transition-all duration-200"
-                >
-                  See all &rarr;
-                </Link>
-              }
-            />
-
-            {/* 5. Featured Gifts (max 1 row) */}
-            {featuredProductsSection}
-
-            {/* 8. Lower Shop by Category (6 cards matching ProductCard style) */}
+            {/* 4. Lower Shop by Category (6 cards matching ProductCard style) */}
             <CategoryCardsSection categories={categories} products={products} />
 
             {/* 9. Shorts & Happy Customers */}
