@@ -1,6 +1,6 @@
 export function BannerSkeleton() {
   return (
-    <section className="w-full pt-2.5 sm:pt-3.5 bg-[#FAF8F4]">
+    <section className="w-full pt-2.5 sm:pt-3.5 bg-[#F4F6F1]">
       <div className="w-full aspect-[16/10] sm:aspect-[16/7] lg:aspect-[21/8] min-h-[220px] sm:min-h-[340px] lg:min-h-[480px] xl:min-h-[540px] bg-zinc-200 border-b border-zinc-200 animate-pulse" />
     </section>
   );
@@ -8,7 +8,7 @@ export function BannerSkeleton() {
 
 export function CategorySkeleton() {
   return (
-    <section className="w-full bg-[#FAF8F4] border-b border-[#EBE5DC] px-3 sm:px-6 lg:px-10 py-6 sm:py-8">
+    <section className="w-full bg-[#F4F6F1] border-b border-[#DDE4D6] px-3 sm:px-6 lg:px-10 py-6 sm:py-8">
       <div className="flex flex-col items-center mb-5 sm:mb-7">
         <div className="h-7 w-48 bg-zinc-200 rounded animate-pulse" />
         <div className="h-1.5 w-16 bg-zinc-200 rounded-full mt-2" />
@@ -16,7 +16,7 @@ export function CategorySkeleton() {
       <div className="grid grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-5 lg:gap-6 justify-items-center">
         {[1, 2, 3, 4, 5, 6].map((n) => (
           <div key={n} className="flex flex-col items-center gap-2 sm:gap-2.5 w-full">
-            <div className="w-full max-w-[118px] sm:max-w-[175px] lg:max-w-[210px] aspect-square rounded-full bg-amber-100/80 animate-pulse" />
+            <div className="w-full max-w-[118px] sm:max-w-[175px] lg:max-w-[210px] aspect-square rounded-full bg-[#DCE4D5] animate-pulse" />
             <div className="h-3.5 w-16 sm:w-24 bg-zinc-200 rounded animate-pulse" />
             <div className="h-2.5 w-12 bg-zinc-100 rounded animate-pulse" />
           </div>

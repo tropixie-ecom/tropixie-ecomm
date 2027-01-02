@@ -1,7 +1,7 @@
-const MARQUEE_DOT_COLORS = ['#D4A373', '#22C55E', '#F3C89B', '#E07A5F'];
+const MARQUEE_DOT_COLORS = ['#DCE5D5', '#4ADE80', '#FFD000', '#FFFFFF'];
 
 /**
- * Continuous rolling announcement ticker displayed directly under the hero slider.
+ * Continuous rolling announcement ticker displayed directly above the navbar.
  */
 export default function AnnouncementMarquee({ settings }) {
   if (!settings?.isAnnouncementActive || !settings?.announcementText) {
@@ -9,8 +9,8 @@ export default function AnnouncementMarquee({ settings }) {
   }
 
   return (
-    <div className="tropixie-marquee-wrap w-full bg-gradient-to-r from-[#3D1F14] via-[#532B1C] to-[#3D1F14] border-y border-[#6E3E2A]/60 overflow-hidden h-8 sm:h-9 flex items-center">
-      <div className="tropixie-marquee-track text-[11px] sm:text-xs font-extrabold tracking-wide text-[#FFF5E8]">
+    <div className="tropixie-marquee-wrap w-full bg-gradient-to-r from-[#3D4B34] via-[#4F6043] to-[#3D4B34] border-b border-[#637855]/60 overflow-hidden h-8 sm:h-9 flex items-center">
+      <div className="tropixie-marquee-track text-[11px] sm:text-xs font-extrabold tracking-wide text-[#F7FAF4]">
         {[0, 1].map((dupIdx) => (
           <div
             key={dupIdx}

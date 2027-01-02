@@ -24,11 +24,11 @@ export default function ProductImageBadge({
   } else if (isCustom) {
     variant = {
       label: size === 'detail' ? 'Custom Gift' : 'Custom',
-      bg: 'repeating-linear-gradient(-45deg, rgba(255,255,255,0.12) 0px, rgba(255,255,255,0.12) 6px, transparent 6px, transparent 12px), linear-gradient(135deg, #5C2C16 0%, #7C4426 55%, #9D6D49 100%)',
-      textClass: 'text-[#FFF7EE]',
+      bg: 'repeating-linear-gradient(-45deg, rgba(255,255,255,0.14) 0px, rgba(255,255,255,0.14) 6px, transparent 6px, transparent 12px), linear-gradient(135deg, #4F6043 0%, #627754 55%, #7B916C 100%)',
+      textClass: 'text-[#F7FAF4]',
       stitchClass: 'border-white/70',
       dotClass: 'bg-white/90',
-      shadowClass: 'shadow-[0_6px_16px_rgba(92,44,22,0.35)]',
+      shadowClass: 'shadow-[0_6px_16px_rgba(79,96,67,0.35)]',
     };
   } else if (isOnSale) {
     variant = {
@@ -42,11 +42,11 @@ export default function ProductImageBadge({
   } else if (isBestSeller) {
     variant = {
       label: 'Popular',
-      bg: 'repeating-linear-gradient(-45deg, rgba(245,208,169,0.12) 0px, rgba(245,208,169,0.12) 6px, transparent 6px, transparent 12px), linear-gradient(135deg, #2D1C15 0%, #4E3124 100%)',
-      textClass: 'text-[#F5D0A9]',
-      stitchClass: 'border-[#F5D0A9]/65',
-      dotClass: 'bg-[#F5D0A9]',
-      shadowClass: 'shadow-[0_6px_16px_rgba(45,28,21,0.35)]',
+      bg: 'repeating-linear-gradient(-45deg, rgba(226,234,217,0.14) 0px, rgba(226,234,217,0.14) 6px, transparent 6px, transparent 12px), linear-gradient(135deg, #26331F 0%, #3E4F34 100%)',
+      textClass: 'text-[#E5EFE0]',
+      stitchClass: 'border-[#DCE6D3]/65',
+      dotClass: 'bg-[#DCE6D3]',
+      shadowClass: 'shadow-[0_6px_16px_rgba(38,51,31,0.35)]',
     };
   }
 

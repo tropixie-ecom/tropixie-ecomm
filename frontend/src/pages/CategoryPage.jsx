@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronLeft, ChevronRight, Heart } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, ShoppingBag } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import CartDrawer from '../components/CartDrawer';
@@ -7,7 +7,6 @@ import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
 import ProductCard from '../components/ProductCard';
 import { ProductGridSkeleton } from '../components/StoreSkeletons';
-import WishlistDrawer from '../components/WishlistDrawer';
 import { apiRequest, getEffectiveUnitPrice } from '../services/api';
 import { getStorefrontCache } from '../services/cache';
 import { searchProductsFuzzy } from '../utils/fuzzySearch';
@@ -229,7 +228,7 @@ export default function CategoryPage({ customizedMode = false }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F4] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#F4F6F1] overflow-x-clip">
       <Navbar
         settings={settings}
         categories={categories}
@@ -245,18 +244,18 @@ export default function CategoryPage({ customizedMode = false }) {
         <div className="text-center space-y-2.5">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white border-2 border-[#CBB6A0] text-xs sm:text-sm font-extrabold text-[#3B2115] hover:bg-[#5C2C16] hover:border-[#5C2C16] hover:text-white shadow-xs transition-all"
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white border-2 border-[#B5C2AA] text-xs sm:text-sm font-extrabold text-[#26331F] hover:bg-[#4F6043] hover:border-[#4F6043] hover:text-white shadow-xs transition-all"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Home</span>
           </Link>
 
-          <h1 className="text-2xl sm:text-4xl font-extrabold text-[#3B2115] tracking-tight">
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-[#26331F] tracking-tight">
             {pageTitle}
           </h1>
-          <div className="w-16 h-1.5 bg-gradient-to-r from-[#D4A373] via-[#9D7555] to-[#5C2C16] mx-auto rounded-full" />
+          <div className="w-16 h-1.5 bg-gradient-to-r from-[#A9B89E] via-[#6E8260] to-[#4F6043] mx-auto rounded-full" />
 
-          <p className="text-sm sm:text-base font-medium text-[#5A4438]">
+          <p className="text-sm sm:text-base font-medium text-[#4D5D43]">
             {loading
               ? 'Loading gifts...'
               : `${filteredProducts.length} lovely ${
@@ -266,7 +265,7 @@ export default function CategoryPage({ customizedMode = false }) {
               <>
                 {' '}
                 &bull;{' '}
-                <Link to="/shop" className="font-bold text-[#5C2C16] underline">
+                <Link to="/shop" className="font-bold text-[#4F6043] underline">
                   Show all gifts
                 </Link>
               </>
@@ -276,17 +275,17 @@ export default function CategoryPage({ customizedMode = false }) {
 
         {/* 3-Step "How It Works" Showcase above products on /customize */}
         {initialCustomized ? (
-          <section className="max-w-5xl mx-auto rounded-3xl bg-gradient-to-b from-[#FAF1E4] to-[#FAF5EC] border-2 border-[#DECBB3] px-4 sm:px-7 py-7 sm:py-9 shadow-[0_10px_28px_rgba(92,44,22,0.08)]">
+          <section className="max-w-5xl mx-auto rounded-3xl bg-gradient-to-b from-[#EAF0E5] to-[#F4F7F1] border-2 border-[#C5D1BA] px-4 sm:px-7 py-7 sm:py-9 shadow-[0_10px_28px_rgba(40,51,34,0.08)]">
             <div className="text-center space-y-2 mb-8 sm:mb-10">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#5C2C16] text-[#FFE066] text-[11px] sm:text-xs font-extrabold uppercase tracking-wider shadow-xs">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#4F6043] text-[#FFE066] text-[11px] sm:text-xs font-extrabold uppercase tracking-wider shadow-xs">
                 <span aria-hidden="true">✨</span>
                 <span>Custom Orders Made Easy</span>
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#3B2115] tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#26331F] tracking-tight">
                 How It Works
               </h2>
-              <div className="w-16 h-1.5 bg-gradient-to-r from-[#D4A373] via-[#9D7555] to-[#5C2C16] mx-auto rounded-full" />
-              <p className="text-xs sm:text-sm font-semibold text-[#5A4438]">
+              <div className="w-16 h-1.5 bg-gradient-to-r from-[#A9B89E] via-[#6E8260] to-[#4F6043] mx-auto rounded-full" />
+              <p className="text-xs sm:text-sm font-semibold text-[#4D5D43]">
                 Three easy steps from your idea to a handcrafted miniature gift 🎨
               </p>
             </div>
@@ -297,17 +296,17 @@ export default function CategoryPage({ customizedMode = false }) {
                   key={item.step}
                   className="relative rounded-[18px] tropixie-card-frame"
                 >
-                  <div className="h-full w-full bg-white rounded-[16px] pt-9 pb-6 px-5 text-center border border-dashed border-[#DFC7AB] flex flex-col items-center">
-                    <span className="absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-12 rounded-full bg-gradient-to-b from-[#FFDF4F] via-[#FFC524] to-[#FFAE19] border-[3px] border-[#FAF1E4] ring-2 ring-[#5C2C16] text-[#3B2115] font-extrabold text-lg flex items-center justify-center shadow-md">
+                  <div className="h-full w-full bg-white rounded-[16px] pt-9 pb-6 px-5 text-center border border-dashed border-[#C5D1BA] flex flex-col items-center">
+                    <span className="absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-12 rounded-full bg-gradient-to-b from-[#FFDF4F] via-[#FFC524] to-[#FFAE19] border-[3px] border-[#EAF0E5] ring-2 ring-[#4F6043] text-[#26331F] font-extrabold text-lg flex items-center justify-center shadow-md">
                       {item.step}
                     </span>
                     <span className="text-2xl mb-1.5 leading-none" aria-hidden="true">
                       {item.emoji}
                     </span>
-                    <h3 className="text-base sm:text-lg font-extrabold text-[#3B2115]">
+                    <h3 className="text-base sm:text-lg font-extrabold text-[#26331F]">
                       {item.title}
                     </h3>
-                    <p className="mt-1.5 text-xs sm:text-sm text-[#5A4438] leading-relaxed">
+                    <p className="mt-1.5 text-xs sm:text-sm text-[#4D5D43] leading-relaxed">
                       {item.description}
                     </p>
                   </div>
@@ -323,7 +322,7 @@ export default function CategoryPage({ customizedMode = false }) {
                     .getElementById('custom-gifts-grid')
                     ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }}
-                className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-[#FFDF4F] via-[#FFC524] to-[#FFAE19] text-[#3B2115] text-xs sm:text-sm font-extrabold border-2 border-[#5C2C16] shadow-[0_5px_0_#5C2C16,0_10px_22px_rgba(92,44,22,0.2)] hover:shadow-[0_2px_0_#5C2C16,0_12px_24px_rgba(245,158,11,0.35)] hover:translate-y-[3px] active:translate-y-[4px] transition-all duration-150"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-[#FFDF4F] via-[#FFC524] to-[#FFAE19] text-[#26331F] text-xs sm:text-sm font-extrabold border-2 border-[#4F6043] shadow-[0_5px_0_#4F6043,0_10px_22px_rgba(40,51,34,0.2)] hover:shadow-[0_2px_0_#4F6043,0_12px_24px_rgba(245,158,11,0.35)] hover:translate-y-[3px] active:translate-y-[4px] transition-all duration-150"
               >
                 <span aria-hidden="true">✨</span>
                 <span>Start Your Design &darr;</span>
@@ -344,8 +343,8 @@ export default function CategoryPage({ customizedMode = false }) {
                   onClick={() => handlePresetClick(preset.id)}
                   className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition-colors ${
                     isActive
-                      ? 'bg-[#5C2C16] text-[#FFF7EE] border-[#5C2C16] shadow-xs'
-                      : 'bg-white text-[#3B2115] border-[#DFD3C3] hover:border-[#5C2C16]'
+                      ? 'bg-[#4F6043] text-white border-[#4F6043] shadow-xs'
+                      : 'bg-white text-[#26331F] border-[#D2DCC9] hover:border-[#4F6043]'
                   }`}
                 >
                   {preset.label}
@@ -356,13 +355,13 @@ export default function CategoryPage({ customizedMode = false }) {
         ) : null}
 
         {/* Clean Gift Grid */}
-        <div id="custom-gifts-grid" className="scroll-mt-24">
+        <div id="custom-gifts-grid" className="scroll-mt-32">
           {loading ? (
           <ProductGridSkeleton count={8} />
         ) : displayedProducts.length === 0 ? (
-          <div className="max-w-md mx-auto bg-white border border-[#E3D7C8] rounded-3xl p-8 text-center space-y-3 shadow-[0_2px_10px_rgba(62,32,21,0.06)]">
-            <Heart className="w-9 h-9 text-[#9D7555]/50 mx-auto" />
-            <p className="text-sm font-bold text-[#3B2115]">
+          <div className="max-w-md mx-auto bg-white border border-[#D2DCC9] rounded-3xl p-8 text-center space-y-3 shadow-[0_2px_10px_rgba(40,51,34,0.06)]">
+            <ShoppingBag className="w-9 h-9 text-[#657958]/50 mx-auto" />
+            <p className="text-sm font-bold text-[#26331F]">
               No gifts found in this price range.
             </p>
             <p className="text-xs text-zinc-500">
@@ -375,7 +374,7 @@ export default function CategoryPage({ customizedMode = false }) {
                 setSearchQuery('');
                 if (hasCollectionQuery) navigate('/shop');
               }}
-              className="px-5 py-2.5 rounded-full bg-[#5C2C16] text-[#FFF7EE] text-xs font-bold"
+              className="px-5 py-2.5 rounded-full bg-[#4F6043] text-white text-xs font-bold"
             >
               Show All Gifts
             </button>
@@ -398,7 +397,7 @@ export default function CategoryPage({ customizedMode = false }) {
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => goToPage(safePage - 1)}
-                    className="h-10 px-3.5 rounded-full bg-white border border-[#D6C9B8] text-xs font-bold text-[#3B2115] hover:border-[#5C2C16] hover:text-[#5C2C16] inline-flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none shadow-xs"
+                    className="h-10 px-3.5 rounded-full bg-white border border-[#B5C2AA] text-xs font-bold text-[#26331F] hover:border-[#4F6043] hover:text-[#4F6043] inline-flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none shadow-xs"
                   >
                     <ChevronLeft className="w-4 h-4" />
                     <span>Prev</span>
@@ -415,8 +414,8 @@ export default function CategoryPage({ customizedMode = false }) {
                         aria-current={active ? 'page' : undefined}
                         className={`w-10 h-10 rounded-full text-xs font-extrabold border transition-colors shadow-xs ${
                           active
-                            ? 'bg-[#5C2C16] text-[#FFF7EE] border-[#5C2C16]'
-                            : 'bg-white text-[#3B2115] border-[#D6C9B8] hover:border-[#5C2C16] hover:text-[#5C2C16]'
+                            ? 'bg-[#4F6043] text-white border-[#4F6043]'
+                            : 'bg-white text-[#26331F] border-[#B5C2AA] hover:border-[#4F6043] hover:text-[#4F6043]'
                         }`}
                       >
                         {pageNum}
@@ -428,7 +427,7 @@ export default function CategoryPage({ customizedMode = false }) {
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => goToPage(safePage + 1)}
-                    className="h-10 px-3.5 rounded-full bg-white border border-[#D6C9B8] text-xs font-bold text-[#3B2115] hover:border-[#5C2C16] hover:text-[#5C2C16] inline-flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none shadow-xs"
+                    className="h-10 px-3.5 rounded-full bg-white border border-[#B5C2AA] text-xs font-bold text-[#26331F] hover:border-[#4F6043] hover:text-[#4F6043] inline-flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none shadow-xs"
                   >
                     <span>Next</span>
                     <ChevronRight className="w-4 h-4" />
@@ -449,7 +448,6 @@ export default function CategoryPage({ customizedMode = false }) {
 
       <Footer settings={settings} categories={categories} />
       <CartDrawer settings={settings} />
-      <WishlistDrawer settings={settings} />
       <CustomerLoginModal memberDiscountPercent={settings?.memberDiscountPercent ?? 10} />
     </div>
   );

@@ -1,7 +1,6 @@
 import { ArrowRight, ShoppingCart } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import AnnouncementMarquee from '../components/AnnouncementMarquee';
 import BannerCarousel from '../components/BannerCarousel';
 import CartDrawer from '../components/CartDrawer';
 import CategoryFilter, { CategoryCardsSection } from '../components/CategoryFilter';
@@ -17,7 +16,6 @@ import {
   CategorySkeleton,
   ProductGridSkeleton,
 } from '../components/StoreSkeletons';
-import WishlistDrawer from '../components/WishlistDrawer';
 import { useCart } from '../context/CartContext';
 import { apiRequest } from '../services/api';
 import { getStorefrontCache, setStorefrontCache } from '../services/cache';
@@ -108,14 +106,14 @@ export default function HomePage() {
   const currency = settings?.currencySymbol || '₹';
 
   const allGiftsSection = (
-    <section className="w-full bg-[#FAF8F4] px-3 sm:px-6 lg:px-10 py-7 sm:py-9 border-b border-[#EBE5DC]">
+    <section className="w-full bg-[#F4F6F1] px-3 sm:px-6 lg:px-10 py-7 sm:py-9 border-b border-[#DDE4D6]">
       <SectionHeading
         title="Our Gifts"
         subtitle={loading ? 'Loading gifts...' : ''}
         action={
           <Link
             to="/shop"
-            className="inline-flex items-center px-5 py-2 rounded-full bg-[#5C2C16] hover:bg-white border-2 border-[#5C2C16] text-xs sm:text-sm font-extrabold text-[#FFF7EE] hover:text-[#5C2C16] shadow-sm hover:shadow-md transition-all duration-200"
+            className="inline-flex items-center px-5 py-2 rounded-full bg-[#4F6043] hover:bg-white border-2 border-[#4F6043] text-xs sm:text-sm font-extrabold text-white hover:text-[#4F6043] shadow-sm hover:shadow-md transition-all duration-200"
           >
             See all &rarr;
           </Link>
@@ -129,7 +127,7 @@ export default function HomePage() {
           {loadError}
         </div>
       ) : visibleHomeProducts.length === 0 ? (
-        <div className="bg-white border border-[#DFD3C3] rounded-2xl p-6 text-center text-sm text-zinc-600">
+        <div className="bg-white border border-[#D2DCC9] rounded-2xl p-6 text-center text-sm text-zinc-600">
           No gifts added yet.
         </div>
       ) : (
@@ -147,7 +145,7 @@ export default function HomePage() {
             <div className={`mt-6 text-center ${products.length <= 24 ? 'lg:hidden' : ''}`}>
               <Link
                 to="/shop"
-                className="inline-flex items-center px-7 py-3 rounded-full bg-[#5C2C16] hover:bg-white border-2 border-[#5C2C16] text-sm sm:text-base font-extrabold text-[#FFF7EE] hover:text-[#5C2C16] shadow-sm hover:shadow-md transition-all duration-200"
+                className="inline-flex items-center px-7 py-3 rounded-full bg-[#4F6043] hover:bg-white border-2 border-[#4F6043] text-sm sm:text-base font-extrabold text-white hover:text-[#4F6043] shadow-sm hover:shadow-md transition-all duration-200"
               >
                 View All Gifts &rarr;
               </Link>
@@ -159,7 +157,7 @@ export default function HomePage() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F4] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#F4F6F1] overflow-x-clip">
       <Navbar settings={settings} categories={categories} />
 
       <main className="flex-1 pb-4">
@@ -171,12 +169,11 @@ export default function HomePage() {
           </>
         ) : (
           <>
-            {/* 1. Hero Advertise Banner + Rolling Announcement Strip Underneath */}
+            {/* 1. Hero Advertise Banner */}
             <BannerCarousel banners={heroBanners} />
-            <AnnouncementMarquee settings={settings} />
 
             {/* Wide Sunny-Yellow CTA Pill between Hero Banner & Shop by Category */}
-            <div className="w-full bg-[#FAF8F4] pt-5 sm:pt-6 pb-1 px-3 sm:px-6 lg:px-10">
+            <div className="w-full bg-[#F4F6F1] pt-5 sm:pt-6 pb-1 px-3 sm:px-6 lg:px-10">
               <Link
                 to="/customize"
                 className="group flex items-center justify-center gap-2.5 sm:gap-4 w-full max-w-3xl mx-auto min-h-[52px] sm:min-h-[60px] px-5 sm:px-8 py-3 rounded-full bg-[#FFD000] hover:bg-[#FFC400] text-[#1A1412] text-base sm:text-xl lg:text-2xl font-extrabold tracking-tight shadow-[0_6px_18px_rgba(245,180,0,0.28)] hover:shadow-[0_10px_24px_rgba(245,180,0,0.4)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
@@ -211,7 +208,7 @@ export default function HomePage() {
             {/* 4. Lower Shop by Category (6 cards matching ProductCard style) */}
             <CategoryCardsSection categories={categories} products={products} />
 
-            {/* 9. Shorts & Happy Customers */}
+            {/* 5. Shorts & Happy Customers */}
             <InstaSection posts={instaPosts} shopInstaUrl={settings?.instagramUrl} />
             <ReviewsSection reviews={reviews} />
           </>
@@ -220,13 +217,13 @@ export default function HomePage() {
 
       <Footer settings={settings} categories={categories} />
 
-      {/* Mobile sticky checkout button when items are in cart (positioned cleanly above MobileBottomNav) */}
+      {/* Mobile sticky checkout button when items are in cart */}
       {totalCount > 0 ? (
         <div className="fixed bottom-[64px] inset-x-3 z-30 md:hidden">
           <button
             type="button"
             onClick={() => navigate('/checkout?mode=cart')}
-            className="w-full min-h-[48px] px-5 rounded-full bg-emerald-600 text-white font-bold text-sm shadow-lg flex items-center justify-between"
+            className="w-full min-h-[48px] px-5 rounded-full bg-[#4F6043] hover:bg-[#3A4831] text-white font-bold text-sm shadow-lg flex items-center justify-between"
           >
             <span className="flex items-center gap-2">
               <ShoppingCart className="w-4 h-4" />
@@ -240,7 +237,6 @@ export default function HomePage() {
       ) : null}
 
       <CartDrawer settings={settings} />
-      <WishlistDrawer settings={settings} />
       <CustomerLoginModal memberDiscountPercent={settings?.memberDiscountPercent ?? 10} />
     </div>
   );

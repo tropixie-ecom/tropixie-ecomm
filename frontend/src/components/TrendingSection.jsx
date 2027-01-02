@@ -12,7 +12,7 @@ export default function TrendingSection({
   mobileLimit = 6,
   moreLink = '',
   moreLabel = 'View All Gifts',
-  bgClass = 'bg-[#FAF8F4]',
+  bgClass = 'bg-[#F4F6F1]',
 }) {
   if (!products || products.length === 0) return null;
 
@@ -21,7 +21,7 @@ export default function TrendingSection({
   const hasMoreMobile = products.length > mobileLimit;
 
   return (
-    <section className={`w-full ${bgClass} px-3 sm:px-6 lg:px-10 py-7 sm:py-9 border-b border-[#EBE5DC]`}>
+    <section className={`w-full ${bgClass} px-3 sm:px-6 lg:px-10 py-7 sm:py-9 border-b border-[#DDE4D6]`}>
       <SectionHeading title={title} subtitle={subtitle} action={action} />
 
       {/* Horizontal 6-item scrollable row on mobile/tablet; 4-column single row on desktop */}
@@ -50,7 +50,7 @@ export default function TrendingSection({
         >
           <Link
             to={moreLink}
-            className="inline-flex items-center px-7 py-3 rounded-full bg-[#5C2C16] hover:bg-white border-2 border-[#5C2C16] text-sm sm:text-base font-extrabold text-[#FFF7EE] hover:text-[#5C2C16] shadow-sm hover:shadow-md transition-all duration-200"
+            className="inline-flex items-center px-7 py-3 rounded-full bg-[#4F6043] hover:bg-white border-2 border-[#4F6043] text-sm sm:text-base font-extrabold text-white hover:text-[#4F6043] shadow-sm hover:shadow-md transition-all duration-200"
           >
             {moreLabel} &rarr;
           </Link>

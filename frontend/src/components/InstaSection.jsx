@@ -17,7 +17,7 @@ export default function InstaSection({ posts }) {
   const previewPosts = shortPosts.slice(0, 6);
 
   return (
-    <section className="w-full bg-[#FAF8F4] px-3 sm:px-6 lg:px-10 py-7 sm:py-9 border-b border-[#EBE5DC]">
+    <section className="w-full bg-[#F4F6F1] px-3 sm:px-6 lg:px-10 py-7 sm:py-9 border-b border-[#DDE4D6]">
       <SectionHeading
         title="Gift Shorts"
         subtitle="Tap any video to watch with sound"

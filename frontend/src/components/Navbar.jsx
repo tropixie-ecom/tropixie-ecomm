@@ -1,7 +1,6 @@
 import {
   ChevronDown,
   ChevronRight,
-  Heart,
   Home,
   LayoutGrid,
   LogOut,
@@ -18,10 +17,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useCustomer } from '../context/CustomerContext';
-import { useWishlist } from '../context/WishlistContext';
 import { apiRequest, optimizeImageUrl } from '../services/api';
 import { getStorefrontCache } from '../services/cache';
 import { searchProductsFuzzy } from '../utils/fuzzySearch';
+import AnnouncementMarquee from './AnnouncementMarquee';
 
 function formatCustomerName(name, email) {
   const cleanName = String(name || '').trim();
@@ -59,7 +58,6 @@ export default function Navbar({
   const navigate = useNavigate();
   const { totalCount, setIsCartOpen } = useCart();
   const { customer, isLoggedIn, setIsLoginModalOpen, logoutCustomer } = useCustomer();
-  const { wishlistCount, setIsWishlistOpen } = useWishlist();
 
   const [searchPopupOpen, setSearchPopupOpen] = useState(false);
   const [localQuery, setLocalQuery] = useState(searchQuery || '');
@@ -77,6 +75,8 @@ export default function Navbar({
   const profileRef = useRef(null);
   const searchAreaRef = useRef(null);
   const drawerSearchInputRef = useRef(null);
+
+  const effectiveSettings = settings || getStorefrontCache()?.data?.settings || null;
 
   const menuCategories = useMemo(() => {
     if (Array.isArray(propCategories) && propCategories.length > 0) return propCategories;
@@ -216,7 +216,7 @@ export default function Navbar({
     };
   }, [profileMenuOpen]);
 
-  const memberPct = Number(settings?.memberDiscountPercent ?? 10);
+  const memberPct = Number(effectiveSettings?.memberDiscountPercent ?? 10);
 
   function handleSearchSubmit(e) {
     e.preventDefault();
@@ -231,8 +231,11 @@ export default function Navbar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full bg-[#FAF6F0] border-b border-[#E3D7C8] shadow-[0_4px_16px_rgba(62,32,21,0.06)]">
-        {/* Warm Ivory Main Navbar: Mobile (Left Hamburger + Center Logo + Wishlist & Cart) | Desktop (Left Logo + Center Search Bar + Actions) */}
+      <header className="sticky top-0 z-40 w-full bg-[#F4F7F1] border-b border-[#D2DCC9] shadow-[0_4px_16px_rgba(40,51,34,0.08)]">
+        {/* Rolling Green Announcement Ticker above Navbar */}
+        <AnnouncementMarquee settings={effectiveSettings} />
+
+        {/* Main Navbar: Mobile (Left Hamburger + Center Logo + Cart) | Desktop (Left Logo + Wide Search Bar + Cart + Sign in) */}
         <div className="w-full px-3 sm:px-6 lg:px-10 h-16 sm:h-20 lg:h-24 grid grid-cols-[1fr_auto_1fr] md:flex items-center md:justify-between gap-2 sm:gap-4 lg:gap-6">
           {/* Mobile Left: Hamburger Menu Button */}
           <button
@@ -240,7 +243,7 @@ export default function Navbar({
             onClick={() => setMenuOpen(true)}
             aria-label="Open menu"
             aria-expanded={menuOpen}
-            className="md:hidden justify-self-start w-10 h-10 rounded-full border-2 border-[#CBB6A0] bg-white text-[#3E2217] hover:bg-[#5C2C16] hover:border-[#5C2C16] hover:text-white shadow-sm flex items-center justify-center transition-colors"
+            className="md:hidden justify-self-start w-10 h-10 rounded-full border-2 border-[#B5C2AA] bg-white text-[#26331F] hover:bg-[#4F6043] hover:border-[#4F6043] hover:text-white shadow-sm flex items-center justify-center transition-colors"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -252,7 +255,7 @@ export default function Navbar({
           >
             <img
               src="/logo.png"
-              alt={settings?.shopName || 'Tropixie Gifts'}
+              alt={effectiveSettings?.shopName || 'Tropixie Gifts'}
               className="h-12 sm:h-16 lg:h-20 w-auto max-w-[148px] sm:max-w-none object-contain transition-transform duration-200 hover:scale-[1.02]"
             />
           </Link>
@@ -260,8 +263,8 @@ export default function Navbar({
           {/* Desktop Center: Wide Inline Search Bar (between Logo and Right Actions) */}
           <div ref={searchAreaRef} className="hidden md:block flex-1 max-w-4xl mx-2 lg:mx-6 relative">
             <form onSubmit={handleSearchSubmit} className="w-full relative">
-              <div className="flex items-center bg-white border-2 border-[#CBB6A0] focus-within:border-[#5C2C16] focus-within:ring-2 focus-within:ring-[#5C2C16]/15 rounded-full pl-5 pr-2 py-1.5 shadow-sm transition-all">
-                <Search className="w-5 h-5 text-[#8A7566] shrink-0 mr-3 pointer-events-none" />
+              <div className="flex items-center bg-white border-2 border-[#B5C2AA] focus-within:border-[#4F6043] focus-within:ring-2 focus-within:ring-[#4F6043]/15 rounded-full pl-5 pr-2 py-1.5 shadow-sm transition-all">
+                <Search className="w-5 h-5 text-[#657958] shrink-0 mr-3 pointer-events-none" />
                 <input
                   type="text"
                   enterKeyHint="search"
@@ -273,7 +276,7 @@ export default function Navbar({
                     if (onSearchChange) onSearchChange(e.target.value);
                   }}
                   placeholder="Search gifts, hampers, mugs, candles, or item ID..."
-                  className="w-full bg-transparent text-sm sm:text-base text-[#3B2115] placeholder:text-[#8A7566] focus:outline-none py-1.5"
+                  className="w-full bg-transparent text-sm sm:text-base text-[#26331F] placeholder:text-[#6B7E5F] focus:outline-none py-1.5"
                 />
                 {localQuery.trim().length > 0 ? (
                   <button
@@ -283,14 +286,14 @@ export default function Navbar({
                       if (onSearchChange) onSearchChange('');
                     }}
                     aria-label="Clear search"
-                    className="w-8 h-8 rounded-full text-[#8A7566] hover:text-[#3B2115] hover:bg-[#FAF4EC] flex items-center justify-center shrink-0 mr-1.5"
+                    className="w-8 h-8 rounded-full text-[#657958] hover:text-[#26331F] hover:bg-[#EFF3EB] flex items-center justify-center shrink-0 mr-1.5"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 ) : null}
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-full bg-[#5C2C16] hover:bg-[#431E0E] text-[#FFF7EE] text-xs sm:text-sm font-extrabold shrink-0 transition-colors"
+                  className="px-6 py-2.5 rounded-full bg-[#4F6043] hover:bg-[#3A4831] text-white text-xs sm:text-sm font-extrabold shrink-0 transition-colors"
                 >
                   Search
                 </button>
@@ -298,26 +301,26 @@ export default function Navbar({
 
               {/* Live Search Popup — 3 Closest Matching Items */}
               {searchPopupOpen && localQuery.trim().length > 0 ? (
-                <div className="absolute left-0 right-0 top-full mt-2 bg-white border border-[#E3D7C8] rounded-2xl shadow-2xl overflow-hidden z-50">
+                <div className="absolute left-0 right-0 top-full mt-2 bg-white border border-[#D2DCC9] rounded-2xl shadow-2xl overflow-hidden z-50">
                   {liveSuggestions.length === 0 ? (
                     <p className="px-4 py-4 text-xs sm:text-sm text-zinc-500 text-center">
                       No matching gifts found for &ldquo;{localQuery.trim()}&rdquo;
                     </p>
                   ) : (
-                    <div className="divide-y divide-[#EFE7DC]">
+                    <div className="divide-y divide-[#E7EDE1]">
                       {liveSuggestions.map((prod) => (
                         <Link
                           key={prod._id}
                           to={`/product/${prod._id}`}
                           onClick={() => setSearchPopupOpen(false)}
-                          className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-[#FAF4EC] transition-colors"
+                          className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-[#EFF3EB] transition-colors"
                         >
                           <img
                             src={optimizeImageUrl(prod.imageUrl, 120)}
                             alt={prod.title}
-                            className="w-12 h-12 rounded-xl object-cover bg-[#FAF4EC] border border-[#E3D7C8] shrink-0"
+                            className="w-12 h-12 rounded-xl object-cover bg-[#EFF3EB] border border-[#D2DCC9] shrink-0"
                           />
-                          <span className="text-sm font-bold text-[#3B2115] line-clamp-1">
+                          <span className="text-sm font-bold text-[#26331F] line-clamp-1">
                             {prod.title}
                           </span>
                         </Link>
@@ -327,7 +330,7 @@ export default function Navbar({
 
                   <button
                     type="submit"
-                    className="w-full px-4 py-2.5 bg-[#FAF4EC] border-t border-[#E3D7C8] text-xs font-bold text-[#5C2C16] hover:text-[#9D7555] text-center"
+                    className="w-full px-4 py-2.5 bg-[#EFF3EB] border-t border-[#D2DCC9] text-xs font-bold text-[#4F6043] hover:text-[#26331F] text-center"
                   >
                     See all results for &ldquo;{localQuery.trim()}&rdquo; &rarr;
                   </button>
@@ -336,34 +339,15 @@ export default function Navbar({
             </form>
           </div>
 
-          {/* Right: Wishlist, Cart (visible on mobile & desktop beside Wishlist), Desktop Profile/Sign in */}
-          <div className="justify-self-end flex items-center gap-1.5 sm:gap-3 shrink-0">
-
-            {/* Wishlist Heart */}
-            <button
-              type="button"
-              onClick={() => setIsWishlistOpen(true)}
-              aria-label="Open wishlist"
-              title="Wishlist"
-              className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 border-[#CBB6A0] bg-white text-[#3E2217] hover:bg-[#5C2C16] hover:border-[#5C2C16] hover:text-white shadow-sm flex items-center justify-center transition-colors"
-            >
-              <Heart
-                className={`w-4.5 h-4.5 ${wishlistCount > 0 ? 'fill-[#B84A39] text-[#B84A39]' : ''}`}
-              />
-              {wishlistCount > 0 ? (
-                <span className="absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 text-[10px] font-bold rounded-full bg-[#B84A39] text-white ring-2 ring-white flex items-center justify-center">
-                  {wishlistCount}
-                </span>
-              ) : null}
-            </button>
-
-            {/* Cart Button (always visible right beside Wishlist on mobile & desktop) */}
+          {/* Right: Cart & Desktop Profile/Sign in */}
+          <div className="justify-self-end flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Cart Button (always visible on mobile & desktop) */}
             <button
               type="button"
               onClick={() => setIsCartOpen((prev) => !prev)}
               aria-label="Open cart"
               title="Shopping Cart"
-              className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 border-[#CBB6A0] bg-white text-[#3E2217] hover:bg-[#5C2C16] hover:border-[#5C2C16] hover:text-white shadow-sm flex items-center justify-center transition-colors"
+              className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 border-[#B5C2AA] bg-white text-[#26331F] hover:bg-[#4F6043] hover:border-[#4F6043] hover:text-white shadow-sm flex items-center justify-center transition-colors"
             >
               <ShoppingBag className={`w-4.5 h-4.5 ${totalCount > 0 ? 'text-[#16A34A]' : ''}`} />
               {totalCount > 0 ? (
@@ -384,30 +368,30 @@ export default function Navbar({
                       onClick={() => setProfileMenuOpen((prev) => !prev)}
                       aria-expanded={profileMenuOpen}
                       aria-label="Customer account menu"
-                      className="inline-flex items-center gap-1.5 h-10 sm:h-11 px-3 sm:px-5 rounded-full bg-[#5C2C16] hover:bg-white border-2 border-[#5C2C16] text-[#FFF7EE] hover:text-[#5C2C16] text-xs sm:text-sm font-extrabold shadow-sm transition-all"
+                      className="inline-flex items-center gap-1.5 h-11 px-4 sm:px-5 rounded-full bg-[#4F6043] hover:bg-white border-2 border-[#4F6043] text-white hover:text-[#4F6043] text-xs sm:text-sm font-extrabold shadow-sm transition-all"
                     >
-                      <span className="w-6 h-6 rounded-full bg-[#FFF7EE] text-[#5C2C16] text-[10px] font-extrabold flex items-center justify-center shrink-0 sm:hidden">
+                      <span className="w-6 h-6 rounded-full bg-white text-[#4F6043] text-[10px] font-extrabold flex items-center justify-center shrink-0 sm:hidden">
                         {display.mobileInitials}
                       </span>
-                      <User className="hidden sm:block w-3.5 h-3.5 text-[#FFF7EE] shrink-0" />
+                      <User className="hidden sm:block w-3.5 h-3.5 shrink-0" />
                       <span className="hidden sm:inline max-w-[130px] truncate">
                         {display.desktopLabel}
                       </span>
-                      <ChevronDown className="w-3.5 h-3.5 text-[#FFF7EE] shrink-0" />
+                      <ChevronDown className="w-3.5 h-3.5 shrink-0" />
                     </button>
 
                     {profileMenuOpen ? (
-                      <div className="absolute right-0 mt-2 w-64 bg-white border border-[#E3D7C8] rounded-2xl shadow-[0_12px_32px_rgba(62,32,21,0.16)] overflow-hidden z-50">
-                        <div className="px-3.5 py-3 bg-[#FAF4EC] border-b border-[#E8DDD0] space-y-0.5">
-                          <p className="text-xs font-extrabold text-[#3B2115] truncate">
+                      <div className="absolute right-0 mt-2 w-64 bg-white border border-[#D2DCC9] rounded-2xl shadow-[0_12px_32px_rgba(40,51,34,0.16)] overflow-hidden z-50">
+                        <div className="px-3.5 py-3 bg-[#EFF3EB] border-b border-[#D6DFCE] space-y-0.5">
+                          <p className="text-xs font-extrabold text-[#26331F] truncate">
                             {customer?.name || display.desktopLabel}
                           </p>
-                          <p className="text-[11px] text-[#6E584B] truncate">{customer?.email}</p>
+                          <p className="text-[11px] text-[#4D5D43] truncate">{customer?.email}</p>
                           {customer?.phone ? (
-                            <p className="text-[11px] text-[#5C4438]">{customer.phone}</p>
+                            <p className="text-[11px] text-[#4F6043]">{customer.phone}</p>
                           ) : null}
                           {memberPct > 0 ? (
-                            <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#5C2C16]/10 text-[#5C2C16] text-[10px] font-bold">
+                            <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#4F6043]/15 text-[#4F6043] text-[10px] font-bold">
                               {memberPct}% Member Discount Active
                             </span>
                           ) : null}
@@ -417,9 +401,9 @@ export default function Navbar({
                           <Link
                             to="/orders"
                             onClick={() => setProfileMenuOpen(false)}
-                            className="w-full px-3.5 py-2.5 text-xs font-semibold text-[#3B2115] hover:bg-[#FAF4EC] flex items-center gap-2.5 transition-colors"
+                            className="w-full px-3.5 py-2.5 text-xs font-semibold text-[#26331F] hover:bg-[#EFF3EB] flex items-center gap-2.5 transition-colors"
                           >
-                            <Package className="w-4 h-4 text-[#9D7555]" />
+                            <Package className="w-4 h-4 text-[#657958]" />
                             <span>My Orders</span>
                           </Link>
 
@@ -429,13 +413,13 @@ export default function Navbar({
                               setProfileMenuOpen(false);
                               setIsLoginModalOpen(true);
                             }}
-                            className="w-full px-3.5 py-2.5 text-left text-xs font-semibold text-[#3B2115] hover:bg-[#FAF4EC] flex items-center gap-2.5 transition-colors"
+                            className="w-full px-3.5 py-2.5 text-left text-xs font-semibold text-[#26331F] hover:bg-[#EFF3EB] flex items-center gap-2.5 transition-colors"
                           >
-                            <Pencil className="w-4 h-4 text-[#5C2C16]" />
+                            <Pencil className="w-4 h-4 text-[#4F6043]" />
                             <span>Change Name, Number &amp; Address</span>
                           </button>
 
-                          <div className="my-1 border-t border-[#EFE7DC]" />
+                          <div className="my-1 border-t border-[#E7EDE1]" />
 
                           <button
                             type="button"
@@ -458,7 +442,7 @@ export default function Navbar({
               <button
                 type="button"
                 onClick={() => setIsLoginModalOpen(true)}
-                className="hidden md:inline-flex h-11 sm:h-12 px-6 sm:px-8 rounded-full border-2 border-[#D4A373] bg-gradient-to-r from-[#5C2C16] via-[#7A3E21] to-[#5C2C16] hover:from-white hover:via-[#FFF9F2] hover:to-white text-[#FFF7EE] hover:text-[#5C2C16] hover:border-[#5C2C16] text-sm sm:text-base font-extrabold ring-2 ring-[#E1A850]/45 shadow-[0_6px_18px_rgba(92,44,22,0.28)] hover:shadow-[0_8px_22px_rgba(212,163,115,0.45)] hover:-translate-y-0.5 items-center gap-2 transition-all duration-200"
+                className="hidden md:inline-flex h-11 sm:h-12 px-6 sm:px-8 rounded-full border-2 border-[#3A4831] bg-gradient-to-r from-[#4F6043] via-[#5F7352] to-[#4F6043] hover:from-white hover:via-[#F7FAF4] hover:to-white text-white hover:text-[#4F6043] hover:border-[#4F6043] text-sm sm:text-base font-extrabold ring-2 ring-[#8DA07E]/45 shadow-[0_6px_18px_rgba(79,96,67,0.3)] hover:shadow-[0_8px_22px_rgba(79,96,67,0.42)] hover:-translate-y-0.5 items-center gap-2 transition-all duration-200"
               >
                 <User className="w-4.5 h-4.5 shrink-0" />
                 <span>Sign in</span>
@@ -483,17 +467,17 @@ export default function Navbar({
             role="dialog"
             aria-modal="true"
             aria-label="Mobile menu"
-            className={`w-[84%] max-w-[320px] h-full bg-[#FAF6F0] border-r-2 border-[#D4A373] shadow-2xl flex flex-col transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none will-change-transform ${
+            className={`w-[84%] max-w-[320px] h-full bg-[#F4F7F1] border-r-2 border-[#8DA07E] shadow-2xl flex flex-col transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none will-change-transform ${
               menuVisible ? 'translate-x-0' : '-translate-x-full'
             }`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Drawer Header */}
-            <div className="px-4 h-16 border-b border-[#E3D7C8] flex items-center justify-between shrink-0 bg-white">
+            <div className="px-4 h-16 border-b border-[#D2DCC9] flex items-center justify-between shrink-0 bg-white">
               <Link to="/" onClick={() => setMenuOpen(false)} className="flex items-center">
                 <img
                   src="/logo.png"
-                  alt={settings?.shopName || 'Tropixie Gifts'}
+                  alt={effectiveSettings?.shopName || 'Tropixie Gifts'}
                   className="h-11 w-auto object-contain"
                 />
               </Link>
@@ -501,7 +485,7 @@ export default function Navbar({
                 type="button"
                 onClick={() => setMenuOpen(false)}
                 aria-label="Close menu"
-                className="w-9 h-9 rounded-full border border-[#D6C9B8] bg-[#FAF6F0] text-[#3B2115] flex items-center justify-center"
+                className="w-9 h-9 rounded-full border border-[#B5C2AA] bg-[#F4F7F1] text-[#26331F] flex items-center justify-center"
               >
                 <X className="w-4.5 h-4.5" />
               </button>
@@ -511,34 +495,35 @@ export default function Navbar({
               {/* Quick Search inside Hamburger */}
               <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-[#8A7566] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#657958] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     ref={drawerSearchInputRef}
-                    type="search"
+                    type="text"
+                    enterKeyHint="search"
                     value={localQuery}
                     onChange={(e) => {
                       setLocalQuery(e.target.value);
                       if (onSearchChange) onSearchChange(e.target.value);
                     }}
                     placeholder="Search gifts..."
-                    className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-[#D9CCBC] rounded-full text-[#3B2115] placeholder:text-[#8A7566] focus:outline-none focus:border-[#5C2C16]"
+                    className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-[#B5C2AA] rounded-full text-[#26331F] placeholder:text-[#6B7E5F] focus:outline-none focus:border-[#4F6043]"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="px-3.5 py-2 rounded-full bg-[#5C2C16] text-[#FFF7EE] text-xs font-extrabold shrink-0"
+                  className="px-3.5 py-2 rounded-full bg-[#4F6043] text-white text-xs font-extrabold shrink-0"
                 >
                   Go
                 </button>
               </form>
 
-              {/* Quick Links matching the Mobile Bottom Dock: Home, Customize, Category, Search, Account */}
+              {/* Quick Links matching Mobile Bottom Dock: Home, Customize, Category, Search, Account */}
               <div className="space-y-1.5">
-                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#8A7566] px-1">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#657958] px-1">
                   Menu
                 </p>
 
-                <div className="bg-white border border-[#E3D7C8] rounded-2xl overflow-hidden divide-y divide-[#F2E9DE]">
+                <div className="bg-white border border-[#D2DCC9] rounded-2xl overflow-hidden divide-y divide-[#E7EDE1]">
                   <Link
                     to="/"
                     onClick={() => {
@@ -547,49 +532,49 @@ export default function Navbar({
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }
                     }}
-                    className="flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-[#3B2115] hover:bg-[#FAF4EC]"
+                    className="flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-[#26331F] hover:bg-[#EFF3EB]"
                   >
                     <span className="flex items-center gap-2.5">
-                      <Home className="w-4 h-4 text-[#9D7555]" />
+                      <Home className="w-4 h-4 text-[#657958]" />
                       <span>Home</span>
                     </span>
-                    <ChevronRight className="w-4 h-4 text-[#9D7555]" />
+                    <ChevronRight className="w-4 h-4 text-[#657958]" />
                   </Link>
 
                   <Link
                     to="/customize"
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-[#3B2115] hover:bg-[#FAF4EC]"
+                    className="flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-[#26331F] hover:bg-[#EFF3EB]"
                   >
                     <span className="flex items-center gap-2.5">
-                      <Sparkles className="w-4 h-4 text-[#9D7555]" />
+                      <Sparkles className="w-4 h-4 text-[#657958]" />
                       <span>Customize</span>
                     </span>
-                    <ChevronRight className="w-4 h-4 text-[#9D7555]" />
+                    <ChevronRight className="w-4 h-4 text-[#657958]" />
                   </Link>
 
                   <Link
                     to="/shop"
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-[#3B2115] hover:bg-[#FAF4EC]"
+                    className="flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-[#26331F] hover:bg-[#EFF3EB]"
                   >
                     <span className="flex items-center gap-2.5">
-                      <LayoutGrid className="w-4 h-4 text-[#9D7555]" />
+                      <LayoutGrid className="w-4 h-4 text-[#657958]" />
                       <span>Category (All Gifts)</span>
                     </span>
-                    <ChevronRight className="w-4 h-4 text-[#9D7555]" />
+                    <ChevronRight className="w-4 h-4 text-[#657958]" />
                   </Link>
 
                   <button
                     type="button"
                     onClick={() => drawerSearchInputRef.current?.focus()}
-                    className="w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-[#3B2115] hover:bg-[#FAF4EC] text-left"
+                    className="w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-[#26331F] hover:bg-[#EFF3EB] text-left"
                   >
                     <span className="flex items-center gap-2.5">
-                      <Search className="w-4 h-4 text-[#9D7555]" />
+                      <Search className="w-4 h-4 text-[#657958]" />
                       <span>Search</span>
                     </span>
-                    <ChevronRight className="w-4 h-4 text-[#9D7555]" />
+                    <ChevronRight className="w-4 h-4 text-[#657958]" />
                   </button>
 
                   {isLoggedIn ? (
@@ -597,13 +582,13 @@ export default function Navbar({
                       <Link
                         to="/orders"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-[#3B2115] hover:bg-[#FAF4EC]"
+                        className="flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-[#26331F] hover:bg-[#EFF3EB]"
                       >
                         <span className="flex items-center gap-2.5">
-                          <User className="w-4 h-4 text-[#9D7555]" />
+                          <User className="w-4 h-4 text-[#657958]" />
                           <span>Account ({customer?.name || 'My Orders'})</span>
                         </span>
-                        <ChevronRight className="w-4 h-4 text-[#9D7555]" />
+                        <ChevronRight className="w-4 h-4 text-[#657958]" />
                       </Link>
                       <button
                         type="button"
@@ -611,13 +596,13 @@ export default function Navbar({
                           setMenuOpen(false);
                           setIsLoginModalOpen(true);
                         }}
-                        className="w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-bold text-[#5C2C16] hover:bg-[#FAF4EC] text-left"
+                        className="w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-bold text-[#4F6043] hover:bg-[#EFF3EB] text-left"
                       >
                         <span className="flex items-center gap-2.5">
-                          <Pencil className="w-3.5 h-3.5 text-[#9D7555]" />
+                          <Pencil className="w-3.5 h-3.5 text-[#657958]" />
                           <span>Edit Name, Number &amp; Address</span>
                         </span>
-                        <ChevronRight className="w-4 h-4 text-[#9D7555]" />
+                        <ChevronRight className="w-4 h-4 text-[#657958]" />
                       </button>
                       <button
                         type="button"
@@ -638,13 +623,13 @@ export default function Navbar({
                         setMenuOpen(false);
                         setIsLoginModalOpen(true);
                       }}
-                      className="w-full flex items-center justify-between px-4 py-3.5 bg-gradient-to-r from-[#5C2C16] to-[#7A3E21] text-[#FFF7EE] text-sm font-extrabold text-left"
+                      className="w-full flex items-center justify-between px-4 py-3.5 bg-gradient-to-r from-[#4F6043] to-[#617552] text-white text-sm font-extrabold text-left"
                     >
                       <span className="flex items-center gap-2.5">
-                        <User className="w-4.5 h-4.5 text-[#F4CA7B]" />
+                        <User className="w-4.5 h-4.5 text-[#DCE5D5]" />
                         <span>Account / Sign in</span>
                       </span>
-                      <ChevronRight className="w-4 h-4 text-[#F4CA7B]" />
+                      <ChevronRight className="w-4 h-4 text-[#DCE5D5]" />
                     </button>
                   )}
                 </div>
@@ -652,11 +637,11 @@ export default function Navbar({
 
               {/* Word-Only Categories List (no images) */}
               <div className="space-y-1.5">
-                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#8A7566] px-1">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#657958] px-1">
                   Categories
                 </p>
 
-                <div className="bg-white border border-[#E3D7C8] rounded-2xl overflow-hidden divide-y divide-[#F2E9DE]">
+                <div className="bg-white border border-[#D2DCC9] rounded-2xl overflow-hidden divide-y divide-[#E7EDE1]">
                   {menuCategories.length === 0 ? (
                     <p className="px-3.5 py-3 text-xs text-zinc-500">Loading categories...</p>
                   ) : (
@@ -665,10 +650,10 @@ export default function Navbar({
                         key={cat._id}
                         to={`/category/${cat.slug}`}
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-[#3B2115] hover:bg-[#FAF4EC] transition-colors"
+                        className="flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-[#26331F] hover:bg-[#EFF3EB] transition-colors"
                       >
                         <span className="truncate">{cat.name}</span>
-                        <ChevronRight className="w-4 h-4 text-[#9D7555] shrink-0" />
+                        <ChevronRight className="w-4 h-4 text-[#657958] shrink-0" />
                       </Link>
                     ))
                   )}

@@ -104,7 +104,7 @@ function OptionChipInput({
           {items.map((opt) => (
             <span
               key={opt}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#5C2C16] text-[#FFF7EE] text-xs font-bold"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#4F6043] text-white text-xs font-bold"
             >
               <span>{opt}</span>
               <button
@@ -143,12 +143,12 @@ function OptionChipInput({
           }}
           onBlur={commitDraft}
           placeholder={placeholder}
-          className="flex-1 px-3 py-1.5 text-xs sm:text-sm bg-white border border-zinc-300 rounded-lg focus:outline-none focus:border-[#5C2C16]"
+          className="flex-1 px-3 py-1.5 text-xs sm:text-sm bg-white border border-zinc-300 rounded-lg focus:outline-none focus:border-[#4F6043]"
         />
         <button
           type="button"
           onClick={commitDraft}
-          className="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-[#5C2C16] text-white text-xs font-bold shrink-0"
+          className="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-[#4F6043] text-white text-xs font-bold shrink-0"
         >
           Add
         </button>
@@ -166,8 +166,8 @@ function OptionChipInput({
                 onClick={() => togglePreset(preset)}
                 className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border transition-colors ${
                   active
-                    ? 'bg-[#9D7555] text-white border-[#8E6849]'
-                    : 'bg-white text-zinc-700 border-zinc-300 hover:border-[#5C2C16]'
+                    ? 'bg-[#657958] text-white border-[#4F6043]'
+                    : 'bg-white text-zinc-700 border-zinc-300 hover:border-[#4F6043]'
                 }`}
               >
                 {active ? `✓ ${preset}` : `+ ${preset}`}

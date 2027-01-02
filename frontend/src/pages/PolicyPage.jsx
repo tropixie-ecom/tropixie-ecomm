@@ -5,7 +5,6 @@ import CartDrawer from '../components/CartDrawer';
 import CustomerLoginModal from '../components/CustomerLoginModal';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
-import WishlistDrawer from '../components/WishlistDrawer';
 import { apiRequest } from '../services/api';
 import { getStorefrontCache } from '../services/cache';
 
@@ -56,7 +55,7 @@ export default function PolicyPage({ type = 'privacy' }) {
         },
         {
           heading: '3. Local Storage & Caching',
-          body: `Your shopping cart, wishlist, and catalog cache may be saved in your browser's localStorage/sessionStorage to provide fast page loading and preserve your selected gifts across refreshes.`,
+          body: `Your shopping cart and catalog cache may be saved in your browser's localStorage/sessionStorage to provide fast page loading and preserve your selected gifts across refreshes.`,
         },
         {
           heading: '4. Data Sharing & Protection',
@@ -143,7 +142,7 @@ export default function PolicyPage({ type = 'privacy' }) {
   }, [activeDoc.title, shopName]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F4] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#F4F6F1] overflow-x-clip">
       <Navbar settings={settings} />
 
       <main className="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5">
@@ -224,7 +223,6 @@ export default function PolicyPage({ type = 'privacy' }) {
 
       <Footer settings={settings} />
       <CartDrawer settings={settings} />
-      <WishlistDrawer settings={settings} />
       <CustomerLoginModal memberDiscountPercent={settings?.memberDiscountPercent ?? 10} />
     </div>
   );

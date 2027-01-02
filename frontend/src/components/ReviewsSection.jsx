@@ -194,7 +194,7 @@ export default function ReviewsSection({ reviews }) {
   const activeReview = fullscreenIdx !== null ? reviews[fullscreenIdx] : null;
 
   return (
-    <section className="w-full bg-[#FAF8F4] py-8 sm:py-10">
+    <section className="w-full bg-[#F4F6F1] py-8 sm:py-10">
       <div className="px-3 sm:px-6 lg:px-10">
         <SectionHeading
           title="Happy Customers"
@@ -210,7 +210,7 @@ export default function ReviewsSection({ reviews }) {
             className="group w-72 sm:w-80 rounded-[18px] tropixie-card-frame-interactive text-left"
           >
             <div className="w-full bg-white rounded-[16px] overflow-hidden flex flex-col">
-              <div className="relative aspect-[3/4] bg-[#FAF4EC] w-full overflow-hidden">
+              <div className="relative aspect-[3/4] bg-[#EFF3EB] w-full overflow-hidden">
                 <img
                   src={optimizeImageUrl(reviews[0].imageUrl, 800)}
                   alt={
@@ -220,19 +220,19 @@ export default function ReviewsSection({ reviews }) {
                   }
                   className="w-full h-full object-cover"
                 />
-                <span className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white/95 text-[#3B2115] flex items-center justify-center shadow-md opacity-90 group-hover:scale-105 transition-transform">
+                <span className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white/95 text-[#26331F] flex items-center justify-center shadow-md opacity-90 group-hover:scale-105 transition-transform">
                   <Maximize2 className="w-4 h-4" />
                 </span>
               </div>
               {(reviews[0].customerName || reviews[0].note) && (
                 <div className="p-3.5 sm:p-4">
                   {reviews[0].customerName ? (
-                    <p className="text-base font-extrabold text-[#3B2115] truncate">
+                    <p className="text-base font-extrabold text-[#26331F] truncate">
                       {reviews[0].customerName}
                     </p>
                   ) : null}
                   {reviews[0].note ? (
-                    <p className="text-xs sm:text-sm text-[#6E584B] line-clamp-3 mt-1 leading-snug">
+                    <p className="text-xs sm:text-sm text-[#4D5D43] line-clamp-3 mt-1 leading-snug">
                       {reviews[0].note}
                     </p>
                   ) : null}
@@ -258,7 +258,7 @@ export default function ReviewsSection({ reviews }) {
             type="button"
             onClick={() => handleArrow(-1)}
             aria-label="Previous review"
-            className="absolute left-2 sm:left-5 lg:left-8 top-1/2 -translate-y-1/2 z-[38] w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/95 hover:bg-[#5C2C16] text-[#3B2115] hover:text-white border border-[#D4B59A] shadow-lg flex items-center justify-center transition-colors"
+            className="absolute left-2 sm:left-5 lg:left-8 top-1/2 -translate-y-1/2 z-[38] w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/95 hover:bg-[#4F6043] text-[#26331F] hover:text-white border border-[#B5C2AA] shadow-lg flex items-center justify-center transition-colors"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
@@ -268,7 +268,7 @@ export default function ReviewsSection({ reviews }) {
             type="button"
             onClick={() => handleArrow(1)}
             aria-label="Next review"
-            className="absolute right-2 sm:right-5 lg:right-8 top-1/2 -translate-y-1/2 z-[38] w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/95 hover:bg-[#5C2C16] text-[#3B2115] hover:text-white border border-[#D4B59A] shadow-lg flex items-center justify-center transition-colors"
+            className="absolute right-2 sm:right-5 lg:right-8 top-1/2 -translate-y-1/2 z-[38] w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/95 hover:bg-[#4F6043] text-[#26331F] hover:text-white border border-[#B5C2AA] shadow-lg flex items-center justify-center transition-colors"
           >
             <ChevronRight className="w-6 h-6" />
           </button>
@@ -300,7 +300,7 @@ export default function ReviewsSection({ reviews }) {
                 className="group rounded-[20px] tropixie-card-frame text-left cursor-pointer focus:outline-none"
               >
                 <div className="w-full bg-white rounded-[18px] overflow-hidden flex flex-col">
-                  <div className="relative aspect-[3/4] bg-[#FAF4EC] w-full shrink-0 overflow-hidden">
+                  <div className="relative aspect-[3/4] bg-[#EFF3EB] w-full shrink-0 overflow-hidden">
                     <img
                       src={optimizeImageUrl(review.imageUrl, 800)}
                       alt={
@@ -312,19 +312,19 @@ export default function ReviewsSection({ reviews }) {
                       draggable={false}
                       className="w-full h-full object-cover"
                     />
-                    <span className="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 text-[#3B2115] border border-[#E5D9CA] flex items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span className="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 text-[#26331F] border border-[#D2DCC9] flex items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition-opacity">
                       <Maximize2 className="w-4 h-4" />
                     </span>
                   </div>
                   {(review.customerName || review.note) && (
                     <div className="p-3 sm:p-4 h-[98px] sm:h-[108px] overflow-hidden">
                       {review.customerName ? (
-                        <p className="text-sm sm:text-base font-extrabold text-[#3B2115] truncate">
+                        <p className="text-sm sm:text-base font-extrabold text-[#26331F] truncate">
                           {review.customerName}
                         </p>
                       ) : null}
                       {review.note ? (
-                        <p className="text-xs sm:text-sm text-[#6E584B] line-clamp-3 mt-1 leading-snug">
+                        <p className="text-xs sm:text-sm text-[#4D5D43] line-clamp-3 mt-1 leading-snug">
                           {review.note}
                         </p>
                       ) : null}
@@ -347,7 +347,7 @@ export default function ReviewsSection({ reviews }) {
             type="button"
             onClick={() => setFullscreenIdx(null)}
             aria-label="Close fullscreen review"
-            className="fixed top-4 right-4 z-50 w-11 h-11 rounded-full bg-white text-[#3B2115] hover:bg-[#5C2C16] hover:text-white flex items-center justify-center shadow-lg transition-colors"
+            className="fixed top-4 right-4 z-50 w-11 h-11 rounded-full bg-white text-[#26331F] hover:bg-[#4F6043] hover:text-white flex items-center justify-center shadow-lg transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -361,7 +361,7 @@ export default function ReviewsSection({ reviews }) {
                   setFullscreenIdx((prev) => (prev - 1 + count) % count);
                 }}
                 aria-label="Previous fullscreen review"
-                className="fixed left-3 sm:left-6 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-full bg-white/95 hover:bg-[#5C2C16] text-[#3B2115] hover:text-white flex items-center justify-center shadow-lg transition-colors"
+                className="fixed left-3 sm:left-6 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-full bg-white/95 hover:bg-[#4F6043] text-[#26331F] hover:text-white flex items-center justify-center shadow-lg transition-colors"
               >
                 <ChevronLeft className="w-6 h-6" />
               </button>
@@ -373,7 +373,7 @@ export default function ReviewsSection({ reviews }) {
                   setFullscreenIdx((prev) => (prev + 1) % count);
                 }}
                 aria-label="Next fullscreen review"
-                className="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-full bg-white/95 hover:bg-[#5C2C16] text-[#3B2115] hover:text-white flex items-center justify-center shadow-lg transition-colors"
+                className="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-full bg-white/95 hover:bg-[#4F6043] text-[#26331F] hover:text-white flex items-center justify-center shadow-lg transition-colors"
               >
                 <ChevronRight className="w-6 h-6" />
               </button>
@@ -396,12 +396,12 @@ export default function ReviewsSection({ reviews }) {
             {(activeReview.customerName || activeReview.note) && (
               <div className="w-full max-w-xl bg-white rounded-2xl px-4 py-3 text-center shadow-lg">
                 {activeReview.customerName ? (
-                  <p className="text-base font-extrabold text-[#3B2115]">
+                  <p className="text-base font-extrabold text-[#26331F]">
                     {activeReview.customerName}
                   </p>
                 ) : null}
                 {activeReview.note ? (
-                  <p className="text-xs sm:text-sm text-[#6E584B] mt-1">{activeReview.note}</p>
+                  <p className="text-xs sm:text-sm text-[#4D5D43] mt-1">{activeReview.note}</p>
                 ) : null}
               </div>
             )}

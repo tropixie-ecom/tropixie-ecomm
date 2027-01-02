@@ -19,7 +19,6 @@ import CartDrawer from '../components/CartDrawer';
 import CustomerLoginModal from '../components/CustomerLoginModal';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
-import WishlistDrawer from '../components/WishlistDrawer';
 import { useCart } from '../context/CartContext';
 import { useCustomer } from '../context/CustomerContext';
 import {
@@ -301,7 +300,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F4] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#F4F6F1] overflow-x-clip">
       <Navbar settings={settings} />
 
       <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7">
@@ -708,7 +707,7 @@ export default function CheckoutPage() {
                             <div className="flex items-start justify-between gap-2">
                               <Link
                                 to={`/product/${item.productId || item._id}`}
-                                className="text-sm font-bold text-[#3B2115] hover:text-[#7C4426] line-clamp-2"
+                                className="text-sm font-bold text-[#26331F] hover:text-[#4F6043] line-clamp-2"
                               >
                                 {item.title}
                               </Link>
@@ -748,7 +747,7 @@ export default function CheckoutPage() {
                                 >
                                   <Minus className="w-3.5 h-3.5" />
                                 </button>
-                                <span className="px-3 text-xs font-bold text-[#3B2115]">
+                                <span className="px-3 text-xs font-bold text-[#26331F]">
                                   {item.quantity}
                                 </span>
                                 <button
@@ -767,11 +766,11 @@ export default function CheckoutPage() {
 
                               <div className="text-right">
                                 {isCustom ? (
-                                  <span className="text-xs font-bold text-[#7C4426]">
+                                  <span className="text-xs font-bold text-[#4F6043]">
                                     WhatsApp Quote
                                   </span>
                                 ) : (
-                                  <span className="text-sm font-extrabold text-[#3B2115]">
+                                  <span className="text-sm font-extrabold text-[#26331F]">
                                     {currency}
                                     {(Number(item.unitPrice) || 0) * item.quantity}
                                   </span>
@@ -784,15 +783,15 @@ export default function CheckoutPage() {
                         {/* Direct Buy Now Customization Options (only shown when configured by owner) */}
                         {hasBuyNowOptions ? (
                           <div className="pt-2.5 border-t border-zinc-200 bg-white rounded-lg p-3 space-y-2.5">
-                            <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#5C2C16]">
+                            <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#4F6043]">
                               Customize Your Selection
                             </p>
 
                             {materialOptions.length > 0 ? (
                               <div className="space-y-1">
-                                <p className="text-xs font-bold text-[#3B2115]">
+                                <p className="text-xs font-bold text-[#26331F]">
                                   Material:{' '}
-                                  <span className="text-[#7C4426]">{item.material || 'Select'}</span>
+                                  <span className="text-[#4F6043]">{item.material || 'Select'}</span>
                                 </p>
                                 <div className="flex flex-wrap gap-1.5">
                                   {materialOptions.map((mat) => {
@@ -804,8 +803,8 @@ export default function CheckoutPage() {
                                         onClick={() => updateBuyNowOptions({ material: mat })}
                                         className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors ${
                                           active
-                                            ? 'bg-[#5C2C16] text-[#FFF7EE] border-[#5C2C16]'
-                                            : 'bg-[#FAF4EC] text-[#3B2115] border-[#D4B59A] hover:border-[#5C2C16]'
+                                            ? 'bg-[#4F6043] text-white border-[#4F6043]'
+                                            : 'bg-[#EFF3EB] text-[#26331F] border-[#B5C2AA] hover:border-[#4F6043]'
                                         }`}
                                       >
                                         {mat}
@@ -818,9 +817,9 @@ export default function CheckoutPage() {
 
                             {colorOptions.length > 0 ? (
                               <div className="space-y-1">
-                                <p className="text-xs font-bold text-[#3B2115]">
+                                <p className="text-xs font-bold text-[#26331F]">
                                   Color:{' '}
-                                  <span className="text-[#7C4426]">{item.color || 'Select'}</span>
+                                  <span className="text-[#4F6043]">{item.color || 'Select'}</span>
                                 </p>
                                 <div className="flex flex-wrap gap-1.5">
                                   {colorOptions.map((col) => {
@@ -832,8 +831,8 @@ export default function CheckoutPage() {
                                         onClick={() => updateBuyNowOptions({ color: col })}
                                         className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors ${
                                           active
-                                            ? 'bg-[#5C2C16] text-[#FFF7EE] border-[#5C2C16]'
-                                            : 'bg-[#FAF4EC] text-[#3B2115] border-[#D4B59A] hover:border-[#5C2C16]'
+                                            ? 'bg-[#4F6043] text-white border-[#4F6043]'
+                                            : 'bg-[#EFF3EB] text-[#26331F] border-[#B5C2AA] hover:border-[#4F6043]'
                                         }`}
                                       >
                                         {col}
@@ -846,9 +845,9 @@ export default function CheckoutPage() {
 
                             {sizeOptions.length > 0 ? (
                               <div className="space-y-1">
-                                <p className="text-xs font-bold text-[#3B2115]">
+                                <p className="text-xs font-bold text-[#26331F]">
                                   Size:{' '}
-                                  <span className="text-[#7C4426]">{item.size || 'Select'}</span>
+                                  <span className="text-[#4F6043]">{item.size || 'Select'}</span>
                                 </p>
                                 <div className="flex flex-wrap gap-1.5">
                                   {sizeOptions.map((sz) => {
@@ -860,8 +859,8 @@ export default function CheckoutPage() {
                                         onClick={() => updateBuyNowOptions({ size: sz })}
                                         className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors ${
                                           active
-                                            ? 'bg-[#5C2C16] text-[#FFF7EE] border-[#5C2C16]'
-                                            : 'bg-[#FAF4EC] text-[#3B2115] border-[#D4B59A] hover:border-[#5C2C16]'
+                                            ? 'bg-[#4F6043] text-white border-[#4F6043]'
+                                            : 'bg-[#EFF3EB] text-[#26331F] border-[#B5C2AA] hover:border-[#4F6043]'
                                         }`}
                                       >
                                         {sz}
@@ -1025,7 +1024,6 @@ export default function CheckoutPage() {
 
       <Footer settings={settings} />
       <CartDrawer settings={settings} />
-      <WishlistDrawer settings={settings} />
       <CustomerLoginModal memberDiscountPercent={settings?.memberDiscountPercent ?? 10} />
     </div>
   );
