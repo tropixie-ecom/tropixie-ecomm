@@ -37,9 +37,9 @@ export default function AnnouncementMarquee({ settings }) {
   const durationSec = Number((52.2 - speedVal * 4.22).toFixed(1));
 
   return (
-    <div className="tropixie-marquee-wrap w-full bg-gradient-to-r from-[#3A4831] via-[#4F6043] to-[#3A4831] border-b border-white/25 overflow-hidden h-12 sm:h-14 flex items-center shadow-xs">
+    <div className="tropixie-marquee-wrap w-full bg-gradient-to-r from-[#3A4831] via-[#4F6043] to-[#3A4831] border-b border-white/25 overflow-hidden h-16 sm:h-14 flex items-center shadow-xs">
       <div
-        className="tropixie-marquee-track text-xs sm:text-sm font-extrabold tracking-wide text-white"
+        className="tropixie-marquee-track text-[13px] sm:text-sm font-extrabold tracking-wide text-white"
         style={{ animationDuration: `${durationSec}s` }}
       >
         {[0, 1].map((dupIdx) => (
@@ -51,7 +51,7 @@ export default function AnnouncementMarquee({ settings }) {
             {lines.map((line, i) => (
               <span
                 key={`${dupIdx}-${i}`}
-                className="inline-flex items-center gap-2 px-4 sm:px-5 py-1.5 sm:py-2 rounded-full border-[1.5px] border-white bg-[#2D3925]/65 text-white whitespace-nowrap shadow-[0_2px_8px_rgba(0,0,0,0.16)]"
+                className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full border-[1.5px] border-white bg-[#2D3925]/65 text-white whitespace-nowrap shadow-[0_2px_8px_rgba(0,0,0,0.16)]"
               >
                 <span
                   className="w-2 h-2 rounded-full shrink-0"

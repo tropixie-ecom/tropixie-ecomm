@@ -60,6 +60,7 @@ export default function Navbar({
   const { customer, isLoggedIn, setIsLoginModalOpen, logoutCustomer } = useCustomer();
 
   const [searchPopupOpen, setSearchPopupOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [localQuery, setLocalQuery] = useState(searchQuery || '');
   const [catalogProducts, setCatalogProducts] = useState(
     () => getStorefrontCache()?.data?.products || []
@@ -74,6 +75,9 @@ export default function Navbar({
 
   const profileRef = useRef(null);
   const searchAreaRef = useRef(null);
+  const mobileSearchPanelRef = useRef(null);
+  const mobileSearchBtnRef = useRef(null);
+  const mobileSearchInputRef = useRef(null);
   const drawerSearchInputRef = useRef(null);
 
   const effectiveSettings = settings || getStorefrontCache()?.data?.settings || null;
@@ -87,9 +91,10 @@ export default function Navbar({
     setLocalQuery(searchQuery || '');
   }, [searchQuery]);
 
-  // Close mobile hamburger menu on navigation
+  // Close mobile hamburger drawer & floating search on navigation
   useEffect(() => {
     setMenuOpen(false);
+    setMobileSearchOpen(false);
   }, [location.pathname, location.search]);
 
   // Smooth slide-in / slide-out animation for left mobile hamburger drawer
@@ -156,7 +161,7 @@ export default function Navbar({
 
   // Lazily ensure catalog products are available for instant search popup suggestions
   useEffect(() => {
-    if (!searchPopupOpen && !localQuery.trim()) return;
+    if (!searchPopupOpen && !mobileSearchOpen && !localQuery.trim()) return;
     const cached = getStorefrontCache()?.data?.products;
     if (Array.isArray(cached) && cached.length > 0) {
       setCatalogProducts(cached);
@@ -172,18 +177,43 @@ export default function Navbar({
     return () => {
       active = false;
     };
-  }, [searchPopupOpen, localQuery, catalogProducts.length]);
+  }, [searchPopupOpen, mobileSearchOpen, localQuery, catalogProducts.length]);
 
-  // Close desktop search suggestions popup when clicking outside or pressing Escape
   useEffect(() => {
-    if (!searchPopupOpen) return undefined;
+    if (mobileSearchOpen) {
+      const id = requestAnimationFrame(() => {
+        mobileSearchInputRef.current?.focus();
+      });
+      return () => cancelAnimationFrame(id);
+    }
+    return undefined;
+  }, [mobileSearchOpen]);
+
+  // Close desktop/mobile search suggestions popups when clicking outside or pressing Escape
+  useEffect(() => {
+    if (!searchPopupOpen && !mobileSearchOpen) return undefined;
     function handleOutside(e) {
-      if (searchAreaRef.current && !searchAreaRef.current.contains(e.target)) {
+      if (
+        searchPopupOpen &&
+        searchAreaRef.current &&
+        !searchAreaRef.current.contains(e.target)
+      ) {
         setSearchPopupOpen(false);
+      }
+      if (
+        mobileSearchOpen &&
+        mobileSearchPanelRef.current &&
+        !mobileSearchPanelRef.current.contains(e.target) &&
+        !mobileSearchBtnRef.current?.contains(e.target)
+      ) {
+        setMobileSearchOpen(false);
       }
     }
     function handleKey(e) {
-      if (e.key === 'Escape') setSearchPopupOpen(false);
+      if (e.key === 'Escape') {
+        setSearchPopupOpen(false);
+        setMobileSearchOpen(false);
+      }
     }
     document.addEventListener('mousedown', handleOutside);
     document.addEventListener('keydown', handleKey);
@@ -191,7 +221,7 @@ export default function Navbar({
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleKey);
     };
-  }, [searchPopupOpen]);
+  }, [searchPopupOpen, mobileSearchOpen]);
 
   const liveSuggestions = useMemo(() => {
     if (!localQuery.trim()) return [];
@@ -225,28 +255,82 @@ export default function Navbar({
       onSearchChange(q);
     }
     setSearchPopupOpen(false);
+    setMobileSearchOpen(false);
     setMenuOpen(false);
     navigate(q ? `/shop?q=${encodeURIComponent(q)}` : '/shop');
   }
 
+  function renderSuggestionsDropdown(onSelectItem) {
+    if (localQuery.trim().length === 0) return null;
+    return (
+      <div className="bg-white border border-[#D2DCC9] rounded-2xl shadow-2xl overflow-hidden">
+        {liveSuggestions.length === 0 ? (
+          <p className="px-4 py-4 text-xs sm:text-sm text-zinc-500 text-center">
+            No matching gifts found for &ldquo;{localQuery.trim()}&rdquo;
+          </p>
+        ) : (
+          <div className="divide-y divide-[#E7EDE1]">
+            {liveSuggestions.map((prod) => (
+              <Link
+                key={prod._id}
+                to={`/product/${prod._id}`}
+                onClick={onSelectItem}
+                className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-[#EFF3EB] transition-colors"
+              >
+                <img
+                  src={optimizeImageUrl(prod.imageUrl, 120)}
+                  alt={prod.title}
+                  className="w-12 h-12 rounded-xl object-cover bg-[#EFF3EB] border border-[#D2DCC9] shrink-0"
+                />
+                <span className="text-sm font-bold text-[#26331F] line-clamp-1">
+                  {prod.title}
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          className="w-full px-4 py-2.5 bg-[#EFF3EB] border-t border-[#D2DCC9] text-xs font-bold text-[#4F6043] hover:text-[#26331F] text-center"
+        >
+          See all results for &ldquo;{localQuery.trim()}&rdquo; &rarr;
+        </button>
+      </div>
+    );
+  }
+
   return (
     <>
-      <header className="sticky top-0 z-40 w-full bg-[#F4F7F1] border-b border-[#D2DCC9] shadow-[0_4px_16px_rgba(40,51,34,0.08)]">
+      <header className="sticky top-0 z-40 w-full bg-white border-b border-[#E5EAE0] shadow-[0_2px_12px_rgba(40,51,34,0.06)]">
         {/* Rolling Green Announcement Ticker above Navbar */}
         <AnnouncementMarquee settings={effectiveSettings} />
 
-        {/* Main Navbar: Mobile (Left Hamburger + Center Logo + Cart) | Desktop (Left Logo + Wide Search Bar + Cart + Sign in) */}
-        <div className="w-full px-3 sm:px-6 lg:px-10 h-16 sm:h-20 lg:h-24 grid grid-cols-[1fr_auto_1fr] md:flex items-center md:justify-between gap-2 sm:gap-4 lg:gap-6">
-          {/* Mobile Left: Hamburger Menu Button */}
-          <button
-            type="button"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Open menu"
-            aria-expanded={menuOpen}
-            className="md:hidden justify-self-start w-10 h-10 rounded-full border-2 border-[#B5C2AA] bg-white text-[#26331F] hover:bg-[#4F6043] hover:border-[#4F6043] hover:text-white shadow-sm flex items-center justify-center transition-colors"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
+        {/* Main Navbar: Mobile (Left Hamburger + Search | Center Logo | Right Account + Bag) | Desktop (Logo + Wide Search + Cart + Sign in) */}
+        <div className="w-full px-3.5 sm:px-6 lg:px-10 h-20 lg:h-24 grid grid-cols-[1fr_auto_1fr] md:flex items-center md:justify-between gap-2 sm:gap-4 lg:gap-6">
+          {/* Mobile Left: Clean Hamburger + Search Icons */}
+          <div className="md:hidden justify-self-start flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={menuOpen}
+              className="p-1.5 text-[#26331F] hover:text-[#4F6043] flex items-center justify-center transition-colors"
+            >
+              <Menu className="w-6 h-6" strokeWidth={1.65} />
+            </button>
+
+            <button
+              ref={mobileSearchBtnRef}
+              type="button"
+              onClick={() => setMobileSearchOpen((prev) => !prev)}
+              aria-label="Search gifts"
+              aria-expanded={mobileSearchOpen}
+              className="p-1.5 text-[#26331F] hover:text-[#4F6043] flex items-center justify-center transition-colors"
+            >
+              <Search className="w-5.5 h-5.5" strokeWidth={1.65} />
+            </button>
+          </div>
 
           {/* Center on Mobile / Left on Desktop: Brand Logo */}
           <Link
@@ -256,7 +340,7 @@ export default function Navbar({
             <img
               src="/logo.png"
               alt={effectiveSettings?.shopName || 'Tropixie Gifts'}
-              className="h-12 sm:h-16 lg:h-20 w-auto max-w-[148px] sm:max-w-none object-contain transition-transform duration-200 hover:scale-[1.02]"
+              className="h-14 sm:h-16 lg:h-20 w-auto max-w-[168px] sm:max-w-none object-contain transition-transform duration-200 hover:scale-[1.02]"
             />
           </Link>
 
@@ -301,141 +385,73 @@ export default function Navbar({
 
               {/* Live Search Popup — 3 Closest Matching Items */}
               {searchPopupOpen && localQuery.trim().length > 0 ? (
-                <div className="absolute left-0 right-0 top-full mt-2 bg-white border border-[#D2DCC9] rounded-2xl shadow-2xl overflow-hidden z-50">
-                  {liveSuggestions.length === 0 ? (
-                    <p className="px-4 py-4 text-xs sm:text-sm text-zinc-500 text-center">
-                      No matching gifts found for &ldquo;{localQuery.trim()}&rdquo;
-                    </p>
-                  ) : (
-                    <div className="divide-y divide-[#E7EDE1]">
-                      {liveSuggestions.map((prod) => (
-                        <Link
-                          key={prod._id}
-                          to={`/product/${prod._id}`}
-                          onClick={() => setSearchPopupOpen(false)}
-                          className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-[#EFF3EB] transition-colors"
-                        >
-                          <img
-                            src={optimizeImageUrl(prod.imageUrl, 120)}
-                            alt={prod.title}
-                            className="w-12 h-12 rounded-xl object-cover bg-[#EFF3EB] border border-[#D2DCC9] shrink-0"
-                          />
-                          <span className="text-sm font-bold text-[#26331F] line-clamp-1">
-                            {prod.title}
-                          </span>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-
-                  <button
-                    type="submit"
-                    className="w-full px-4 py-2.5 bg-[#EFF3EB] border-t border-[#D2DCC9] text-xs font-bold text-[#4F6043] hover:text-[#26331F] text-center"
-                  >
-                    See all results for &ldquo;{localQuery.trim()}&rdquo; &rarr;
-                  </button>
+                <div className="absolute left-0 right-0 top-full mt-2 z-50">
+                  {renderSuggestionsDropdown(() => setSearchPopupOpen(false))}
                 </div>
               ) : null}
             </form>
           </div>
 
-          {/* Right: Cart & Desktop Profile/Sign in */}
-          <div className="justify-self-end flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Cart Button (always visible on mobile & desktop) */}
+          {/* Right: Mobile Account + Cart & Desktop Cart + Profile/Sign in */}
+          <div
+            ref={profileRef}
+            className="relative justify-self-end flex items-center gap-3 md:gap-3 shrink-0"
+          >
+            {/* Mobile Account Button */}
+            <button
+              type="button"
+              onClick={() => {
+                if (isLoggedIn) {
+                  setProfileMenuOpen((prev) => !prev);
+                } else {
+                  setIsLoginModalOpen(true);
+                }
+              }}
+              aria-label={isLoggedIn ? 'Customer account menu' : 'Sign in'}
+              aria-expanded={isLoggedIn ? profileMenuOpen : undefined}
+              className="relative md:hidden p-1.5 text-[#26331F] hover:text-[#4F6043] flex items-center justify-center transition-colors"
+            >
+              <User className="w-5.5 h-5.5" strokeWidth={1.65} />
+              {isLoggedIn ? (
+                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#16A34A] ring-2 ring-white" />
+              ) : null}
+            </button>
+
+            {/* Cart / Shopping Bag Button (Minimal outline on mobile, bordered pill on desktop) */}
             <button
               type="button"
               onClick={() => setIsCartOpen((prev) => !prev)}
               aria-label="Open cart"
               title="Shopping Cart"
-              className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 border-[#B5C2AA] bg-white text-[#26331F] hover:bg-[#4F6043] hover:border-[#4F6043] hover:text-white shadow-sm flex items-center justify-center transition-colors"
+              className="relative p-1.5 md:p-0 md:w-11 md:h-11 rounded-full md:border-2 md:border-[#B5C2AA] md:bg-white text-[#26331F] hover:text-[#4F6043] md:hover:bg-[#4F6043] md:hover:border-[#4F6043] md:hover:text-white md:shadow-sm flex items-center justify-center transition-colors"
             >
-              <ShoppingBag className={`w-4.5 h-4.5 ${totalCount > 0 ? 'text-[#16A34A]' : ''}`} />
+              <ShoppingBag
+                strokeWidth={1.65}
+                className={`w-5.5 h-5.5 md:w-4.5 md:h-4.5 ${totalCount > 0 ? 'text-[#16A34A]' : ''}`}
+              />
               {totalCount > 0 ? (
-                <span className="absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 text-[10px] font-bold rounded-full bg-[#16A34A] text-white ring-2 ring-white flex items-center justify-center">
+                <span className="absolute -top-0.5 -right-0.5 md:-top-1.5 md:-right-1.5 min-w-[16px] md:min-w-[17px] h-[16px] md:h-[17px] px-1 text-[10px] font-bold rounded-full bg-[#16A34A] text-white ring-2 ring-white flex items-center justify-center">
                   {totalCount}
                 </span>
               ) : null}
             </button>
 
-            {/* Login / Customer Profile Dropdown (desktop/tablet) */}
+            {/* Desktop Login / Customer Profile Button */}
             {isLoggedIn ? (
               (() => {
                 const display = formatCustomerName(customer?.name, customer?.email);
                 return (
-                  <div ref={profileRef} className="relative hidden md:block">
-                    <button
-                      type="button"
-                      onClick={() => setProfileMenuOpen((prev) => !prev)}
-                      aria-expanded={profileMenuOpen}
-                      aria-label="Customer account menu"
-                      className="inline-flex items-center gap-1.5 h-11 px-4 sm:px-5 rounded-full bg-[#4F6043] hover:bg-white border-2 border-[#4F6043] text-white hover:text-[#4F6043] text-xs sm:text-sm font-extrabold shadow-sm transition-all"
-                    >
-                      <span className="w-6 h-6 rounded-full bg-white text-[#4F6043] text-[10px] font-extrabold flex items-center justify-center shrink-0 sm:hidden">
-                        {display.mobileInitials}
-                      </span>
-                      <User className="hidden sm:block w-3.5 h-3.5 shrink-0" />
-                      <span className="hidden sm:inline max-w-[130px] truncate">
-                        {display.desktopLabel}
-                      </span>
-                      <ChevronDown className="w-3.5 h-3.5 shrink-0" />
-                    </button>
-
-                    {profileMenuOpen ? (
-                      <div className="absolute right-0 mt-2 w-64 bg-white border border-[#D2DCC9] rounded-2xl shadow-[0_12px_32px_rgba(40,51,34,0.16)] overflow-hidden z-50">
-                        <div className="px-3.5 py-3 bg-[#EFF3EB] border-b border-[#D6DFCE] space-y-0.5">
-                          <p className="text-xs font-extrabold text-[#26331F] truncate">
-                            {customer?.name || display.desktopLabel}
-                          </p>
-                          <p className="text-[11px] text-[#4D5D43] truncate">{customer?.email}</p>
-                          {customer?.phone ? (
-                            <p className="text-[11px] text-[#4F6043]">{customer.phone}</p>
-                          ) : null}
-                          {memberPct > 0 ? (
-                            <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#4F6043]/15 text-[#4F6043] text-[10px] font-bold">
-                              {memberPct}% Member Discount Active
-                            </span>
-                          ) : null}
-                        </div>
-
-                        <div className="py-1.5">
-                          <Link
-                            to="/orders"
-                            onClick={() => setProfileMenuOpen(false)}
-                            className="w-full px-3.5 py-2.5 text-xs font-semibold text-[#26331F] hover:bg-[#EFF3EB] flex items-center gap-2.5 transition-colors"
-                          >
-                            <Package className="w-4 h-4 text-[#657958]" />
-                            <span>My Orders</span>
-                          </Link>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setProfileMenuOpen(false);
-                              setIsLoginModalOpen(true);
-                            }}
-                            className="w-full px-3.5 py-2.5 text-left text-xs font-semibold text-[#26331F] hover:bg-[#EFF3EB] flex items-center gap-2.5 transition-colors"
-                          >
-                            <Pencil className="w-4 h-4 text-[#4F6043]" />
-                            <span>Change Name, Number &amp; Address</span>
-                          </button>
-
-                          <div className="my-1 border-t border-[#E7EDE1]" />
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setProfileMenuOpen(false);
-                              logoutCustomer();
-                            }}
-                            className="w-full px-3.5 py-2.5 text-left text-xs font-bold text-[#B91C1C] hover:bg-[#B91C1C]/5 flex items-center gap-2.5 transition-colors"
-                          >
-                            <LogOut className="w-4 h-4" />
-                            <span>Logout</span>
-                          </button>
-                        </div>
-                      </div>
-                    ) : null}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setProfileMenuOpen((prev) => !prev)}
+                    aria-expanded={profileMenuOpen}
+                    aria-label="Customer account menu"
+                    className="hidden md:inline-flex items-center gap-1.5 h-11 px-4 sm:px-5 rounded-full bg-[#4F6043] hover:bg-white border-2 border-[#4F6043] text-white hover:text-[#4F6043] text-xs sm:text-sm font-extrabold shadow-sm transition-all"
+                  >
+                    <User className="w-3.5 h-3.5 shrink-0" />
+                    <span className="max-w-[130px] truncate">{display.desktopLabel}</span>
+                    <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                  </button>
                 );
               })()
             ) : (
@@ -448,8 +464,116 @@ export default function Navbar({
                 <span>Sign in</span>
               </button>
             )}
+
+            {/* Shared Profile Dropdown (Desktop & Mobile when logged in) */}
+            {isLoggedIn && profileMenuOpen ? (
+              (() => {
+                const display = formatCustomerName(customer?.name, customer?.email);
+                return (
+                  <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-[#D2DCC9] rounded-2xl shadow-[0_12px_32px_rgba(40,51,34,0.16)] overflow-hidden z-50">
+                    <div className="px-3.5 py-3 bg-[#EFF3EB] border-b border-[#D6DFCE] space-y-0.5">
+                      <p className="text-xs font-extrabold text-[#26331F] truncate">
+                        {customer?.name || display.desktopLabel}
+                      </p>
+                      <p className="text-[11px] text-[#4D5D43] truncate">{customer?.email}</p>
+                      {customer?.phone ? (
+                        <p className="text-[11px] text-[#4F6043]">{customer.phone}</p>
+                      ) : null}
+                      {memberPct > 0 ? (
+                        <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#4F6043]/15 text-[#4F6043] text-[10px] font-bold">
+                          {memberPct}% Member Discount Active
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <div className="py-1.5">
+                      <Link
+                        to="/orders"
+                        onClick={() => setProfileMenuOpen(false)}
+                        className="w-full px-3.5 py-2.5 text-xs font-semibold text-[#26331F] hover:bg-[#EFF3EB] flex items-center gap-2.5 transition-colors"
+                      >
+                        <Package className="w-4 h-4 text-[#657958]" />
+                        <span>My Orders</span>
+                      </Link>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProfileMenuOpen(false);
+                          setIsLoginModalOpen(true);
+                        }}
+                        className="w-full px-3.5 py-2.5 text-left text-xs font-semibold text-[#26331F] hover:bg-[#EFF3EB] flex items-center gap-2.5 transition-colors"
+                      >
+                        <Pencil className="w-4 h-4 text-[#4F6043]" />
+                        <span>Change Name, Number &amp; Address</span>
+                      </button>
+
+                      <div className="my-1 border-t border-[#E7EDE1]" />
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProfileMenuOpen(false);
+                          logoutCustomer();
+                        }}
+                        className="w-full px-3.5 py-2.5 text-left text-xs font-bold text-[#B91C1C] hover:bg-[#B91C1C]/5 flex items-center gap-2.5 transition-colors"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        <span>Logout</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })()
+            ) : null}
           </div>
         </div>
+
+        {/* Floating Mobile Search Overlay (hovers below Navbar without pushing page down) */}
+        {mobileSearchOpen ? (
+          <div
+            ref={mobileSearchPanelRef}
+            className="md:hidden absolute left-0 right-0 top-full bg-white border-b border-[#D2DCC9] shadow-xl p-3 space-y-2 z-50"
+          >
+            <form onSubmit={handleSearchSubmit} className="w-full space-y-2">
+              <div className="flex items-center bg-[#F4F7F1] border-2 border-[#B5C2AA] focus-within:border-[#4F6043] rounded-full pl-3.5 pr-1.5 py-1">
+                <Search className="w-4 h-4 text-[#657958] shrink-0 mr-2" />
+                <input
+                  ref={mobileSearchInputRef}
+                  type="text"
+                  enterKeyHint="search"
+                  value={localQuery}
+                  onChange={(e) => {
+                    setLocalQuery(e.target.value);
+                    if (onSearchChange) onSearchChange(e.target.value);
+                  }}
+                  placeholder="Search gifts, mugs, miniatures, or ID..."
+                  className="w-full bg-transparent text-sm text-[#26331F] placeholder:text-[#6B7E5F] focus:outline-none py-1"
+                />
+                {localQuery.trim().length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLocalQuery('');
+                      if (onSearchChange) onSearchChange('');
+                    }}
+                    aria-label="Clear search"
+                    className="w-7 h-7 rounded-full text-[#657958] hover:text-[#26331F] flex items-center justify-center shrink-0 mr-1"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                ) : null}
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 rounded-full bg-[#4F6043] text-white text-xs font-extrabold shrink-0"
+                >
+                  Go
+                </button>
+              </div>
+              {renderSuggestionsDropdown(() => setMobileSearchOpen(false))}
+            </form>
+          </div>
+        ) : null}
       </header>
 
       {/* Mobile Hamburger Slide-Out Drawer (Repeated Bottom Navigation + Word-Only Categories) */}
